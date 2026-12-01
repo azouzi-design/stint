@@ -75,7 +75,10 @@ function Privacy() {
       <p>Stint relies on a few providers, only to run the service:</p>
       <ul>
         <li>
-          <strong>Supabase:</strong> the database, sign-in and sign-in emails.
+          <strong>Supabase:</strong> the database and sign-in.
+        </li>
+        <li>
+          <strong>Resend:</strong> sends the sign-in code to your email address, if you sign in with an email code.
         </li>
         <li>
           <strong>Cloudflare:</strong> hosts the web app and the stint.now domain.
