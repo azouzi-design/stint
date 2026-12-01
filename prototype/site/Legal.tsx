@@ -45,7 +45,7 @@ function Privacy() {
         </li>
         <li>
           <strong>What you put in Stint.</strong> Your tasks, notes, goals, events (title, times, link, notes), routines,
-          processes, projects, focus sessions (start and end times, time focused, linked tasks) and settings.
+          processes, projects, Stints (focus sessions: start and end times, time focused, linked tasks) and settings.
         </li>
         <li>
           <strong>Technical data.</strong> When you use Stint, the services that run it record standard logs, such as

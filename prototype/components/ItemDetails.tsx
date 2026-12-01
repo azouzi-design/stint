@@ -238,7 +238,7 @@ function ProjectField({ item }: { item: Item }) {
   )
 }
 
-// ─── Focus session ─────────────────────────────────────────────────────
+// ─── Stint (focus session) ─────────────────────────────────────────────
 
 function SessionDetails({ item }: { item: SessionItem }) {
   const timeFormat = useSettings((s) => s.timeFormat)
@@ -252,7 +252,7 @@ function SessionDetails({ item }: { item: SessionItem }) {
 
   return (
     <>
-      <Header icon={ZapIcon} label="Focus session" container={item.container}>
+      <Header icon={ZapIcon} label="Stint" container={item.container}>
         {state && <span className={cn('rounded-4 px-4', state === 'Running' ? 'bg-success/15 text-success' : 'bg-muted')}>{state}</span>}
       </Header>
       <div className="flex flex-col gap-2 py-8">
@@ -261,7 +261,7 @@ function SessionDetails({ item }: { item: SessionItem }) {
             value={item.title ?? ''}
             onCommit={(title) => patch(item, { title: title || undefined })}
             aria-label="Name"
-            placeholder="Name this stint"
+            placeholder="Name this Stint"
             maxLength={80}
             className="h-28 text-[1rem] font-medium"
           />
@@ -304,7 +304,7 @@ function SessionTasks({ item }: { item: SessionItem }) {
       <NewTask onAdd={(text) => useStore.getState().addItem(container, null, { type: 'task', text, done: false })} />
       {finishedElsewhere.length > 0 && (
         <>
-          <p className="px-12 pt-8 pb-4 text-[0.786rem] text-foreground-tertiary">Finished during this session</p>
+          <p className="px-12 pt-8 pb-4 text-[0.786rem] text-foreground-tertiary">Finished during this Stint</p>
           {finishedElsewhere.map((t) => (
             <div key={t.id} className="flex h-24 items-center gap-8 px-12 text-foreground-secondary">
               <CheckboxMark done />

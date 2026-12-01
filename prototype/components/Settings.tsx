@@ -55,7 +55,6 @@ function SettingsBody() {
   return (
     <div className="flex flex-col gap-20">
       <Group title="General">
-        <TabTimerRow />
         <TimeFormatRow />
         <WeekStartRow />
       </Group>
@@ -158,23 +157,12 @@ function Segmented<T extends string>({
 
 // ─── General ───────────────────────────────────────────────────────────
 
-function TabTimerRow() {
-  const on = useSettings((s) => s.tabTimer)
-  return (
-    <Row
-      label="Timer in browser tab"
-      hint={on ? 'The tab title shows the time left, e.g. “24:13 · Stint”.' : 'The tab title stays “Stint” while a session runs.'}
-      control={<Toggle checked={on} onChange={(v) => setSetting('tabTimer', v)} label="Timer in browser tab" />}
-    />
-  )
-}
-
 function TimeFormatRow() {
   const f = useSettings((s) => s.timeFormat)
   return (
     <Row
       label="Time format"
-      hint={f === '12h' ? 'Events and sessions show as 2:30pm.' : 'Events and sessions show as 14:30.'}
+      hint={f === '12h' ? 'Events and Stints show as 2:30pm.' : 'Events and Stints show as 14:30.'}
       control={
         <Segmented<TimeFormat>
           label="Time format"
@@ -249,7 +237,7 @@ function NotificationsRow() {
   return (
     <Row
       label="Notify me when time’s up"
-      hint="A desktop notification when a focus session ends, so you don’t miss it."
+      hint="A desktop notification when a Stint ends, so you don’t miss it."
       control={
         <Toggle
           checked={notify && permission !== 'unsupported'}

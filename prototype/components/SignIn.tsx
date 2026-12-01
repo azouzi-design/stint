@@ -21,7 +21,7 @@ export function SignInScreen() {
       <div className="w-full max-w-[22rem] rounded-12 border border-border bg-background p-20 shadow-[0_24px_64px_-16px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.04)]">
         <SignInForm
           title="Sign in to Stint"
-          intro="Plan your month, then focus in timed sessions. Your calendar syncs across your devices."
+          intro="Plan your month, then focus in timed Stints. Your calendar syncs across your devices."
         />
       </div>
       <p className="mt-16 max-w-[22rem] text-center text-[0.786rem] text-foreground-tertiary">

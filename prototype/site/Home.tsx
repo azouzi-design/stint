@@ -32,7 +32,7 @@ export function HomePage() {
           </h1>
           <p className="mt-20 max-w-[36rem] text-[1.143rem] leading-[1.55] text-foreground-secondary">
             Stint is a calendar for your tasks, goals and notes, with a focus timer built in. Write down what matters,
-            start a timed session, and your calendar becomes the history of what you got done.
+            start a Stint, and your calendar becomes the history of what you got done.
           </p>
           <div className="mt-32 flex flex-wrap items-center gap-12">
             <a href="/" className={`${button} bg-foreground text-background hover:bg-neutral-80`}>
@@ -60,12 +60,12 @@ export function HomePage() {
             <Feature title="Projects, in color">
               Group what belongs together and see it at a glance, across days, weeks and months.
             </Feature>
-            <Feature title="Timed focus sessions">
+            <Feature title="Timed Stints">
               Start a countdown in two keystrokes, or just count up. The timer lives in the navbar and the tab title, and
               you get a chime when time’s up.
             </Feature>
             <Feature title="Your history, kept automatically">
-              Finished sessions are saved in the day they happened, so looking back at your calendar shows what you
+              Finished Stints are saved in the day they happened, so looking back at your calendar shows what you
               worked on.
             </Feature>
             <Feature title="In sync everywhere">
@@ -75,7 +75,7 @@ export function HomePage() {
         </section>
 
         <section className="mb-80 rounded-12 border border-border p-24 sm:p-32">
-          <h2 className="text-[1.429rem] font-medium tracking-[-0.01em]">Start your first session</h2>
+          <h2 className="text-[1.429rem] font-medium tracking-[-0.01em]">Start your first Stint</h2>
           <p className="mt-8 max-w-[32rem] text-[1rem] leading-[1.6] text-foreground-secondary">
             No setup. Open Stint, sign in, and write down what you’re doing today.
           </p>

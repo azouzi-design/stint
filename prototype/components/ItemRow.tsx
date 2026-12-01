@@ -402,7 +402,7 @@ function Content({ item }: { item: Item }) {
   }
 }
 
-/** Rows show when it starts and how long, the way it's typed: "17:00 30m" / "5pm 1h" (per Settings →
+/** Event rows show when it starts and how long, the way it's typed: "17:00 30m" / "5pm 1h" (per Settings →
  *  Time format). The full span ("17:00–17:30") is in the tooltip and the details popup. */
 function StartAndLength({ start, end, minutes, className }: { start: string; end: string | null; minutes: number; className?: string }) {
   const f = useSettings((s) => s.timeFormat)
@@ -422,19 +422,31 @@ function SessionContent({ item }: { item: Extract<Item, { type: 'session' }> }) 
     ? sessionClock(session, now).focusedMs / 60_000
     : (item.focusedMin ?? isoMinutes(item.startedAt, item.endedAt ?? new Date(now).toISOString()))
   const paused = !!session?.pausedAt
+  const f = useSettings((s) => s.timeFormat)
+  const start = clock(item.startedAt)
+  const span = formatTimeRange(start, active ? null : clock(item.endedAt!), f) // full timeframe in the tooltip
+  // Duration first, then the name, or the start time when unnamed (never both): "1h Pitch deck" / "1h 17:00".
   return (
     <>
       <span
         className={cn('size-6 shrink-0 bg-foreground', active && (paused ? 'bg-neutral-40' : 'animate-pulse bg-success'))}
-        aria-label={active ? 'Focus session, active' : 'Focus session'}
+        aria-label={active ? 'Stint, active' : 'Stint'}
       />
-      <StartAndLength
-        start={clock(item.startedAt)}
-        end={active ? null : clock(item.endedAt!)}
-        minutes={focusedMin}
-        className="text-foreground-secondary"
-      />
-      {item.title ? <span className="min-w-0 flex-1 truncate">{item.title}</span> : <span className="flex-1" />}
+      <Time className="text-foreground-secondary">
+        <span title={span}>{formatDuration(focusedMin)}</span>
+      </Time>
+      {item.title ? (
+        <span className="min-w-0 flex-1 truncate" title={span}>
+          {item.title}
+        </span>
+      ) : (
+        <>
+          <Time>
+            <span title={span}>{formatTime(start, f)}</span>
+          </Time>
+          <span className="flex-1" />
+        </>
+      )}
       <SessionTasks item={item} />
       <HasNotes notes={item.notes} />
     </>

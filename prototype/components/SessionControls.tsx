@@ -23,7 +23,7 @@ export function SessionControls() {
 
 /** Phones and tablets: sessions are computer-only. */
 function ComputerOnly() {
-  return <span className="truncate px-4 text-[0.786rem] text-foreground-tertiary">Focus sessions start on your computer</span>
+  return <span className="truncate px-4 text-[0.786rem] text-foreground-tertiary">Stints start on your computer</span>
 }
 
 /** Phones and tablets: the session running on the computer, to glance at (no controls). */
@@ -108,11 +108,11 @@ function RunningControls() {
         </button>
       )}
       {focusedMs < MIN_SAVED_MS ? (
-        <button type="button" className={iconBtn} onClick={finishSession} aria-label="Discard session" title="Discard (under 1 min, not saved)">
+        <button type="button" className={iconBtn} onClick={finishSession} aria-label="Discard Stint" title="Discard (under 1 min, not saved)">
           <CloseIcon className="size-16" />
         </button>
       ) : (
-        <button type="button" className={iconBtn} onClick={finishSession} aria-label="Stop session" title="Stop (saves the time focused so far)">
+        <button type="button" className={iconBtn} onClick={finishSession} aria-label="Stop Stint" title="Stop (saves the time focused so far)">
           <span className="size-8 rounded-[1px] bg-current" />
         </button>
       )}

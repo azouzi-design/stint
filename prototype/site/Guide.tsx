@@ -10,7 +10,7 @@ export function GuidePage() {
         <h1>Getting started with Stint</h1>
         <p className="doc-updated">Stint is early: this guide covers what you need today.</p>
         <p>
-          Stint is a calendar for planning your month and a timer for working on it in focus sessions. Sign in on any
+          Stint is a calendar for planning your month and a timer for working on it in Stints (timed focus). Sign in on any
           device and your calendar is there, in sync.
         </p>
         <Contents />
@@ -57,20 +57,20 @@ function Basics() {
           Type <Kbd>#</Kbd> in a row, or click its dot, to give it a project. Create one right there: a name and a
           color.
         </Card>
-        <Card title="Start a focus session">
+        <Card title="Start a Stint">
           Press <Kbd>⌘K</Kbd> on Mac or <Kbd>Ctrl K</Kbd> on Windows, type how long (<code>25</code>,{' '}
           <code>1.5h</code>) and press <Kbd>Enter</Kbd>. Press <Kbd>Tab</Kbd> first to give it a name, if you like. The
           timer counts down in the navbar and the tab title; pause or stop it any time.
         </Card>
         <Card title="Time’s up">
-          You get a sound and a notification. Type more time to keep going, or click <strong>Done</strong>. The session
+          You get a sound and a notification. Type more time to keep going, or click <strong>Done</strong>. The Stint
           is saved in today’s calendar: looking back at your calendar is your history.
         </Card>
         <Card title="Move things around">
           Drag any row to another day. Right-click a row to copy, cut or paste it, even into another month.
         </Card>
         <Card title="Everywhere you sign in">
-          Your calendar syncs between your computer and your phone. Focus sessions start on your computer.
+          Your calendar syncs between your computer and your phone. Stints start on your computer.
         </Card>
       </div>
     </section>

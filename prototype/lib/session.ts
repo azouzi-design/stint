@@ -86,7 +86,7 @@ export function notifyTimeUp(plannedMin: number | null, title?: string): Notific
   if (!canNotify() || Notification.permission !== 'granted' || !useSettings.getState().notify) return null
   try {
     const n = new Notification(title ? `Time's up · ${title}` : "Time's up", {
-      body: plannedMin ? `Your ${plannedMin} min focus session is over.` : 'Your focus session is over.',
+      body: plannedMin ? `Your ${plannedMin} min Stint is over.` : 'Your Stint is over.',
       tag: 'stint-time-up', // replaces, never stacks
       requireInteraction: true, // stays until dismissed (where the OS allows it)
     })

@@ -1,5 +1,7 @@
 # Stint — MVP Prototype Spec
 
+> **Naming:** a timed focus session is called a **Stint** everywhere in the product (UI, site, notifications). In code and data it stays `session` (item type, `active_sessions`). The tab title always shows the running timer (the "Timer in browser tab" setting was removed; its `tab_timer` column is unused).
+
 ## Build progress
 Parts 1–5 were built on the `prototype` branch and merged into `main`. Later iterations go straight to `main`, which Cloudflare deploys as the public prototype (https://stint.now/prototype/). Each step is committed after review.
 
@@ -16,7 +18,7 @@ Parts 1–5 were built on the `prototype` branch and merged into `main`. Later i
   - [x] 8. Right-click menu + keyboard copy / cut / paste
   - [x] 9. Drag & drop + time sorting
   - [x] 10. Routines recurrence
-- [x] **Part 4: Focus sessions**
+- [x] **Part 4: Stints**
   - [x] 11. Session flow (start, navbar counter, pause / stop / extend, end alert)
   - [x] 12. ~~Pop-out timer~~ (removed)
 - [x] **Part 5: Mobile**
@@ -36,10 +38,10 @@ Parts 1–5 were built on the `prototype` branch and merged into `main`. Later i
 - [x] **Part 9: Accounts**
   - [x] 23. Sign-in required (web + desktop), Continue with Google, one-click desktop sign-in through the web app
 - [x] **Part 10: Item details**
-  - [x] 24. Details popup: notes (full text), events (all fields + notes), focus sessions (tasks + notes)
+  - [x] 24. Details popup: notes (full text), events (all fields + notes), Stints (tasks + notes)
   - [x] 25. Routines grouped per day: one row per repeat (monthly, weekly, daily), finished when all its tasks are
   - [x] 26. Processes: progress 0–100%, carried over day to day until 100% or deleted
-  - [x] 27. Drag a task into a focus session or a routine row
+  - [x] 27. Drag a task into a Stint or a routine row
   - [x] 28. Click a project dot (rows + popups) to assign / change / remove / create projects
   - [x] 29. Easier events: `5pm Call Jon` / `5pm 1h Call Jon`, event popup with start list + length chips + link
   - [x] 30. Rows show start + duration (`5:00 30m`); processes take a typed `10%` and finish on the day they're set to 100%
@@ -63,7 +65,7 @@ An interactive front-end for testing, playing with, and defining what the produc
 1. **Single-page calendar**: organize your life in one calendar view.
    - Desktop: monthly view
    - Mobile: weekly view
-2. **Focus session manager**: work in focus sessions (start, set the time, do the work).
+2. **Stint manager**: work in Stints (start, set the time, do the work).
    - Sessions live inside the calendar. There is **no stats view**: looking back at the calendar is the history.
 3. **Projects**: color-coded labels that can be assigned to any item.
 
@@ -90,7 +92,7 @@ An interactive front-end for testing, playing with, and defining what the produc
 - **Monthly cell:** the month the week belongs to: the one holding its Thursday (today's week always shows today's month).
 - **Swipe:** native horizontal scroll-snap. While swiping, the previous / next week is visible (read-only) beside the current one.
 - **Touch gestures:** tap a row to edit it. Press and hold lifts it: move to drag it, or release without moving to open the row menu (copy / cut / paste / clear / project / repeat).
-- **Focus sessions are computer-only.** Phones and tablets (by device, not window width; iPads included) can't start one: in place of "Start a Stint", a hint "Focus sessions start on your computer" (no ⌘K, no start overlay). A session running on the computer shows as a counter only (dot + time, or "Time's up"), with no pause / stop / extend / Done and no time's-up overlay.
+- **Stints are computer-only.** Phones and tablets (by device, not window width; iPads included) can't start one: in place of "Start a Stint", a hint "Stints start on your computer" (no ⌘K, no start overlay). A session running on the computer shows as a counter only (dot + time, or "Time's up"), with no pause / stop / extend / Done and no time's-up overlay.
 
 ### Day layout (list view)
 A day is a vertical list of rows, and any row can hold any item type.
@@ -114,17 +116,17 @@ The goal is to keep the speed and density of the spreadsheet while adding struct
 | Type | Fields / behavior |
 |---|---|
 | **Task** | Checkable. The default type. Unfinished tasks stay on their day (no carry-over). |
-| **Focus session** | States: `active` (running now) or `finished`. Cannot be scheduled ahead of time; sessions only exist once started. Can be paused, extended, stopped early, or run with no timecap (counts up until stopped). There's no separate name: a session is labeled automatically by its start time and focused duration, e.g. `5:00 1.5h` (the full timeframe is in its popup). Holds its own tasks and notes (in its popup); the row shows `done/total tasks`. |
+| **Stint** | States: `active` (running now) or `finished`. Cannot be scheduled ahead of time; sessions only exist once started. Can be paused, extended, stopped early, or run with no timecap (counts up until stopped). The row starts with the focused duration, then the Stint's name, or its start time when it has no name (never both): `1.5h Pitch deck` / `1.5h 5:00`. The full timeframe is in the row's tooltip and its popup. Holds its own tasks and notes (in its popup); the row shows `done/total tasks`. |
 | **Note** | Free text, any length. The row shows the first sentence on one line (cut with `…`); the popup holds the whole text. |
 | **Event** | Title, timeframe (`5:00–5:30`), link, notes. The row shows the start time and duration, the way it's typed: `5:00 30m Meet Dave` (the full timeframe is in its popup and tooltip). The link opens in one click, so the user can join the meeting as it starts. |
 | **Routine** | A task that repeats daily, weekly, or monthly. Each copy is checked off separately. In a day, routines show grouped: one row per repeat. See **Routines** below. |
 | **Process** | Ongoing work tracked by progress (0–100%), carried over from day to day. See **Processes** below. |
 
 ### Details popup
-Clicking a note, event, focus session, routine row, or processes row opens a small popup beside the row (top edges aligned; it flips to the other side near the screen edge). Everything in it saves as it's changed; `Escape` or clicking outside closes it.
+Clicking a note, event, Stint, routine row, or processes row opens a small popup beside the row (top edges aligned; it flips to the other side near the screen edge). Everything in it saves as it's changed; `Escape` or clicking outside closes it.
 - **Note:** a text area with the whole note. Emptying it deletes the note.
 - **Event:** title, time (start list + length chips, see **Creating items**; the event re-sorts by time), link with a Join button, project, notes.
-- **Focus session:** focused time (and the planned time while running), timeframe, its tasks (type to add, check off, clear to remove), the tentative "finished during this session" list, notes.
+- **Stint:** focused time (and the planned time while running), timeframe, its tasks (type to add, check off, clear to remove), the tentative "Finished during this Stint" list, notes.
 - **Routine row:** that routine's tasks for the day (check off, edit, add, × removes it from this day on).
 - **Processes row:** each process with its text and a 0–100% slider; add one; × deletes it from every day.
 - Events and sessions with notes show a small notes mark on their row.
@@ -155,13 +157,13 @@ Each holds three small labeled sections, stacked:
 
 ## Projects
 - Projects are represented by **colors**, shown as a small **color dot** on the row.
-- They can be assigned to anything: tasks, sessions, notes, goals, events, backlog items, routines, processes, and the tasks inside a focus session.
+- They can be assigned to anything: tasks, sessions, notes, goals, events, backlog items, routines, processes, and the tasks inside a Stint.
 - **One project per item.**
 - **Colors:** a fixed palette defined in OKLCH, with consistent lightness and chroma, so every color has the same visual weight.
 - **Assigning:** three ways, all opening the same project list:
   - typing `#` while writing a row (like `/` for types)
   - right-click → "Project…" on an existing item
-  - **clicking the color dot**, on a row or inside a details popup. Rows and popup lines without a project show an empty dot on hover; the event and focus session popups show a "Project" line (dot + name, or "Add project").
+  - **clicking the color dot**, on a row or inside a details popup. Rows and popup lines without a project show an empty dot on hover; the event and Stint popups show a "Project" line (dot + name, or "Add project").
 - They're created directly in the calendar, with no separate projects page:
   1. The user chooses to assign an item to a project.
   2. A small list of existing projects appears, with a **Create project** button.
@@ -197,12 +199,12 @@ Each holds three small labeled sections, stacked:
   - An event is edited in its details popup (title, time, link, notes).
 - **Weekly / monthly sections:** the type is fixed by the section (Goals → goal, Notes → note, Backlog → task). No `/` picker or event shortcut there.
 - **Editing keys:** `Enter` saves and opens a new row below; `Escape` or clicking away saves and closes; `Backspace` on an empty row deletes it and moves to the row above. A row whose text is cleared is deleted.
-- **Clicking:** a task or goal row opens it for editing; a note, event, focus session, routine row or processes row opens its details popup; a checkbox toggles it; a link opens in a new tab without editing the row.
+- **Clicking:** a task or goal row opens it for editing; a note, event, Stint, routine row or processes row opens its details popup; a checkbox toggles it; a link opens in a new tab without editing the row.
 
 ### Ordering & moving
-- **Time-bound items** (events, focus sessions) sort themselves by time by default. The user can still drag them elsewhere.
+- **Time-bound items** (events, Stints) sort themselves by time by default. The user can still drag them elsewhere.
 - **Drag & drop:** anything can be dragged anywhere on the visible calendar (within a day, between days, into the weekly or monthly cells).
-  - **Into a row:** a task dropped onto a focus session joins the session's tasks; onto a routine row, it joins that routine from that day on. The target row is outlined while the task is over it. Routine and processes rows themselves aren't draggable.
+  - **Into a row:** a task dropped onto a Stint joins the session's tasks; onto a routine row, it joins that routine from that day on. The target row is outlined while the task is over it. Routine and processes rows themselves aren't draggable.
   - The row moves live while dragging, leaving a faded placeholder where it will land: above or below the row under the pointer, depending on which half the pointer is over.
   - A drop where the item can't go (a session onto a weekly cell) puts it back where it started.
 - **Time sorting:** new events (typed or via `/event`) and events whose time is edited are placed in time order among the day's other events and sessions. Dragged and pasted rows keep the position the user chose.
@@ -212,7 +214,7 @@ Each holds three small labeled sections, stacked:
 - **Right-click menu:** Copy, Cut, Paste, Clear, Project…, and "Stop repeating" on routine copies. On an empty row: Paste.
 - Cut removes the row right away; it can then be pasted anywhere, including another month.
 - Pasted rows go below the row that was right-clicked, or at the end of the list when pasted into an empty row.
-- **Types adapt to where they land** (paste and drag): a goal in a day becomes a task. In weekly / monthly sections, items become goals, notes, or tasks depending on the section. Focus sessions can't go into weekly / monthly cells.
+- **Types adapt to where they land** (paste and drag): a goal in a day becomes a task. In weekly / monthly sections, items become goals, notes, or tasks depending on the section. Stints can't go into weekly / monthly cells.
 - Copying a routine copy pastes a plain task (only the rule creates routine copies). Cutting one moves it and keeps it a routine copy.
 
 ### Keyboard
@@ -221,13 +223,13 @@ Each holds three small labeled sections, stacked:
 - `Enter`: create a new row below.
 - `Backspace` on an empty row: delete it.
 
-### Focus session flow
+### Stint flow
 1. The user clicks the navbar "Start a Stint" button, or presses `⌘K` (Mac) / `Ctrl+K` (Windows). The button shows the shortcut. (Inside a row being edited, `⌘K` still adds a link.)
    - A soft light overlay covers the calendar, with one large field centered on screen: the Stint logomark, the duration input (7-segment font), a **Min / Hr** switch, a **No timecap** toggle, and Start.
    - The input is focused right away. Keyboard: type the number, `M` / `H` switch the unit (so `90m` or `1.5h` can be typed straight through), `N` toggles no timecap, `Enter` starts, `Esc` or a click outside closes.
    - Duration: 1 min to 10 hours; hours accept one decimal. Typing a number turns no timecap back off.
-   - **Name (optional):** a line under the bar, "What's this stint for? (optional)", up to 80 characters. `Tab` from the duration goes straight to it; `Enter` there starts too (or jumps back to the duration if none is typed yet). The fast path (`⌘K` → `25` → `Enter`) is unchanged.
-   - The name can be added, changed or cleared later in the session's popup (a title field at the top, "Name this stint"). It shows on the session's row after its time, in the time's-up overlay (its own line, between "Time's up" and "25 min focused") and in the time's-up notification title ("Time's up · Pitch deck"). Not in the navbar counter or the tab title: those stay a timer. Unnamed sessions look as before.
+   - **Name (optional):** a line under the bar, "What's this Stint for? (optional)", up to 80 characters. `Tab` from the duration goes straight to it; `Enter` there starts too (or jumps back to the duration if none is typed yet). The fast path (`⌘K` → `25` → `Enter`) is unchanged.
+   - The name can be added, changed or cleared later in the session's popup (a title field at the top, "Name this Stint"). It shows on the session's row after its duration (in place of the start time), in the time's-up overlay (its own line, between "Time's up" and "25 min focused") and in the time's-up notification title ("Time's up · Pitch deck"). Not in the navbar counter or the tab title: those stay a timer. Unnamed sessions look as before.
    - **No timecap:** the session has no limit. The counter counts up (focused time) instead of down, and there's no time's up: the user stops it when done.
 2. The session starts:
    - An `active` session row appears in today's cell, placed by time.
@@ -239,7 +241,7 @@ Each holds three small labeled sections, stacked:
    - A running session survives a page refresh.
 4. **When the counter reaches zero** (sessions with a timecap only):
    - A soft notification sound plays.
-   - A desktop notification ("Time's up · Your 25 min focus session is over.") fires every time, even when Stint is in front: this moment must not be missed, so it's fine to alert from several places at once. No buttons; clicking it brings Stint forward. It stays until dismissed where the OS allows, and closes itself once the user responds in the app.
+   - A desktop notification ("Time's up · Your 25 min Stint is over.") fires every time, even when Stint is in front: this moment must not be missed, so it's fine to alert from several places at once. No buttons; clicking it brings Stint forward. It stays until dismissed where the OS allows, and closes itself once the user responds in the app.
    - Permission is asked on the first Start click. If it's denied or the OS hides it (Do Not Disturb, Focus), the sound, tab title and favicon still alert the user.
    - The browser tab is highlighted and its title text changes.
    - The app waits for the user to respond. The user can **extend** the session or **confirm** it's finished (Done).
@@ -253,7 +255,6 @@ Opened from the navbar menu → **Settings**: one small dialog. Saved in the bro
 
 | Setting | Options | Behavior |
 |---|---|---|
-| **Timer in browser tab** | on (default) / off | Off: the tab title stays "Stint" while a session runs. Time's up still flashes the tab (it's the alert, not the timer). |
 | **Time format** | 12h / **24h** (default) | Event and session times: `14:30` or `2:30pm`. 12h ranges are compact: `9–10:30am`, `11am–1pm`. Editing an event shows its time the same way. Typing accepts both in either mode: `14:00-15:00`, `2-3pm` (the start takes the end's am/pm when it fits: `11-1pm` = 11am–1pm), `11am-1pm`. A time without am/pm is read as 24h (`5-5:30` = 5am). |
 | **Week starts on** | **Monday** (default) / Sunday | The month grid, the mobile week and its swipe. The weekly cell's goals / notes / backlog stay attached to the same week whichever day it starts on (they're keyed by the Monday inside the week). Week numbers (ISO) only show in tooltips. |
 | **Notify me when time's up** | on (default) / off | The time's-up desktop notification. Turning it on asks the browser if it hasn't been asked yet. If the browser blocked it (the user refused before), the setting shows how to allow it in the site settings. **Reminder:** while it's on but the browser doesn't allow it, an amber dot shows on the navbar menu and "Notifications off" next to Settings, until it's allowed or turned off. |
@@ -265,7 +266,7 @@ Below the settings: links to the **Privacy Policy** and **Terms of Use** (new ta
 `/guide`, `/privacy` and `/terms`: static pages, no sign-in needed (`prototype/site`, each built as its own page; the app's entry renders them too if a host sends those paths to it).
 
 - **Homepage** (`site/Home.tsx`, `/homepage`): what Stint is, features, "Open Stint" (→ `/`), and Privacy / Terms / contact in the footer (Google reviews this page for sign-in). The sign-in screen's logo links to it. Link previews (title, description, `public/og-image.png`) are set in each page's `<head>`.
-- **Guide** (`site/Guide.tsx`): 1. **The basics**: 8 short cards (typing in a day, `/`, events, projects, focus session, time's up, moving, sync). 2. **If something's not working**: collapsible answers (notifications, contact). Linked from the navbar (Guide). **Keep it true:** when a basic behavior changes, update its card.
+- **Guide** (`site/Guide.tsx`): 1. **The basics**: 8 short cards (typing in a day, `/`, events, projects, Stint, time's up, moving, sync). 2. **If something's not working**: collapsible answers (notifications, contact). Linked from the navbar (Guide). **Keep it true:** when a basic behavior changes, update its card.
 - **Privacy / Terms** (`site/Legal.tsx`): linked from the sign-in screen ("By continuing, you agree to…"), the navbar menu and Settings. Run by Ahmed Amir Azouzi as an individual, Tunisian law, contact hello@azouzi.design, free for now. **Keep them true:** adding analytics, payments, a new provider or new data means updating these pages (and their date).
 
 ## Tech stack
@@ -301,5 +302,5 @@ The first version ships **web only**. A desktop timer for Mac and Windows (a sma
 - Still open for when it returns: code signing to remove the first-launch warnings (Apple $99/year, a Windows certificate).
 
 ## Open questions
-- How should focus sessions and tasks be linked? (The tentative version above is a stand-in.)
+- How should Stints and tasks be linked? (The tentative version above is a stand-in.)
 - Email sender for sign-in codes (Resend or similar, ~15 min). Supabase's built-in sender allows ~2 emails/hour for the whole project: sign-in is now required, so email-code users are capped by it (Google sign-ins aren't). Fine for a few testers. Needs a verified domain: an existing one now, or the Stint domain once bought (moving later = re-verify + change the sender address).

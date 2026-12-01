@@ -10,15 +10,13 @@ export type TimeFormat = '12h' | '24h'
 export type WeekStart = 'monday' | 'sunday'
 
 export interface Settings {
-  /** Show the running session's timer in the browser tab title. */
-  tabTimer: boolean
   timeFormat: TimeFormat
   weekStart: WeekStart
   /** Desktop notification at time's up (also needs the browser's permission). */
   notify: boolean
 }
 
-export const DEFAULT_SETTINGS: Settings = { tabTimer: true, timeFormat: '24h', weekStart: 'monday', notify: true }
+export const DEFAULT_SETTINGS: Settings = { timeFormat: '24h', weekStart: 'monday', notify: true }
 
 export const useSettings = create<Settings>()(persist(() => DEFAULT_SETTINGS, { name: 'stint-settings', version: 1 }))
 
@@ -32,20 +30,19 @@ export const useSettingsOpen = create<boolean>(() => false)
 const ORIGIN = crypto.randomUUID()
 type Row = Record<string, unknown>
 
+// `tab_timer` (the removed "Timer in browser tab" setting) is left at its default: the timer is always shown.
 const toRow = (s: Settings): Row => ({
-  tab_timer: s.tabTimer,
   time_format: s.timeFormat,
   week_start: s.weekStart,
   notify: s.notify,
   origin: ORIGIN,
 })
 const fromRow = (r: Row): Settings => ({
-  tabTimer: r.tab_timer as boolean,
   timeFormat: r.time_format as TimeFormat,
   weekStart: r.week_start as WeekStart,
   notify: r.notify as boolean,
 })
-const pick = (s: Settings): Settings => ({ tabTimer: s.tabTimer, timeFormat: s.timeFormat, weekStart: s.weekStart, notify: s.notify })
+const pick = (s: Settings): Settings => ({ timeFormat: s.timeFormat, weekStart: s.weekStart, notify: s.notify })
 const same = (a: Settings, b: Settings) => (Object.keys(a) as (keyof Settings)[]).every((k) => a[k] === b[k])
 
 /** Starts syncing settings for this user. Returns a function that stops it. */

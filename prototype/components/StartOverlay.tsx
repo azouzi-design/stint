@@ -150,7 +150,7 @@ function StartBar({ onStart }: { onStart: () => void }) {
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
             autoComplete="off"
-            placeholder="What’s this stint for? (optional)"
+            placeholder="What’s this Stint for? (optional)"
             className="h-24 w-full bg-transparent text-[1rem] text-foreground outline-none placeholder:text-muted-foreground"
           />
         </label>
