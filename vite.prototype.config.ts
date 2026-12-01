@@ -26,6 +26,7 @@ export default defineConfig({
       input: {
         main: path.resolve(__dirname, 'prototype/index.html'),
         app: path.resolve(__dirname, 'prototype/prototype/index.html'),
+        notFound: path.resolve(__dirname, 'prototype/404.html'),
         homepage: path.resolve(__dirname, 'prototype/homepage/index.html'),
         guide: path.resolve(__dirname, 'prototype/guide/index.html'),
         privacy: path.resolve(__dirname, 'prototype/privacy/index.html'),
