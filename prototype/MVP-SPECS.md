@@ -1,7 +1,7 @@
 # Stint — MVP Prototype Spec
 
 ## Build progress
-Parts 1–5 were built on the `prototype` branch and merged into `main`. Later iterations go straight to `main`, which deploys the public prototype (https://stint-prototype.vercel.app). Each step is committed after review.
+Parts 1–5 were built on the `prototype` branch and merged into `main`. Later iterations go straight to `main`, which Cloudflare deploys as the public prototype (https://stint.now/prototype/). Each step is committed after review.
 
 - [x] **Part 1: The calendar you can look at**
   - [x] 1. Calendar grid, navbar shell, month navigation

@@ -2,7 +2,7 @@
 
 ## Stack
 
-React · TypeScript · Vite · Tailwind CSS v4 · Zustand · TipTap · dnd-kit · Radix UI · date-fns · Supabase · Vercel
+React · TypeScript · Vite · Tailwind CSS v4 · Zustand · TipTap · dnd-kit · Radix UI · date-fns · Supabase · Cloudflare
 
 ## Getting started
 

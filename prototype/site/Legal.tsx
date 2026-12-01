@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react'
 import { Mail, SiteShell } from './Shell'
 
-const UPDATED = 'December 1, 2026'
+const UPDATED = 'December 2, 2026'
 const OPERATOR = 'Ahmed Amir Azouzi'
 
 export function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
@@ -78,7 +78,7 @@ function Privacy() {
           <strong>Supabase:</strong> the database, sign-in and sign-in emails.
         </li>
         <li>
-          <strong>Vercel:</strong> hosts the web app.
+          <strong>Cloudflare:</strong> hosts the web app and the stint.now domain.
         </li>
         <li>
           <strong>Google:</strong> only if you choose Continue with Google.
