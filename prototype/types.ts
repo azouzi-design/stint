@@ -61,6 +61,19 @@ export interface ActiveSession {
   timeUpAt: string | null
 }
 
+/** Where this browser's copy of "My calendar" stands with the database (see lib/sync.ts).
+ *  Saved with the calendar, so the two always agree. */
+export interface SyncMeta {
+  /** Whose calendar this browser holds. */
+  userId: string
+  /** Latest `updated_at` seen: the next catch-up asks only for rows changed after it (null = reload everything). */
+  cursor: string | null
+  /** When this browser last caught up (ms). Long ago = reload everything. */
+  checkedAt: number
+  /** Changes not saved to the database yet (ids per table; the running session), retried after a reload. */
+  dirty: { projects: string[]; routine_rules: string[]; items: string[]; active: boolean }
+}
+
 export type Repeat = 'daily' | 'weekly' | 'monthly'
 
 export interface RoutineItem extends BaseItem {

@@ -84,15 +84,15 @@ export async function startSettingsSync(userId: string): Promise<() => void> {
     if (!applying && !same(pick(next), pick(prev))) save()
   })
 
-  const channel = sb
-    .channel(`settings-${userId}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'user_settings', filter: `user_id=eq.${userId}` },
-      (p: RealtimePostgresChangesPayload<Row>) => {
-        if (p.eventType !== 'DELETE' && p.new.origin !== ORIGIN) apply(fromRow(p.new))
-      },
-    )
+  const channel = sb.channel(`settings-${userId}`)
+  // Inserts and updates only: realtime can't filter deletes by user (every user's would arrive here).
+  const onChange = (p: RealtimePostgresChangesPayload<Row>) => {
+    if (p.eventType !== 'DELETE' && p.new.origin !== ORIGIN) apply(fromRow(p.new))
+  }
+  const filter = `user_id=eq.${userId}`
+  channel
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'user_settings', filter }, onChange)
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'user_settings', filter }, onChange)
     .subscribe()
 
   return () => {

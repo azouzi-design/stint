@@ -1,13 +1,15 @@
+import { useSyncExternalStore } from 'react'
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import { addDays, addMonths, addWeeks, format, isSameMonth, parseISO, startOfMonth } from 'date-fns'
 import { dayKey, monthForWeek, monthWeeks, weekStartOf, weekInMonth } from './lib/dates'
 import { plainText } from './lib/rich'
 import { useSettings } from './lib/settings'
+import { idbStorage } from './lib/storage'
 import { containerDate, routineCopyId, ruleDates } from './lib/routines'
 import { buildSeed, SEED_PROJECTS, seedRules } from './seed'
 import { MIN_SAVED_MS, sessionClock } from './lib/session'
-import type { ActiveSession, Clipboard, Editing, Item, ItemFields, Project, Repeat, RoutineRule, Section } from './types'
+import type { ActiveSession, Clipboard, Editing, Item, ItemFields, Project, Repeat, RoutineRule, Section, SyncMeta } from './types'
 
 interface State {
   items: Item[]
@@ -83,6 +85,9 @@ interface State {
   extendSession: (minutes: number) => void
   /** Finish now (stopped early) or at the time-up point. Sessions under a minute are discarded. */
   finishSession: () => void
+
+  /** Where "My calendar" stands with the database (managed by lib/sync.ts). */
+  sync: SyncMeta | null
 }
 
 export type Dataset = 'sample' | 'mine'
@@ -507,6 +512,8 @@ export const useStore = create<State>()(
           const waited = a.timeUpAt ? Date.now() - Date.parse(a.timeUpAt) : 0
           return { activeSession: { ...a, plannedMin: a.plannedMin + minutes, pausedMs: a.pausedMs + waited, timeUpAt: null } }
         }),
+      sync: null,
+
       finishSession: () => {
         const a = get().activeSession
         if (!a) return
@@ -527,6 +534,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'stint-prototype',
+      storage: createJSONStorage(() => idbStorage), // IndexedDB: loads asynchronously (see whenHydrated)
       // Bump when the data shape changes: old saved data is discarded and re-seeded
       // (this also wipes "My calendar", so prefer migrating it if it holds real content).
       version: 3,
@@ -539,11 +547,26 @@ export const useStore = create<State>()(
         stash: s.stash,
         clipboard: s.clipboard,
         activeSession: s.activeSession, // a refresh keeps the session running
+        sync: s.sync,
       }),
       onRehydrateStorage: () => (state) => state?.ensureRoutines(),
     },
   ),
 )
+
+/** Resolves once the saved calendar is loaded (IndexedDB is asynchronous: until then the store holds defaults). */
+export const whenHydrated = () =>
+  new Promise<void>((resolve) => {
+    if (useStore.persist.hasHydrated()) return resolve()
+    const stop = useStore.persist.onFinishHydration(() => {
+      stop()
+      resolve()
+    })
+  })
+
+/** Whether the saved calendar is loaded (for rendering). */
+export const useHydrated = () =>
+  useSyncExternalStore(useStore.persist.onFinishHydration, useStore.persist.hasHydrated)
 
 /** Items grouped by container, each list sorted by order. */
 export function groupByContainer(items: Item[]): Map<string, Item[]> {

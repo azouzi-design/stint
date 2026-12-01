@@ -54,7 +54,7 @@ An interactive front-end for testing, playing with, and defining what the produc
 
 **Accounts: sign-in is required.** Signed out, the web app is only a sign-in screen: Stint logomark, "Sign in to Stint", a one-line pitch, **Continue with Google**, then "or with email" (email → 6-digit code, no password). Same email = same account, whichever way. Sign out → back to that screen, and this device's copy of "My calendar" is cleared. Someone who used Stint before sign-in was required keeps their calendar: signing in to an empty account uploads it. (No database configured, i.e. local dev without env: the app runs offline, signed out.)
 
-**Data:** persisted in localStorage, so a refresh keeps it. There are two calendars, picked from the navbar menu: **Sample data**, seeded with realistic content (tasks, events, routines, notes, finished sessions, projects), and **My calendar**, which starts empty. Each keeps its own saved data.
+**Data:** persisted in the browser (IndexedDB), so a refresh keeps it. There are two calendars, picked from the navbar menu: **Sample data**, seeded with realistic content (tasks, events, routines, notes, finished sessions, projects), and **My calendar**, which starts empty. Each keeps its own saved data.
 
 **Guiding principle:** simplicity. Every addition should keep the calendar feeling as light and fast as a spreadsheet.
 
@@ -272,12 +272,12 @@ Below the settings: links to the **Privacy Policy** and **Terms of Use** (new ta
 | App | React + TypeScript + Vite | Single-page app; no SSR needed |
 | Styling | Tailwind CSS v4, `@/index.css` tokens, `cn()` (clsx + tailwind-merge), cva | The project palette is defined in OKLCH |
 | Fonts / icons | Geist, dseg (7-segment timer), pixelarticons via svgr | |
-| State + persistence | Zustand + `persist` middleware → localStorage | |
+| State + persistence | Zustand + `persist` middleware → IndexedDB (`lib/storage.ts`; settings stay in localStorage) | localStorage holds only ~5 MB, which years of items would outgrow. |
 | Row text editing | TipTap | Minimal: single line, text + links only. **Only the row being edited mounts an editor**; every other row renders static text. The Link extension handles inline links (non-inclusive, so typing after a link doesn't extend it). The `/` picker and link popover are small custom components anchored with radix Popover; TipTap's Suggestion utility is still an option for `#` (which, unlike `/`, can appear mid-text). |
 | Drag & drop | dnd-kit (core + sortable) | Drag across days, the weekly and monthly cells, and within a day; auto-scrolls inside scrollable cells |
 | Menus / popovers | radix-ui | Context menu (copy / cut / paste / clear), the start overlay (Dialog), the project popover, the navbar menu (with the calendar switcher) |
 | Dates | date-fns | Month grid (weeks start Monday or Sunday, per Settings), mobile week navigation, timeframe math, routine repeats |
-| Backend | Supabase (dev project): Postgres + row level security + realtime, email-code sign-in | Schema in `/supabase/migrations`, shared with the real product. Signed-in users' "My calendar" and settings sync across their devices; last write wins per row. Edge function: `delete-account`. |
+| Backend | Supabase (dev project): Postgres + row level security + realtime, email-code sign-in | Schema in `/supabase/migrations`, shared with the real product. Signed-in users' "My calendar" and settings sync across their devices; last write wins per row. Kept cheap at scale: apps fetch only rows changed since they last synced (a bookmark saved with the calendar; everything again after 30 days away), removed rows become tombstones (`removed_at`, purged nightly after 90 days) so realtime only listens to this user's inserts/updates (DELETE events can't be filtered by user), and unsaved changes survive a reload. Edge function: `delete-account`. |
 
 **No library needed:**
 - **Timer:** calculated from the start timestamp, so it stays accurate while the tab is in the background.
