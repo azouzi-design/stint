@@ -27,7 +27,9 @@ export function SessionController() {
     if (!timeUp) return
     chime()
     setAttentionFavicon(true)
-    const notification = notifyTimeUp(useStore.getState().activeSession?.plannedMin ?? null)
+    const { activeSession, items } = useStore.getState()
+    const item = items.find((i) => i.id === activeSession?.itemId)
+    const notification = notifyTimeUp(activeSession?.plannedMin ?? null, item?.type === 'session' ? item.title : undefined)
     // Done / extend in the app: the notification is no longer relevant.
     return () => {
       setAttentionFavicon(false)

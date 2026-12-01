@@ -15,6 +15,10 @@ export function TimeUpOverlay() {
   const hiddenFor = useTimeUpOverlay((s) => s.hiddenFor)
   const timeUpAt = session?.timeUpAt ?? null
   const open = !!timeUpAt && hiddenFor !== timeUpAt
+  const title = useStore((s) => {
+    const item = s.items.find((i) => i.id === session?.itemId)
+    return item?.type === 'session' ? item.title : undefined
+  })
 
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && timeUpAt && useTimeUpOverlay.setState({ hiddenFor: timeUpAt })}>
@@ -25,14 +29,14 @@ export function TimeUpOverlay() {
           className="fixed inset-0 z-50 flex items-center justify-center px-16 outline-none"
           onPointerDownOutside={(e) => e.preventDefault()}
         >
-          {open && session && <TimeUpBar key={timeUpAt} plannedMin={session.plannedMin} />}
+          {open && session && <TimeUpBar key={timeUpAt} plannedMin={session.plannedMin} title={title} />}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   )
 }
 
-function TimeUpBar({ plannedMin }: { plannedMin: number | null }) {
+function TimeUpBar({ plannedMin, title }: { plannedMin: number | null; title?: string }) {
   const [text, setText] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const minutes = parseDuration(text)
@@ -63,6 +67,7 @@ function TimeUpBar({ plannedMin }: { plannedMin: number | null }) {
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="text-[1rem] font-medium text-foreground">Time’s up</span>
+            {title && <span className="truncate text-[0.857rem] text-foreground-secondary">{title}</span>}
             {plannedMin && <span className="text-[0.857rem] text-foreground-tertiary">{plannedMin} min focused</span>}
           </span>
         </div>

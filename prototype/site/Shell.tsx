@@ -4,14 +4,7 @@
 import type { ReactNode } from 'react'
 import Logomark from '@/assets/brand/logomark-stint.svg?react'
 import { cn } from '@/lib/utils'
-
-export type SitePage = 'guide' | 'privacy' | 'terms' | 'homepage'
-
-/** The public page at this path, or null (the app). */
-export function sitePageFor(pathname: string): SitePage | null {
-  const p = pathname.replace(/\/$/, '')
-  return p === '/guide' || p === '/privacy' || p === '/terms' || p === '/homepage' ? (p.slice(1) as SitePage) : null
-}
+import type { SitePage } from './pages'
 
 export const CONTACT = 'hello@azouzi.design'
 export const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>

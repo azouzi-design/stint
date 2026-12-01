@@ -82,10 +82,10 @@ export function primeNotifications() {
 }
 
 /** Returns the notification so it can be closed once the user responds in the app. */
-export function notifyTimeUp(plannedMin: number | null): Notification | null {
+export function notifyTimeUp(plannedMin: number | null, title?: string): Notification | null {
   if (!canNotify() || Notification.permission !== 'granted' || !useSettings.getState().notify) return null
   try {
-    const n = new Notification("Time's up", {
+    const n = new Notification(title ? `Time's up · ${title}` : "Time's up", {
       body: plannedMin ? `Your ${plannedMin} min focus session is over.` : 'Your focus session is over.',
       tag: 'stint-time-up', // replaces, never stacks
       requireInteraction: true, // stays until dismissed (where the OS allows it)

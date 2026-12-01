@@ -12,10 +12,10 @@ const MAX_MIN = 600 // 10 hours
 type Unit = 'min' | 'hr'
 
 /** Start from the click / key press: browsers need one to allow the sound and the notification later. */
-function start(minutes: number | null) {
+function start(minutes: number | null, title: string) {
   primeAudio()
   primeNotifications()
-  useStore.getState().startSession(minutes)
+  useStore.getState().startSession(minutes, title)
 }
 
 /** Minutes for the typed value, or null when it isn't a valid duration. */
@@ -75,6 +75,7 @@ function StartBar({ onStart }: { onStart: () => void }) {
   const [value, setValue] = useState('')
   const [unit, setUnit] = useState<Unit>('min')
   const [noCap, setNoCap] = useState(false)
+  const [name, setName] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
   const minutes = toMinutes(value, unit)
@@ -82,9 +83,9 @@ function StartBar({ onStart }: { onStart: () => void }) {
   const tooLong = !noCap && Number(value) > 0 && Math.round(unit === 'hr' ? Number(value) * 60 : Number(value)) > MAX_MIN
 
   const go = () => {
-    if (!canStart) return
+    if (!canStart) return void inputRef.current?.focus() // e.g. Enter in the name field before a duration
     onStart()
-    start(noCap ? null : minutes)
+    start(noCap ? null : minutes, name)
   }
 
   const switchUnit = (u: Unit) => {
@@ -140,6 +141,19 @@ function StartBar({ onStart }: { onStart: () => void }) {
             />
           </label>
         </div>
+
+        {/* Optional name: right after the duration for Tab, shown last */}
+        <label className="order-last -mr-12 -ml-20 basis-[calc(100%+32px)] border-t border-border px-20 pt-12">
+          <span className="sr-only">Name (optional)</span>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={80}
+            autoComplete="off"
+            placeholder="What’s this stint for? (optional)"
+            className="h-24 w-full bg-transparent text-[1rem] text-foreground outline-none placeholder:text-muted-foreground"
+          />
+        </label>
 
         {/* Controls */}
         <div className="flex items-center gap-8 max-sm:w-full max-sm:justify-between">
@@ -201,6 +215,7 @@ function StartBar({ onStart }: { onStart: () => void }) {
             <kbd className="font-geist text-[0.786rem] text-background/60 max-sm:hidden">↵</kbd>
           </button>
         </div>
+
       </form>
 
       {/* Hints */}
@@ -211,6 +226,7 @@ function StartBar({ onStart }: { onStart: () => void }) {
           <>
             <span><Kbd>M</Kbd> / <Kbd>H</Kbd> minutes / hours</span>
             <span><Kbd>N</Kbd> no timecap</span>
+            <span><Kbd>tab</Kbd> name it</span>
             <span><Kbd>↵</Kbd> start</span>
             <span><Kbd>esc</Kbd> close</span>
           </>

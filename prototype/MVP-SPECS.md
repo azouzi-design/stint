@@ -226,6 +226,8 @@ Each holds three small labeled sections, stacked:
    - A soft light overlay covers the calendar, with one large field centered on screen: the Stint logomark, the duration input (7-segment font), a **Min / Hr** switch, a **No timecap** toggle, and Start.
    - The input is focused right away. Keyboard: type the number, `M` / `H` switch the unit (so `90m` or `1.5h` can be typed straight through), `N` toggles no timecap, `Enter` starts, `Esc` or a click outside closes.
    - Duration: 1 min to 10 hours; hours accept one decimal. Typing a number turns no timecap back off.
+   - **Name (optional):** a line under the bar, "What's this stint for? (optional)", up to 80 characters. `Tab` from the duration goes straight to it; `Enter` there starts too (or jumps back to the duration if none is typed yet). The fast path (`⌘K` → `25` → `Enter`) is unchanged.
+   - The name can be added, changed or cleared later in the session's popup (a title field at the top, "Name this stint"). It shows on the session's row after its time, in the time's-up overlay (its own line, between "Time's up" and "25 min focused") and in the time's-up notification title ("Time's up · Pitch deck"). Not in the navbar counter or the tab title: those stay a timer. Unnamed sessions look as before.
    - **No timecap:** the session has no limit. The counter counts up (focused time) instead of down, and there's no time's up: the user stops it when done.
 2. The session starts:
    - An `active` session row appears in today's cell, placed by time.

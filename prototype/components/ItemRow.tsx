@@ -434,7 +434,7 @@ function SessionContent({ item }: { item: Extract<Item, { type: 'session' }> }) 
         minutes={focusedMin}
         className="text-foreground-secondary"
       />
-      <span className="flex-1" />
+      {item.title ? <span className="min-w-0 flex-1 truncate">{item.title}</span> : <span className="flex-1" />}
       <SessionTasks item={item} />
       <HasNotes notes={item.notes} />
     </>

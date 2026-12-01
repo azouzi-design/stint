@@ -4,7 +4,7 @@ import '@/index.css'
 import './prototype.css'
 import App from './App'
 import { initAuth } from './lib/auth'
-import { sitePageFor } from './site/Shell'
+import { sitePageFor } from './site/pages'
 import { SitePageView } from './site/SitePageView'
 
 // /guide, /privacy and /terms are their own built pages; this covers hosts that send them here instead.

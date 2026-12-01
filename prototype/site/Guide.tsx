@@ -59,8 +59,8 @@ function Basics() {
         </Card>
         <Card title="Start a focus session">
           Press <Kbd>⌘K</Kbd> on Mac or <Kbd>Ctrl K</Kbd> on Windows, type how long (<code>25</code>,{' '}
-          <code>1.5h</code>) and press <Kbd>Enter</Kbd>. The timer counts down in the navbar and the tab title;
-          pause or stop it any time.
+          <code>1.5h</code>) and press <Kbd>Enter</Kbd>. Press <Kbd>Tab</Kbd> first to give it a name, if you like. The
+          timer counts down in the navbar and the tab title; pause or stop it any time.
         </Card>
         <Card title="Time’s up">
           You get a sound and a notification. Type more time to keep going, or click <strong>Done</strong>. The session

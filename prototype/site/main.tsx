@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import '@/index.css'
 import '../prototype.css'
 import { SitePageView } from './SitePageView'
-import { sitePageFor } from './Shell'
+import { sitePageFor } from './pages'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

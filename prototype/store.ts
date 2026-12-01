@@ -68,7 +68,7 @@ interface State {
   /** The running focus session, if any. */
   activeSession: ActiveSession | null
   /** Creates an active session row in today's cell and starts the countdown (null = no timecap: counts up). */
-  startSession: (minutes: number | null) => void
+  startSession: (minutes: number | null, title?: string) => void
   pauseSession: () => void
   resumeSession: () => void
   /** Called when the countdown reaches zero: the session then waits for the user. */
@@ -439,12 +439,13 @@ export const useStore = create<State>()(
         }),
 
       activeSession: null,
-      startSession: (minutes) => {
+      startSession: (minutes, title) => {
         if (get().activeSession) return
         const startedAt = new Date().toISOString()
         const itemId = get().addItem(dayKey(new Date()), null, {
           type: 'session',
           status: 'active',
+          ...(title?.trim() ? { title: title.trim() } : {}),
           startedAt,
           endedAt: null,
           taskIds: [],

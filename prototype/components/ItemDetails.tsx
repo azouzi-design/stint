@@ -256,6 +256,16 @@ function SessionDetails({ item }: { item: SessionItem }) {
         {state && <span className={cn('rounded-4 px-4', state === 'Running' ? 'bg-success/15 text-success' : 'bg-muted')}>{state}</span>}
       </Header>
       <div className="flex flex-col gap-2 py-8">
+        <div className="flex items-center gap-8 px-12">
+          <CommitInput
+            value={item.title ?? ''}
+            onCommit={(title) => patch(item, { title: title || undefined })}
+            aria-label="Name"
+            placeholder="Name this stint"
+            maxLength={80}
+            className="h-28 text-[1rem] font-medium"
+          />
+        </div>
         <div className="flex items-baseline gap-8 px-12 pb-4">
           <span className="text-[1.286rem] font-medium tabular-nums text-foreground">{formatDuration(focusedMin)}</span>
           <span className="text-foreground-tertiary">

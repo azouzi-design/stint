@@ -39,6 +39,8 @@ export interface EventItem extends BaseItem {
 export interface SessionItem extends BaseItem {
   type: 'session'
   status: 'active' | 'finished'
+  /** Optional name ("Pitch deck"), set when starting or in the popup. Missing = unnamed. */
+  title?: string
   startedAt: string // ISO
   endedAt: string | null // ISO, set once finished
   /** Focused minutes (pauses excluded). Missing on older data = end − start. */
