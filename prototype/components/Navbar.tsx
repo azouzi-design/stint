@@ -1,6 +1,5 @@
 import { format } from 'date-fns'
 import { DropdownMenu } from 'radix-ui'
-import CheckIcon from 'pixelarticons/svg/check.svg?react'
 import ChevronLeftIcon from 'pixelarticons/svg/chevron-left.svg?react'
 import ChevronRightIcon from 'pixelarticons/svg/chevron-right.svg?react'
 import BookIcon from 'pixelarticons/svg/book-open.svg?react'
@@ -11,7 +10,7 @@ import { weekLabel, weekName, weekNumberLabel } from '../lib/dates'
 import { signOut, useAuth } from '../lib/auth'
 import { useNotificationsNeedAttention, useSettingsOpen } from '../lib/settings'
 import { useIsMobile } from '../lib/useMedia'
-import { useStore, type Dataset } from '../store'
+import { useStore } from '../store'
 import { SessionControls } from './SessionControls'
 
 const ghost = 'flex h-28 items-center gap-6 rounded-6 px-8 text-[0.857rem] font-medium text-foreground-secondary hover:bg-muted'
@@ -120,9 +119,6 @@ const menuItem =
   'flex h-28 cursor-default items-center gap-8 rounded-4 px-8 text-[0.857rem] text-foreground-secondary outline-none data-[highlighted]:bg-muted'
 
 function Menu() {
-  const dataset = useStore((s) => s.dataset)
-  const switchDataset = useStore((s) => s.switchDataset)
-  const resetToSample = useStore((s) => s.resetToSample)
   const auth = useAuth()
   // Time's-up notifications are wanted but the browser hasn't allowed them: keep a reminder on the menu.
   const remind = useNotificationsNeedAttention()
@@ -138,33 +134,7 @@ function Menu() {
           sideOffset={6}
           className="z-30 min-w-[12rem] rounded-8 border border-border bg-popover p-4 shadow-md"
         >
-          <DropdownMenu.Label className="px-8 pt-4 pb-2 text-[0.786rem] text-foreground-tertiary">Calendar</DropdownMenu.Label>
-          <DropdownMenu.RadioGroup value={dataset} onValueChange={(v) => switchDataset(v as Dataset)}>
-            {DATASETS.map(([value, label]) => (
-              <DropdownMenu.RadioItem key={value} value={value} className={menuItem}>
-                <span className="flex size-16 shrink-0 items-center justify-center">
-                  <DropdownMenu.ItemIndicator>
-                    <CheckIcon className="size-16 text-foreground" />
-                  </DropdownMenu.ItemIndicator>
-                </span>
-                {label}
-                {value === 'mine' && auth.status === 'signedIn' && (
-                  <span className="ml-auto text-[0.714rem] text-foreground-tertiary">Synced</span>
-                )}
-              </DropdownMenu.RadioItem>
-            ))}
-          </DropdownMenu.RadioGroup>
-          {dataset === 'sample' && (
-            <>
-              <DropdownMenu.Separator className="-mx-4 my-4 h-px bg-border" />
-              <DropdownMenu.Item onSelect={resetToSample} className={menuItem}>
-                Reset sample data
-              </DropdownMenu.Item>
-            </>
-          )}
-          <DropdownMenu.Separator className="-mx-4 my-4 h-px bg-border" />
           <DropdownMenu.Item onSelect={() => useSettingsOpen.setState(true)} className={menuItem}>
-            <span className="size-16 shrink-0" />
             Settings
             {remind && (
               <span className="ml-auto flex items-center gap-4 text-[0.714rem] text-[oklch(0.5_0.1_65)]">
@@ -208,9 +178,4 @@ function Menu() {
 const LEGAL: [string, string][] = [
   ['/privacy', 'Privacy Policy'],
   ['/terms', 'Terms of Use'],
-]
-
-const DATASETS: [Dataset, string][] = [
-  ['sample', 'Sample data'],
-  ['mine', 'My calendar'],
 ]

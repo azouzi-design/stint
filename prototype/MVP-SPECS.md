@@ -22,7 +22,7 @@ Parts 1–5 were built on the `prototype` branch and merged into `main`. Later i
 - [x] **Part 5: Mobile**
   - [x] 13. Weekly view
 - [x] **Part 6: Iteration**
-  - [x] 14. Calendar switcher in the menu: sample data / my calendar
+  - [x] 14. ~~Calendar switcher in the menu: sample data / my calendar~~ (removed: one calendar, the user's own)
   - [x] 15. Start overlay (`⌘K` / `Ctrl+K`), typed duration with Min / Hr, no timecap
   - [x] 16. Custom extend at time's up, Discard during a session's first minute
   - [x] 17. ~~Minimal one-row pop-out timer~~ (removed)
@@ -54,7 +54,7 @@ An interactive front-end for testing, playing with, and defining what the produc
 
 **Accounts: sign-in is required.** Signed out, the web app is only a sign-in screen: Stint logomark, "Sign in to Stint", a one-line pitch, **Continue with Google**, then "or with email" (email → 6-digit code, no password). Same email = same account, whichever way. Sign out → back to that screen, and this device's copy of "My calendar" is cleared. Someone who used Stint before sign-in was required keeps their calendar: signing in to an empty account uploads it. (No database configured, i.e. local dev without env: the app runs offline, signed out.)
 
-**Data:** persisted in the browser (IndexedDB), so a refresh keeps it. There are two calendars, picked from the navbar menu: **Sample data**, seeded with realistic content (tasks, events, routines, notes, finished sessions, projects), and **My calendar**, which starts empty. Each keeps its own saved data.
+**Data:** persisted in the browser (IndexedDB), so a refresh keeps it. There is one calendar, the user's own ("My calendar"), which starts empty. (An earlier sample calendar was removed; a browser that still had it open keeps only the user's own data.)
 
 **Guiding principle:** simplicity. Every addition should keep the calendar feeling as light and fast as a spreadsheet.
 
@@ -72,7 +72,7 @@ An interactive front-end for testing, playing with, and defining what the produc
 ### Navbar
 - **Left:** Stint logomark + a small, seamless "Start a Stint" button showing its shortcut (`⌘K` / `Ctrl K`). Once a session starts, a compact running counter (14px, 7-segment font) and its controls show in its place.
 - **Month navigation:** previous / next month + a "Today" control in the navbar.
-- **Far right:** a small **Guide** button (book icon; icon only on mobile) that opens `/guide` in a new tab, then the menu icon. Holds anything that doesn't fit the calendar view (profile, advanced settings, etc.). It holds a **calendar switcher** — *Sample data* (seeded, with "Reset sample data") or *My calendar* (starts empty; whatever you add is saved). Each calendar keeps its own saved items, projects and routines; switching finishes a running session first. Below it, **Settings** (see Settings), the account's email and Sign out, and at the bottom small **Privacy Policy** · **Terms of Use** links (new tab).
+- **Far right:** a small **Guide** button (book icon; icon only on mobile) that opens `/guide` in a new tab, then the menu icon. Holds anything that doesn't fit the calendar view (profile, advanced settings, etc.). It holds **Settings** (see Settings), the account's email and Sign out, and at the bottom small **Privacy Policy** · **Terms of Use** links (new tab).
 
 ### Calendar (desktop: month)
 - **Columns:** Monday → Sunday, plus an 8th column per week for **Weekly goals, notes, backlog**.

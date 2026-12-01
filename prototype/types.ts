@@ -41,7 +41,7 @@ export interface SessionItem extends BaseItem {
   status: 'active' | 'finished'
   startedAt: string // ISO
   endedAt: string | null // ISO, set once finished
-  /** Focused minutes (pauses excluded). Missing on older/sample data = end − start. */
+  /** Focused minutes (pauses excluded). Missing on older data = end − start. */
   focusedMin?: number
   /** Tentative: tasks checked off while this session was running. */
   taskIds?: string[]

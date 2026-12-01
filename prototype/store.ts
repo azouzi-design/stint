@@ -7,7 +7,6 @@ import { plainText } from './lib/rich'
 import { useSettings } from './lib/settings'
 import { idbStorage } from './lib/storage'
 import { containerDate, routineCopyId, ruleDates } from './lib/routines'
-import { buildSeed, SEED_PROJECTS, seedRules } from './seed'
 import { MIN_SAVED_MS, sessionClock } from './lib/session'
 import type { ActiveSession, Clipboard, Editing, Item, ItemFields, Project, Repeat, RoutineRule, Section, SyncMeta } from './types'
 
@@ -24,13 +23,6 @@ interface State {
   viewWeek: Date
   shiftWeek: (delta: number) => void
   goToToday: () => void
-  resetToSample: () => void
-
-  /** Which calendar is shown: the seeded sample, or the user's own (starts empty). Each keeps its own saved data. */
-  dataset: Dataset
-  /** Saved data of the calendar that isn't shown (null = never opened yet). */
-  stash: CalendarData | null
-  switchDataset: (dataset: Dataset) => void
 
   /** Row currently being edited (not persisted). */
   editing: Editing | null
@@ -90,10 +82,8 @@ interface State {
   sync: SyncMeta | null
 }
 
-export type Dataset = 'sample' | 'mine'
 type CalendarData = Pick<State, 'items' | 'projects' | 'rules'>
 
-const sampleData = (): CalendarData => ({ items: buildSeed(), projects: SEED_PROJECTS, rules: seedRules() })
 const emptyData = (): CalendarData => ({ items: [], projects: [], rules: [] })
 
 // ─── Pure helpers ──────────────────────────────────────────────────────
@@ -206,9 +196,7 @@ function skipRoutineCopy(rules: RoutineRule[], item: Item | undefined): RoutineR
 export const useStore = create<State>()(
   persist(
     (set, get) => ({
-      items: buildSeed(),
-      projects: SEED_PROJECTS,
-      rules: seedRules(),
+      ...emptyData(),
 
       viewMonth: startOfMonth(new Date()),
       shiftMonth: (delta) => {
@@ -229,30 +217,6 @@ export const useStore = create<State>()(
       },
       goToToday: () => {
         set({ viewMonth: startOfMonth(new Date()), viewWeek: weekStartOf(new Date()), editing: null })
-        get().ensureRoutines()
-      },
-      resetToSample: () => {
-        set({ ...sampleData(), editing: null, clipboard: null })
-        get().ensureRoutines()
-      },
-
-      dataset: 'sample',
-      stash: null,
-      switchDataset: (dataset) => {
-        const s = get()
-        if (dataset === s.dataset) return
-        // A running session lives in the current calendar: finish it before leaving.
-        s.finishSession()
-        const { items, projects, rules } = get()
-        const next = get().stash ?? (dataset === 'sample' ? sampleData() : emptyData())
-        set({
-          ...next,
-          dataset,
-          stash: { items, projects, rules },
-          editing: null,
-          clipboard: null,
-          projectPickerFor: null,
-        })
         get().ensureRoutines()
       },
 
@@ -535,16 +499,19 @@ export const useStore = create<State>()(
     {
       name: 'stint-prototype',
       storage: createJSONStorage(() => idbStorage), // IndexedDB: loads asynchronously (see whenHydrated)
-      // Bump when the data shape changes: old saved data is discarded and re-seeded
-      // (this also wipes "My calendar", so prefer migrating it if it holds real content).
-      version: 3,
-      migrate: () => ({ ...sampleData(), dataset: 'sample', stash: null }) as Partial<State>,
+      // Bump when the data shape changes, and migrate the saved calendar: it holds real content.
+      version: 4,
+      migrate: (saved, version) => {
+        if (version < 3) return emptyData() as Partial<State>
+        // v3 kept a sample calendar beside "My calendar" (shown one, plus the other in `stash`): keep only the user's own.
+        const { dataset, stash, ...rest } = saved as Partial<State> & { dataset?: string; stash?: CalendarData | null }
+        if (dataset !== 'sample') return rest
+        return { ...rest, ...(stash ?? emptyData()), activeSession: null, clipboard: null }
+      },
       partialize: (s) => ({
         items: s.items,
         projects: s.projects,
         rules: s.rules,
-        dataset: s.dataset,
-        stash: s.stash,
         clipboard: s.clipboard,
         activeSession: s.activeSession, // a refresh keeps the session running
         sync: s.sync,

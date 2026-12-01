@@ -11,7 +11,7 @@
 // Removing a row marks it `removed_at` (a tombstone) instead of deleting it: removals then travel like any
 // other change. Realtime can't filter DELETE events by user, so listening to them would send every user's
 // deletes to every connected app. The database purges tombstones after 90 days.
-// Conflicts: last write wins, per row. The sample calendar is never synced.
+// Conflicts: last write wins, per row.
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
 import { useStore, whenHydrated } from '../store'
 import type { ActiveSession, Item, Project, RoutineRule, SyncMeta } from '../types'
@@ -35,7 +35,7 @@ const KEY = { projects: 'projects', routine_rules: 'rules', items: 'items' } as 
 const NOTHING_DIRTY: SyncMeta['dirty'] = { projects: [], routine_rules: [], items: [], active: false }
 
 // ─── Rows ↔ store ──────────────────────────────────────────────────────
-// A project id is only sent if it's a real project of this calendar (pasted sample items can carry others).
+// A project id is only sent if it's a real project of this calendar (a stale clipboard can carry others).
 // Every saved row says `removed_at: null`: an id that comes back (undo, a regenerated routine copy) is live again.
 
 const projectRef = (id: string | null, projects: Set<string>) => (id && projects.has(id) ? id : null)
@@ -204,13 +204,12 @@ type Snapshot = {
   projects: Project[]
   rules: RoutineRule[]
   active: ActiveSession | null
-  dataset: 'sample' | 'mine'
 }
 const snap = (): Snapshot => {
   const s = useStore.getState()
-  return { items: s.items, projects: s.projects, rules: s.rules, active: s.activeSession, dataset: s.dataset }
+  return { items: s.items, projects: s.projects, rules: s.rules, active: s.activeSession }
 }
-const EMPTY: Snapshot = { items: [], projects: [], rules: [], active: null, dataset: 'mine' }
+const EMPTY: Snapshot = { items: [], projects: [], rules: [], active: null }
 
 /** Starts syncing "My calendar" for this user. Returns a function that stops it. */
 export async function startSync(userId: string): Promise<() => void> {
@@ -362,7 +361,7 @@ export async function startSync(userId: string): Promise<() => void> {
 
   async function doCatchUp() {
     await flush()
-    if (stopped || useStore.getState().dataset !== 'mine') return
+    if (stopped) return
     const meta = bookmark()
     const recent = meta.cursor !== null && Date.now() - meta.checkedAt < BOOKMARK_MAX_AGE_MS
     const since = recent ? new Date(Date.parse(meta.cursor!) - OVERLAP_MS).toISOString() : null
@@ -376,7 +375,7 @@ export async function startSync(userId: string): Promise<() => void> {
       throw e
     }
     const s = useStore.getState()
-    if (stopped || s.dataset !== 'mine') return void (savedDuringCatchUp = null)
+    if (stopped) return void (savedDuringCatchUp = null)
     const keep = (t: Table) => (id: string) => unsaved(t, id)
     const full = since === null
     apply({
@@ -390,8 +389,7 @@ export async function startSync(userId: string): Promise<() => void> {
     useStore.getState().ensureRoutines() // copies missing from the database get saved by the watcher
   }
 
-  // 1. Catch up. Signing in shows "My calendar".
-  if (useStore.getState().dataset !== 'mine') useStore.getState().switchDataset('mine')
+  // 1. Catch up.
   const meta = useStore.getState().sync
   if (meta && meta.userId !== userId) {
     // This browser's calendar belongs to another account (its session ended without signing out here):
@@ -426,18 +424,16 @@ export async function startSync(userId: string): Promise<() => void> {
   let prev = snap()
   const unsubscribe = useStore.subscribe(() => {
     const next = snap()
-    const wasMine = prev.dataset === 'mine'
     const before = prev
     prev = next
-    if (applyingRemote || next.dataset !== 'mine') return
-    if (!wasMine) return void catchUp().catch(() => {}) // back on "My calendar"
+    if (applyingRemote) return
     queueDiff(before, next)
   })
   useStore.getState().ensureRoutines() // copies missing from the database get saved by the watcher
 
   // 3. Apply changes from the user's other apps. Removals arrive as updates setting `removed_at`.
   function onChange(payload: RealtimePostgresChangesPayload<Row>) {
-    if (stopped || useStore.getState().dataset !== 'mine' || payload.eventType === 'DELETE') return
+    if (stopped || payload.eventType === 'DELETE') return
     const row = payload.new
     if (row.origin === ORIGIN) return // our own write
     const table = payload.table as Table | 'active_sessions'
@@ -497,7 +493,5 @@ export async function startSync(userId: string): Promise<() => void> {
 
 /** After signing out: this device keeps no copy of the account's calendar (nor its bookmark). */
 export function clearLocalCalendar() {
-  const s = useStore.getState()
-  if (s.dataset === 'mine') useStore.setState({ items: [], projects: [], rules: [], activeSession: null, editing: null, sync: null })
-  else useStore.setState({ stash: null, sync: null })
+  useStore.setState({ items: [], projects: [], rules: [], activeSession: null, editing: null, sync: null })
 }
