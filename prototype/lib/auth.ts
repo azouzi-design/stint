@@ -41,7 +41,9 @@ export function initAuth() {
 export async function sendCode(email: string): Promise<string | null> {
   if (!supabase) return 'Sync is not available'
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })
-  return error ? friendly(error.message) : null
+  if (error) console.warn('[auth] sending the code failed', error)
+  // Only the rate limit gets friendly wording: the "wrong code" wording would hide why sending failed.
+  return error ? (/rate limit|too many/i.test(error.message) ? friendly(error.message) : error.message) : null
 }
 
 export async function verifyCode(email: string, token: string): Promise<string | null> {
