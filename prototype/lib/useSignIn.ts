@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { sendCode, verifyCode } from './auth'
 
-/** Two steps: email → 6-digit code. Shared by the web dialog and the desktop widget. */
+/** Two steps: email → 6-digit code. Used by the sign-in screen. */
 export function useSignIn(onDone?: () => void) {
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')

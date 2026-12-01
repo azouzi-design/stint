@@ -2,7 +2,6 @@ import { useState, type SVGProps } from 'react'
 import Logomark from '@/assets/brand/logomark-stint.svg?react'
 import { cn } from '@/lib/utils'
 import { signInWithGoogle } from '../lib/auth'
-import { connectState } from '../lib/desktopLink'
 import { useSignIn } from '../lib/useSignIn'
 
 export const field =
@@ -11,8 +10,7 @@ export const primary =
   'flex h-32 items-center justify-center rounded-8 bg-foreground px-12 text-[0.857rem] font-medium text-background hover:bg-neutral-80 disabled:bg-neutral-30'
 
 /**
- * Signed out, the web app is only this: Stint requires an account (the calendar syncs, the
- * desktop timer signs in through it). Opened from the desktop app (?connect=…), it says so.
+ * Signed out, the web app is only this: Stint requires an account (the calendar syncs).
  */
 export function SignInScreen() {
   return (
@@ -21,11 +19,7 @@ export function SignInScreen() {
       <div className="w-full max-w-[22rem] rounded-12 border border-border bg-background p-20 shadow-[0_24px_64px_-16px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.04)]">
         <SignInForm
           title="Sign in to Stint"
-          intro={
-            connectState
-              ? 'Sign in once here: the desktop timer then connects to the same account.'
-              : 'Plan your month, then focus in timed sessions. Your calendar syncs between the web app and the desktop timer.'
-          }
+          intro="Plan your month, then focus in timed sessions. Your calendar syncs across your devices."
         />
       </div>
       <p className="mt-16 max-w-[22rem] text-center text-[0.786rem] text-foreground-tertiary">

@@ -1,6 +1,5 @@
 // Sign-in: Continue with Google (web), or an email code (no passwords).
-// Stint requires an account: signed out, the web app shows only the sign-in screen and the
-// widget only Sign in. Signed in: "My calendar" syncs (see sync.ts).
+// Stint requires an account: signed out, the web app shows only the sign-in screen. Signed in: "My calendar" syncs (see sync.ts).
 import { create } from 'zustand'
 import { supabase } from './supabase'
 import { startSettingsSync } from './settings'
@@ -52,7 +51,7 @@ export async function verifyCode(email: string, token: string): Promise<string |
 }
 
 /**
- * Leaves for Google's sign-in page, then comes back to this same page (keeping e.g. ?connect=…)
+ * Leaves for Google's sign-in page, then comes back to this same page
  * signed in. Same email as an existing account = the same account. Web only.
  */
 export async function signInWithGoogle(): Promise<string | null> {

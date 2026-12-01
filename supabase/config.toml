@@ -253,7 +253,7 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Sign-in is by 6-digit code (typed in the web app or the desktop widget), so both emails show the code.
+# Sign-in is by 6-digit code (typed in the web app), so both emails show the code.
 [auth.email.template.magic_link]
 subject = "Your Stint code"
 content_path = "./supabase/templates/code.html"
@@ -446,10 +446,6 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
-
-# One-click desktop sign-in (see the function). It checks the caller's session itself.
-[functions.desktop-link]
-verify_jwt = false
 
 # Settings → Danger zone: deletes the caller's own account. It checks the caller's session itself.
 [functions.delete-account]

@@ -1,5 +1,4 @@
 import { Calendar } from './components/Calendar'
-import { ConnectDesktopDialog } from './components/ConnectDesktop'
 import { Navbar } from './components/Navbar'
 import { SessionController } from './components/SessionController'
 import { SettingsDialog } from './components/Settings'
@@ -20,7 +19,6 @@ export default function App() {
       {/* Phones and tablets: no starting, no time's-up controls (sessions are computer-only). */}
       {!isPhoneOrTablet && <StartOverlay />}
       {!isPhoneOrTablet && <TimeUpOverlay />}
-      <ConnectDesktopDialog />
       <SettingsDialog />
       <Navbar />
       <main>

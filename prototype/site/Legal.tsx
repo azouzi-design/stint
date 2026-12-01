@@ -1,11 +1,11 @@
 // Privacy Policy and Terms of Use (/privacy, /terms; see Shell.tsx).
-// Linked from the sign-in screen, Settings and the navbar menu, and given to the Microsoft Store listing.
+// Linked from the sign-in screen, Settings and the navbar menu.
 // When what Stint collects or who it uses changes (analytics, payments, a new provider…), update
 // these pages and UPDATED in the same change.
 import type { ReactNode } from 'react'
 import { Mail, SiteShell } from './Shell'
 
-const UPDATED = 'November 19, 2026'
+const UPDATED = 'December 1, 2026'
 const OPERATOR = 'Ahmed Amir Azouzi'
 
 export function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
@@ -28,7 +28,7 @@ function Privacy() {
     <article>
       <Title>Privacy Policy</Title>
       <p>
-        Stint is a calendar and focus timer, made of a web app and a desktop app. It is run by {OPERATOR}, an
+        Stint is a calendar and focus timer that runs in your web browser. It is run by {OPERATOR}, an
         individual developer (“I”, “me”). This policy explains what Stint collects, why, and what you can do about it.
         Questions: <Mail />.
       </p>
@@ -53,7 +53,7 @@ function Privacy() {
           and secure.
         </li>
         <li>
-          <strong>On your device.</strong> Your browser and the desktop app store your sign-in session, a copy of your
+          <strong>On your device.</strong> Your browser stores your sign-in session, a copy of your
           calendar and your preferences, so Stint opens quickly and works offline. These are not used for tracking.
         </li>
       </ul>
@@ -61,10 +61,10 @@ function Privacy() {
 
       <h2>How it’s used</h2>
       <ul>
-        <li>To sign you in and keep your calendar in sync between the web app and the desktop app.</li>
+        <li>To sign you in and keep your calendar in sync between your devices.</li>
         <li>To send you sign-in codes by email. Stint doesn’t send marketing emails.</li>
-        <li>To show desktop notifications you turned on (they are created on your own computer).</li>
-        <li>To check for desktop app updates, fix problems and prevent abuse.</li>
+        <li>To show the notifications you turned on (they are created by your own browser).</li>
+        <li>To fix problems and prevent abuse.</li>
       </ul>
       <p>
         If you’re in the European Union or the UK, the legal bases are: providing the service you asked for (your
@@ -82,13 +82,6 @@ function Privacy() {
         </li>
         <li>
           <strong>Google:</strong> only if you choose Continue with Google.
-        </li>
-        <li>
-          <strong>GitHub:</strong> serves desktop app downloads and updates.
-        </li>
-        <li>
-          <strong>Microsoft Store or other app stores:</strong> if you install the desktop app from one, under their
-          own policies.
         </li>
       </ul>
       <p>
@@ -150,7 +143,7 @@ function Terms() {
     <article>
       <Title>Terms of Use</Title>
       <p>
-        These terms cover your use of Stint: the web app and the desktop app. Stint is run by {OPERATOR}, an individual
+        These terms cover your use of Stint, the web app. Stint is run by {OPERATOR}, an individual
         developer (“I”, “me”). By creating an account or using Stint, you agree to these terms and to the{' '}
         <a href="/privacy">Privacy Policy</a>.
       </p>
@@ -188,13 +181,6 @@ function Terms() {
         <li>overload, disrupt, or automate abuse against the service;</li>
         <li>copy, resell or reverse engineer Stint, except where the law allows it.</li>
       </ul>
-
-      <h2>The desktop app</h2>
-      <p>
-        You may install and use the desktop app on your own computers for personal or work use. It updates itself
-        automatically to fix problems and add features. If you install it from an app store, that store’s terms apply
-        too.
-      </p>
 
       <h2>Links to other sites</h2>
       <p>

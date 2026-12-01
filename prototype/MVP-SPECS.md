@@ -18,7 +18,7 @@ Parts 1–5 were built on the `prototype` branch and merged into `main`. Later i
   - [x] 10. Routines recurrence
 - [x] **Part 4: Focus sessions**
   - [x] 11. Session flow (start, navbar counter, pause / stop / extend, end alert)
-  - [x] 12. ~~Pop-out timer~~ (removed: replaced by the desktop timer)
+  - [x] 12. ~~Pop-out timer~~ (removed)
 - [x] **Part 5: Mobile**
   - [x] 13. Weekly view
 - [x] **Part 6: Iteration**
@@ -28,9 +28,9 @@ Parts 1–5 were built on the `prototype` branch and merged into `main`. Later i
   - [x] 17. ~~Minimal one-row pop-out timer~~ (removed)
 - [x] **Part 7: Desktop + sync**
   - [x] 18. Full-screen time's-up overlay, desktop notification
-  - [x] 19. Desktop timer widget (Tauri)
+  - [x] 19. ~~Desktop timer widget (Tauri)~~ (parked: see Parked below)
   - [x] 20. Database + email-code sign-in: "My calendar" syncs between web and desktop
-  - [x] 21. Browser pop-out removed; "Desktop app required" notice
+  - [x] 21. Browser pop-out removed; ~~"Desktop app required" notice~~ (parked)
 - [x] **Part 8: Settings**
   - [x] 22. Settings dialog: tab timer, 12h / 24h, week start, notifications, desktop timer status, delete account (synced to the account)
 - [x] **Part 9: Accounts**
@@ -44,13 +44,15 @@ Parts 1–5 were built on the `prototype` branch and merged into `main`. Later i
   - [x] 29. Easier events: `5pm Call Jon` / `5pm 1h Call Jon`, event popup with start list + length chips + link
   - [x] 30. Rows show start + duration (`5:00 30m`); processes take a typed `10%` and finish on the day they're set to 100%
   - [x] 31. Weeks named This / Last / Next week or by their dates, instead of week numbers
+- [x] **Part 11: Web-only first version**
+  - [x] 32. Desktop timer parked: removed from the app, the guide, Settings and the legal pages (see Parked below)
 
 ## Purpose
 An interactive front-end for testing, playing with, and defining what the product should eventually be.
 
 **Backend:** the project's Supabase dev database, for sign-in and sync only (see Tech stack).
 
-**Accounts: sign-in is required.** Signed out, the web app is only a sign-in screen: Stint logomark, "Sign in to Stint", a one-line pitch, **Continue with Google**, then "or with email" (email → 6-digit code, no password). Same email = same account, whichever way. Opened from the desktop app's Sign in, it says the timer will connect to the same account. Sign out → back to that screen, and this device's copy of "My calendar" is cleared. Someone who used Stint before sign-in was required keeps their calendar: signing in to an empty account uploads it. (No database configured, i.e. local dev without env: the app runs offline, signed out.)
+**Accounts: sign-in is required.** Signed out, the web app is only a sign-in screen: Stint logomark, "Sign in to Stint", a one-line pitch, **Continue with Google**, then "or with email" (email → 6-digit code, no password). Same email = same account, whichever way. Sign out → back to that screen, and this device's copy of "My calendar" is cleared. Someone who used Stint before sign-in was required keeps their calendar: signing in to an empty account uploads it. (No database configured, i.e. local dev without env: the app runs offline, signed out.)
 
 **Data:** persisted in localStorage, so a refresh keeps it. There are two calendars, picked from the navbar menu: **Sample data**, seeded with realistic content (tasks, events, routines, notes, finished sessions, projects), and **My calendar**, which starts empty. Each keeps its own saved data.
 
@@ -88,7 +90,7 @@ An interactive front-end for testing, playing with, and defining what the produc
 - **Monthly cell:** the month the week belongs to: the one holding its Thursday (today's week always shows today's month).
 - **Swipe:** native horizontal scroll-snap. While swiping, the previous / next week is visible (read-only) beside the current one.
 - **Touch gestures:** tap a row to edit it. Press and hold lifts it: move to drag it, or release without moving to open the row menu (copy / cut / paste / clear / project / repeat).
-- **Focus sessions are computer-only.** Phones and tablets (by device, not window width; iPads included) can't start one: in place of "Start a Stint", a hint "Focus sessions start on your computer" (no ⌘K, no start overlay). A session running on the computer shows as a counter only (dot + time, or "Time's up"), with no pause / stop / extend / Done and no time's-up overlay. The "Desktop app required" notice isn't shown there.
+- **Focus sessions are computer-only.** Phones and tablets (by device, not window width; iPads included) can't start one: in place of "Start a Stint", a hint "Focus sessions start on your computer" (no ⌘K, no start overlay). A session running on the computer shows as a counter only (dot + time, or "Time's up"), with no pause / stop / extend / Done and no time's-up overlay.
 
 ### Day layout (list view)
 A day is a vertical list of rows, and any row can hold any item type.
@@ -228,7 +230,7 @@ Each holds three small labeled sections, stacked:
 2. The session starts:
    - An `active` session row appears in today's cell, placed by time.
    - The counter runs in the navbar and in the tab title (`24:13 · Stint`).
-   - The **desktop timer** shows it (see below). Without the desktop app, the session runs in the tab only.
+   - The session runs in the tab: keep Stint open in a tab while it runs. It's synced, so the user's other devices show it too.
 3. While it runs, the user can pause, resume, or stop early. A session stopped early is saved as `finished` with the time actually worked.
    - The duration shown on a session is focused time: pauses aren't counted.
    - A session stopped under 1 minute is discarded (no row is kept). During that first minute the stop button reads **Discard** (× icon) instead of Stop, so it's clear nothing will be saved.
@@ -240,23 +242,12 @@ Each holds three small labeled sections, stacked:
    - The browser tab is highlighted and its title text changes.
    - The app waits for the user to respond. The user can **extend** the session or **confirm** it's finished (Done).
    - **Time's-up overlay:** the same full-screen overlay as the start, in amber: pulsing dot, `0:00`, "Time's up · 25 min focused", an extend field (focused) and Done. Enter = Done when the field is empty, or extends by what's typed. Clicking outside doesn't close it; `Esc` hides it, leaving Done + extend in the navbar, and `⌘K` / `Ctrl+K` brings it back.
-   - Extend: type any duration and press Enter: `20` / `20m` = minutes, `1h` / `1.5h` = hours (up to 10 h). Also available next to Done in the navbar and in the desktop timer.
+   - Extend: type any duration and press Enter: `20` / `20m` = minutes, `1h` / `1.5h` = hours (up to 10 h). Also available next to Done in the navbar.
    - Time spent waiting after time's up isn't counted: extending continues from the moment the counter hit zero.
 5. Only once the user confirms is the row marked `finished`. Its end time is the moment the counter hit zero, not when the user clicked Done.
 
-### Desktop timer (widget)
-- The timer lives in the **desktop app** (Mac / Windows): a tiny frameless window that floats above other apps, sized to its content, with a menu bar / tray icon. There is **no browser pop-out**: it was removed for good (a browser can't hide its own frame, and it looked out of place).
-- Code: the page `prototype/widget` (`/?widget`) inside the Tauri shell `prototype/desktop`.
-- States (one row): **Idle** (duration field + Start), **Running** (green dot, counter, pause), **Paused** (grey dot, dimmed counter, resume), **Time's up** (amber row, Done ✓ + compact extend field), **Ended** ("Saved · 25m" / "Discarded" for ~1.5 s). The ⋮ menu holds the rest (Stop / Discard, Start without timecap, Open Stint, Hide timer, **Always on top** switch, Sign out); the window grows while it's open. Always on top: on by default, remembered per computer; off, other windows can cover the widget, but time's up always brings it on top. The widget can't be minimized into the Dock (Hide timer does that; Show timer in the menu bar brings it back).
-- **Sign-in required:** signed out, the widget shows only **Sign in** (no timer), so every session belongs to the account and syncs. Sign in continues in the browser: the web app (already signed in, or signed in there once by email code) shows "Connect the desktop timer" → **Open Stint desktop**, which opens a `stint://` link that signs the app in as the same account. No second code. The link carries a single-use token and only works for the sign-in the app started. Desktop builds older than 0.2.1 fall back to an email code in the widget.
-- Signed in with the same email as the web app, it shows the same session: start, pause, extend or finish in either, the other follows. A session started in the web app makes the widget appear if it was hidden (without taking focus from the browser); time's up brings it forward.
-- **Opens by itself:** starting a session on the web while the desktop app isn't running opens it (`stint://open`), if this browser knows it's installed (the desktop was connected, or opened with "Open Stint", from here). The browser may ask "Open Stint?" the first time ("Always allow" makes it silent). It's signed in already and picks up the session.
-- **Desktop app required notice:** when the desktop timer isn't running for the account (no widget online, detected with realtime presence), a small amber chip "Desktop app required" shows next to the session controls in the navbar and under the start bar. Same design in both places. Clicking it explains what the desktop timer does and how to set it up (install, then Sign in in the timer, which connects through the web app). The download matches the visitor's system: **Download for Mac** (first launch: "Open Anyway") or **Download for Windows** ("More info → Run anyway"), from the latest GitHub Release.
-- **Auto-update:** the desktop app checks for a new version at launch and every 3 h, downloads it in the background, and installs + restarts only while no session runs. Releases are built by the "Desktop release" GitHub workflow (Mac + Windows). Not shown on phones (the timer is desktop-only) or while presence is still loading.
-- Without the desktop app, sessions still run in the tab: navbar counter, tab title, time's-up overlay, sound and notification.
-
 ## Settings
-Opened from the navbar menu → **Settings**: one small dialog (web only; the desktop timer has none). Saved in the browser; signed in, they sync to the account (`user_settings`), so every device gets the same ones. Last write wins.
+Opened from the navbar menu → **Settings**: one small dialog. Saved in the browser; signed in, they sync to the account (`user_settings`), so every device gets the same ones. Last write wins.
 
 | Setting | Options | Behavior |
 |---|---|---|
@@ -264,7 +255,6 @@ Opened from the navbar menu → **Settings**: one small dialog (web only; the de
 | **Time format** | 12h / **24h** (default) | Event and session times: `14:30` or `2:30pm`. 12h ranges are compact: `9–10:30am`, `11am–1pm`. Editing an event shows its time the same way. Typing accepts both in either mode: `14:00-15:00`, `2-3pm` (the start takes the end's am/pm when it fits: `11-1pm` = 11am–1pm), `11am-1pm`. A time without am/pm is read as 24h (`5-5:30` = 5am). |
 | **Week starts on** | **Monday** (default) / Sunday | The month grid, the mobile week and its swipe. The weekly cell's goals / notes / backlog stay attached to the same week whichever day it starts on (they're keyed by the Monday inside the week). Week numbers (ISO) only show in tooltips. |
 | **Notify me when time's up** | on (default) / off | The time's-up desktop notification. Turning it on asks the browser if it hasn't been asked yet. If the browser blocked it (the user refused before), the setting shows how to allow it in the site settings. **Reminder:** while it's on but the browser doesn't allow it, an amber dot shows on the navbar menu and "Notifications off" next to Settings, until it's allowed or turned off. |
-| **Desktop timer** | status | **Connected** (green): the widget is online for this account. **Not installed** (amber, no widget online) + Install for Mac / Windows; "Already installed? Open it and click Sign in." Phones / other systems: "available for Mac and Windows". |
 | **Danger zone: Delete account** | signed in only | Deletes the account and everything synced to it (calendar, projects, routines, settings). Confirm by typing `DELETE`. Then back to the sign-in screen on this device (its copy of "My calendar" is cleared). Function: `supabase/functions/delete-account`. |
 
 Below the settings: links to the **Privacy Policy** and **Terms of Use** (new tab).
@@ -272,8 +262,8 @@ Below the settings: links to the **Privacy Policy** and **Terms of Use** (new ta
 ## Public pages
 `/guide`, `/privacy` and `/terms`: static pages, no sign-in needed (`prototype/site`, each built as its own page; the app's entry renders them too if a host sends those paths to it).
 
-- **Guide** (`site/Guide.tsx`): 1. **Install the desktop timer**: Mac / Windows switch (picks the visitor's system), steps past the unsigned-app warnings (Mac: Done → System Settings → Privacy & Security → Open Anyway; Windows: More info → Run anyway), then Sign in. 2. **The basics**: 8 short cards (typing in a day, `/`, events, projects, focus session, time's up, moving, sync). 3. **If something's not working**: collapsible answers (Desktop app required, "damaged" on Mac, notifications, uninstall, contact). Screenshots go in `public/guide/<name>.png`; until a file exists, a placeholder says what to capture. Linked from the navbar (Guide) and the "Desktop app required" notice ("Step-by-step guide"). **Keep it true:** when a basic behavior changes, update its card.
-- **Privacy / Terms** (`site/Legal.tsx`): linked from the sign-in screen ("By continuing, you agree to…"), the navbar menu and Settings; the privacy URL goes in the Microsoft Store listing (on hold). Run by Ahmed Amir Azouzi as an individual, Tunisian law, contact hello@azouzi.design, free for now. **Keep them true:** adding analytics, payments, a new provider or new data means updating these pages (and their date).
+- **Guide** (`site/Guide.tsx`): 1. **The basics**: 8 short cards (typing in a day, `/`, events, projects, focus session, time's up, moving, sync). 2. **If something's not working**: collapsible answers (notifications, contact). Linked from the navbar (Guide). **Keep it true:** when a basic behavior changes, update its card.
+- **Privacy / Terms** (`site/Legal.tsx`): linked from the sign-in screen ("By continuing, you agree to…"), the navbar menu and Settings. Run by Ahmed Amir Azouzi as an individual, Tunisian law, contact hello@azouzi.design, free for now. **Keep them true:** adding analytics, payments, a new provider or new data means updating these pages (and their date).
 
 ## Tech stack
 
@@ -285,10 +275,9 @@ Below the settings: links to the **Privacy Policy** and **Terms of Use** (new ta
 | State + persistence | Zustand + `persist` middleware → localStorage | |
 | Row text editing | TipTap | Minimal: single line, text + links only. **Only the row being edited mounts an editor**; every other row renders static text. The Link extension handles inline links (non-inclusive, so typing after a link doesn't extend it). The `/` picker and link popover are small custom components anchored with radix Popover; TipTap's Suggestion utility is still an option for `#` (which, unlike `/`, can appear mid-text). |
 | Drag & drop | dnd-kit (core + sortable) | Drag across days, the weekly and monthly cells, and within a day; auto-scrolls inside scrollable cells |
-| Menus / popovers | radix-ui | Context menu (copy / cut / paste / clear), the start overlay (Dialog), the project popover, the navbar menu (with the calendar switcher), the desktop notice |
-| Desktop timer | Tauri 2 (Rust shell) loading `/?widget` | Frameless always-on-top window, menu bar / tray icon, native notifications. See `prototype/desktop/README.md`. |
+| Menus / popovers | radix-ui | Context menu (copy / cut / paste / clear), the start overlay (Dialog), the project popover, the navbar menu (with the calendar switcher) |
 | Dates | date-fns | Month grid (weeks start Monday or Sunday, per Settings), mobile week navigation, timeframe math, routine repeats |
-| Backend | Supabase (dev project): Postgres + row level security + realtime, email-code sign-in | Schema in `/supabase/migrations`, shared with the real product. Signed-in users' "My calendar" and settings sync between the web app and the desktop widget; last write wins per row. Edge functions: `desktop-link`, `delete-account`. |
+| Backend | Supabase (dev project): Postgres + row level security + realtime, email-code sign-in | Schema in `/supabase/migrations`, shared with the real product. Signed-in users' "My calendar" and settings sync across their devices; last write wins per row. Edge function: `delete-account`. |
 
 **No library needed:**
 - **Timer:** calculated from the start timestamp, so it stays accurate while the tab is in the background.
@@ -302,7 +291,12 @@ Below the settings: links to the **Privacy Policy** and **Terms of Use** (new ta
 
 Any task checked off while a session is `active` gets attributed to that session automatically. The finished session row then shows it, e.g. `50 min · 3 tasks`, and expanding the row lists those tasks. This needs no extra setup from the user.
 
+## Parked: desktop timer
+The first version ships **web only**. A desktop timer for Mac and Windows (a small always-on-top window in a Tauri shell) was built and worked (desktop 0.2.3), then removed to focus on the web app. It may come back, rebuilt properly on the real product.
+
+- Last working code: git tag `desktop-parked`. What was learned, and what to keep in place so it can plug back in: `docs/desktop-parked.md`.
+- Still open for when it returns: code signing to remove the first-launch warnings (Apple $99/year, a Windows certificate).
+
 ## Open questions
 - How should focus sessions and tasks be linked? (The tentative version above is a stand-in.)
-- Code signing to remove the first-launch warnings: Apple ($99/year) and a Windows certificate.
 - Email sender for sign-in codes (Resend or similar, ~15 min). Supabase's built-in sender allows ~2 emails/hour for the whole project: sign-in is now required, so email-code users are capped by it (Google sign-ins aren't). Fine for a few testers. Needs a verified domain: an existing one now, or the Stint domain once bought (moving later = re-verify + change the sender address).

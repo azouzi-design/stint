@@ -13,7 +13,6 @@ import { useNotificationsNeedAttention, useSettingsOpen } from '../lib/settings'
 import { useIsMobile } from '../lib/useMedia'
 import { useStore, type Dataset } from '../store'
 import { SessionControls } from './SessionControls'
-import { DesktopNotice } from './DesktopNotice'
 
 const ghost = 'flex h-28 items-center gap-6 rounded-6 px-8 text-[0.857rem] font-medium text-foreground-secondary hover:bg-muted'
 const iconBtn = 'flex size-28 items-center justify-center rounded-6 text-icon hover:bg-muted hover:text-foreground'
@@ -72,7 +71,6 @@ function DesktopNavbar() {
       <div className="flex items-center gap-8">
         <Logomark className="size-24 text-foreground" aria-label="Stint" />
         <SessionControls />
-        <DesktopNotice />
       </div>
 
       {/* Center: month navigation */}
@@ -100,7 +98,7 @@ function DesktopNavbar() {
   )
 }
 
-/** The user guide (install steps, basics), in a new tab so the calendar stays put. */
+/** The user guide (basics, quick fixes), in a new tab so the calendar stays put. */
 function GuideLink({ compact = false }: { compact?: boolean }) {
   return (
     <a
@@ -109,7 +107,7 @@ function GuideLink({ compact = false }: { compact?: boolean }) {
       rel="noreferrer"
       className={compact ? iconBtn : cn(ghost, 'text-foreground-tertiary hover:text-foreground')}
       aria-label={compact ? 'Guide' : undefined}
-      title="How to install the desktop timer and use Stint"
+      title="How to use Stint"
     >
       <BookIcon className="size-16" />
       {!compact && 'Guide'}

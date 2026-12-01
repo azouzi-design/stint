@@ -1,13 +1,8 @@
 import { useState } from 'react'
 import { Dialog, Switch, ToggleGroup } from 'radix-ui'
-import CheckIcon from 'pixelarticons/svg/check.svg?react'
 import CloseIcon from 'pixelarticons/svg/close.svg?react'
 import WarningIcon from 'pixelarticons/svg/warning-diamond.svg?react'
-import { cn } from '@/lib/utils'
 import { deleteAccount, useAuth } from '../lib/auth'
-import { isPhoneOrTablet } from '../lib/device'
-import { DOWNLOAD } from '../lib/download'
-import { isDesktopApp, usePresence } from '../lib/presence'
 import { isMac } from '../lib/startOverlay'
 import {
   setSetting,
@@ -17,11 +12,7 @@ import {
   type TimeFormat,
   type WeekStart,
 } from '../lib/settings'
-import { useIsMobile } from '../lib/useMedia'
-import { primary } from './SignIn'
 
-const AMBER_CHIP = 'bg-[oklch(0.97_0.04_75)] text-[oklch(0.45_0.09_65)]'
-const GREEN_CHIP = 'bg-[oklch(0.96_0.04_170)] text-[oklch(0.42_0.08_170)]'
 const secondary =
   'flex h-28 shrink-0 items-center rounded-6 border border-border px-12 text-[0.786rem] font-medium whitespace-nowrap text-foreground-secondary hover:bg-muted'
 
@@ -30,7 +21,6 @@ export function SettingsDialog() {
   const open = useSettingsOpen()
   const onOpenChange = (o: boolean) => useSettingsOpen.setState(o)
   const auth = useAuth()
-  if (isDesktopApp) return null
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -71,9 +61,6 @@ function SettingsBody() {
       </Group>
       <Group title="Notifications">
         <NotificationsRow />
-      </Group>
-      <Group title="Desktop timer">
-        <DesktopRow />
       </Group>
       {signedIn && <DangerZone />}
       <div className="flex gap-16 text-[0.786rem] text-foreground-tertiary">
@@ -166,21 +153,6 @@ function Segmented<T extends string>({
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>
-  )
-}
-
-function Chip({ tone, children }: { tone: 'amber' | 'green'; children: React.ReactNode }) {
-  const Icon = tone === 'green' ? CheckIcon : WarningIcon
-  return (
-    <span
-      className={cn(
-        'inline-flex h-20 items-center gap-4 rounded-full pr-8 pl-6 text-[0.714rem] font-medium whitespace-nowrap',
-        tone === 'green' ? GREEN_CHIP : AMBER_CHIP,
-      )}
-    >
-      <Icon className="size-12 shrink-0" />
-      {children}
-    </span>
   )
 }
 
@@ -306,43 +278,6 @@ function Notice({ title, action, children }: { title: string; action?: React.Rea
 
 function Strong({ children }: { children: React.ReactNode }) {
   return <span className="font-medium text-foreground">{children}</span>
-}
-
-// ─── Desktop timer ─────────────────────────────────────────────────────
-
-function DesktopRow() {
-  const status = useAuth((s) => s.status)
-  const { desktopOnline, known } = usePresence()
-  const mobile = useIsMobile()
-
-  if (mobile || isPhoneOrTablet || !DOWNLOAD) {
-    return <Row label="Stint for desktop" hint="The floating timer is available for Mac and Windows." />
-  }
-  if (status === 'signedIn' && desktopOnline) {
-    return (
-      <Row
-        label="Stint for desktop"
-        hint="Running and signed in with this account. Sessions show in the floating timer."
-        control={<Chip tone="green">Connected</Chip>}
-      />
-    )
-  }
-  if (!known) return <Row label="Stint for desktop" hint="Checking…" />
-  return (
-    <Row
-      label={
-        <span className="flex items-center gap-8">
-          Stint for desktop <Chip tone="amber">Not installed</Chip>
-        </span>
-      }
-      hint="A small timer that floats above your other apps. Already installed? Open it and click Sign in."
-      control={
-        <a href={DOWNLOAD.url} className={cn(primary, 'h-28 rounded-6 px-12 text-[0.786rem] whitespace-nowrap')}>
-          {DOWNLOAD.label.replace('Download', 'Install')}
-        </a>
-      }
-    />
-  )
 }
 
 // ─── Danger zone ───────────────────────────────────────────────────────

@@ -31,8 +31,7 @@ export function SessionController() {
     // Done / extend in the app: the notification is no longer relevant.
     return () => {
       setAttentionFavicon(false)
-      // `?.()`: in the desktop app, Tauri's stand-in Notification has no close().
-      notification?.close?.()
+      notification?.close()
     }
   }, [timeUp])
 
