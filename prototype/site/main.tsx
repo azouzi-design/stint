@@ -1,4 +1,4 @@
-// Entry for the static public pages: /guide, /privacy, /terms (see Shell.tsx).
+// Entry for the static public pages: /homepage, /guide, /privacy, /terms (see Shell.tsx).
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@/index.css'

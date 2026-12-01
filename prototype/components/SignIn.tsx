@@ -15,7 +15,9 @@ export const primary =
 export function SignInScreen() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-16 py-32 font-geist text-foreground">
-      <Logomark className="mb-24 size-32 text-foreground" aria-label="Stint" />
+      <a href="/homepage" aria-label="Stint homepage" className="mb-24 rounded-4 outline-none focus-visible:ring-1 focus-visible:ring-neutral-40">
+        <Logomark className="size-32 text-foreground" aria-hidden />
+      </a>
       <div className="w-full max-w-[22rem] rounded-12 border border-border bg-background p-20 shadow-[0_24px_64px_-16px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.04)]">
         <SignInForm
           title="Sign in to Stint"

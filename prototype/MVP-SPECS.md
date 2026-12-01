@@ -262,6 +262,7 @@ Below the settings: links to the **Privacy Policy** and **Terms of Use** (new ta
 ## Public pages
 `/guide`, `/privacy` and `/terms`: static pages, no sign-in needed (`prototype/site`, each built as its own page; the app's entry renders them too if a host sends those paths to it).
 
+- **Homepage** (`site/Home.tsx`, `/homepage`): what Stint is, features, "Open Stint" (→ `/`), and Privacy / Terms / contact in the footer (Google reviews this page for sign-in). The sign-in screen's logo links to it. Link previews (title, description, `public/og-image.png`) are set in each page's `<head>`.
 - **Guide** (`site/Guide.tsx`): 1. **The basics**: 8 short cards (typing in a day, `/`, events, projects, focus session, time's up, moving, sync). 2. **If something's not working**: collapsible answers (notifications, contact). Linked from the navbar (Guide). **Keep it true:** when a basic behavior changes, update its card.
 - **Privacy / Terms** (`site/Legal.tsx`): linked from the sign-in screen ("By continuing, you agree to…"), the navbar menu and Settings. Run by Ahmed Amir Azouzi as an individual, Tunisian law, contact hello@azouzi.design, free for now. **Keep them true:** adding analytics, payments, a new provider or new data means updating these pages (and their date).
 
