@@ -3,7 +3,7 @@
 // See prototype/components/Settings.tsx (Danger zone).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const ORIGINS = ['https://stint-prototype.vercel.app', 'http://localhost:5174']
+const ORIGINS = ['https://stint.now', 'https://stint-prototype.vercel.app', 'http://localhost:5174']
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin') ?? ''

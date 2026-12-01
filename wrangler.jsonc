@@ -1,0 +1,10 @@
+// Cloudflare deploy: serves the built site (npm run proto:build → dist-prototype) as static files.
+// Layout: / (redirects to the app for now), /prototype/ (the app), /guide, /privacy, /terms.
+{
+  "name": "stint",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-prototype",
+    "not_found_handling": "404-page"
+  }
+}

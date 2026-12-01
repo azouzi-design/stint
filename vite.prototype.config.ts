@@ -20,10 +20,12 @@ export default defineConfig({
   build: {
     outDir: path.resolve(__dirname, 'dist-prototype'),
     emptyOutDir: true,
-    // The app, plus the static Guide, Privacy Policy and Terms pages (/guide, /privacy, /terms).
+    // Site layout: / (redirects to the app until the real product replaces it), /prototype/ (the app),
+    // and the static Guide, Privacy Policy and Terms pages (/guide, /privacy, /terms).
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'prototype/index.html'),
+        app: path.resolve(__dirname, 'prototype/prototype/index.html'),
         guide: path.resolve(__dirname, 'prototype/guide/index.html'),
         privacy: path.resolve(__dirname, 'prototype/privacy/index.html'),
         terms: path.resolve(__dirname, 'prototype/terms/index.html'),

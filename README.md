@@ -15,5 +15,5 @@ React · TypeScript · Vite · Tailwind CSS v4 · Zustand · TipTap · dnd-kit �
 
 A front-end-only sandbox for defining the product lives in `prototype/` (spec: `prototype/MVP-SPECS.md`).
 
-- Run `npm run proto` → http://localhost:5174
+- Run `npm run proto` → http://localhost:5174/prototype/
 - No Supabase or env vars needed; data is stored in localStorage.
