@@ -107,6 +107,11 @@ export interface ProcessItem extends BaseItem {
   text: string
   progress: number // 0–100
   doneOn: string | null // 'yyyy-MM-dd' it reached 100%
+  /** Place in a day's processes list, once reordered (they live in different days, so `order` can't say).
+   *  Missing = after the ranked ones, oldest first. */
+  rank?: number
+  /** Days it's set aside, oldest first: paused from `from` up to (not including) `to`; `to` null = until resumed. */
+  pauses?: { from: string; to: string | null }[]
 }
 
 export interface GoalItem extends BaseItem {

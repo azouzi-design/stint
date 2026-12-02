@@ -8,7 +8,8 @@ import { useSettings } from './lib/settings'
 import { idbStorage } from './lib/storage'
 import { containerDate, routineCopyId, ruleDates } from './lib/routines'
 import { MIN_SAVED_MS, sessionClock } from './lib/session'
-import type { ActiveSession, Clipboard, Editing, Item, ItemFields, Project, Repeat, RoutineRule, Section, SyncMeta } from './types'
+import { movedProcess, pausesFrom, today } from './lib/details'
+import type { ActiveSession, Clipboard, Editing, Item, ItemFields, ProcessItem, Project, Repeat, RoutineRule, Section, SyncMeta } from './types'
 
 interface State {
   items: Item[]
@@ -39,6 +40,13 @@ interface State {
   moveItem: (id: string, container: string, index: number) => void
   /** After a drop: convert the item to fit its container (e.g. goal ↔ task). */
   adaptToContainer: (id: string) => void
+  /** A popup's list dragged into a new order (`ids` as now shown): a Stint's tasks, a day's routine
+   *  tasks (later days follow) or the processes. */
+  reorderList: (ids: string[]) => void
+  /** Move a process to a day (see movedProcess). */
+  moveProcess: (id: string, date: string) => void
+  /** Set a process aside from today, or take it back. */
+  setPaused: (id: string, paused: boolean) => void
 
   clipboard: Clipboard | null
   copyItem: (id: string) => void
@@ -96,6 +104,13 @@ const sectionOf = (container: string): Section | null =>
 /** Replace one container's list, renumbering order. */
 function withList(items: Item[], container: string, list: Item[]): Item[] {
   return [...items.filter((i) => i.container !== container), ...list.map((i, order) => ({ ...i, container, order }))]
+}
+
+/** Give `ids` (in that order) the places they already hold in their list. Unchanged items stay as they are. */
+function permute(items: Item[], ids: string[]): Item[] {
+  const places = items.filter((i) => ids.includes(i.id)).map((i) => i.order).sort((a, b) => a - b)
+  const order = new Map(ids.map((id, n) => [id, places[n]]))
+  return items.map((i) => (order.has(i.id) && order.get(i.id) !== i.order ? { ...i, order: order.get(i.id)! } : i))
 }
 
 /** Minutes since midnight for time-bound items (events, sessions), else null. */
@@ -156,11 +171,22 @@ const viewRange = (month: Date) => {
   return { from: addDays(weeks[0][0], -7), to: addDays(weeks[weeks.length - 1][6], 7) }
 }
 
+/** Rules in the order their tasks are listed (that of their latest copy), so new copies follow it. */
+function rankRules(items: Item[], rules: RoutineRule[]): RoutineRule[] {
+  const latest = new Map<string, { date: string; order: number }>()
+  for (const i of items) {
+    if (i.type !== 'routine' || !i.ruleId) continue
+    if ((latest.get(i.ruleId)?.date ?? '') < i.ruleDate!) latest.set(i.ruleId, { date: i.ruleDate!, order: i.order })
+  }
+  const rank = (r: RoutineRule) => latest.get(r.id)?.order ?? Number.MAX_SAFE_INTEGER
+  return [...rules].sort((a, b) => rank(a) - rank(b))
+}
+
 /** Items with any missing routine copies for [from, to] added at the top of their day. */
 function generateRoutines(items: Item[], rules: RoutineRule[], from: Date, to: Date): Item[] {
   const existing = new Set(items.flatMap((i) => (i.type === 'routine' && i.ruleId ? [`${i.ruleId}|${i.ruleDate}`] : [])))
   let next = items
-  for (const rule of rules) {
+  for (const rule of rankRules(items, rules)) {
     for (const date of ruleDates(rule, from, to)) {
       if (existing.has(`${rule.id}|${date}`)) continue
       const container = dayKey(parseISO(date))
@@ -335,6 +361,59 @@ export const useStore = create<State>()(
         const fitted = fitFields(fieldsOf(item), item.container)
         if (fitted && fitted.type !== item.type) get().updateItem(id, fitted)
       },
+
+      reorderList: (ids) =>
+        set((s) => {
+          const byId = new Map(s.items.map((i) => [i.id, i]))
+          const list = ids.flatMap((id) => byId.get(id) ?? [])
+          const first = list[0]
+          if (!first) return {}
+          if (first.type === 'process')
+            return {
+              items: s.items.map((i) => {
+                const rank = i.type === 'process' ? ids.indexOf(i.id) : -1
+                return rank < 0 || (i as ProcessItem).rank === rank ? i : ({ ...i, rank } as Item)
+              }),
+            }
+          // A list within one container: this day's, and for routines every later day's copies too.
+          const reorder = (items: Item[], container: string, wanted: string[]) => {
+            const next = permute(items.filter((i) => i.container === container), wanted)
+            const changed = new Map(next.map((i) => [i.id, i]))
+            return items.map((i) => changed.get(i.id) ?? i)
+          }
+          let items = reorder(s.items, first.container, ids)
+          const date = containerDate(first.container)
+          if (first.type === 'routine' && date) {
+            const place = new Map(list.flatMap((i, n) => (i.type === 'routine' && i.ruleId ? [[i.ruleId, n] as const] : [])))
+            const later = new Map<string, { id: string; n: number }[]>()
+            for (const i of s.items) {
+              const day = containerDate(i.container)
+              if (i.type !== 'routine' || !i.ruleId || !place.has(i.ruleId) || !day || day <= date) continue
+              later.set(i.container, [...(later.get(i.container) ?? []), { id: i.id, n: place.get(i.ruleId)! }])
+            }
+            for (const [container, copies] of later)
+              items = reorder(items, container, copies.sort((a, b) => a.n - b.n).map((c) => c.id))
+          }
+          return { items }
+        }),
+
+      moveProcess: (id, date) =>
+        set((s) => ({
+          items: s.items.map((i) => {
+            if (i.id !== id || i.type !== 'process') return i
+            const change = movedProcess(i, date)
+            return change ? { ...i, ...change } : i
+          }),
+        })),
+      setPaused: (id, paused) =>
+        set((s) => ({
+          items: s.items.map((i) => {
+            if (i.id !== id || i.type !== 'process') return i
+            const start = containerDate(i.container)!
+            const from = start > today() ? start : today()
+            return { ...i, pauses: pausesFrom(i, from, paused ? null : from) }
+          }),
+        })),
 
       clipboard: null,
       copyItem: (id) => {

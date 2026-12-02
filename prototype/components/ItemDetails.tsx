@@ -8,13 +8,15 @@ import ClockIcon from 'pixelarticons/svg/clock.svg?react'
 import ExternalLinkIcon from 'pixelarticons/svg/external-link.svg?react'
 import LinkIcon from 'pixelarticons/svg/link.svg?react'
 import CloseIcon from 'pixelarticons/svg/close.svg?react'
+import PauseIcon from '@/assets/icons/custom-pause.svg?react'
+import PlayIcon from 'pixelarticons/svg/play.svg?react'
 import NotesIcon from 'pixelarticons/svg/notes.svg?react'
 import LoaderIcon from 'pixelarticons/svg/loader.svg?react'
 import RepeatIcon from 'pixelarticons/svg/repeat.svg?react'
 import ZapIcon from 'pixelarticons/svg/zap.svg?react'
 import { cn } from '@/lib/utils'
 import { clock, formatDuration, formatTime, formatTimeRange, isoMinutes, weekName } from '../lib/dates'
-import { processDoneBy, ROUTINE_LABEL, sessionTasksKey } from '../lib/details'
+import { pauseAfter, pausedOn, processDoneBy, today, ROUTINE_LABEL, sessionTasksKey } from '../lib/details'
 import { parseClock, parseLength, parseProgress } from '../lib/parse'
 import { SECTION_LABEL } from '../lib/lists'
 import { normalizeUrl, plainText, safeHref } from '../lib/rich'
@@ -26,6 +28,7 @@ import type { EventItem, Item, ItemFields, NoteItem, ProcessItem, Repeat, Routin
 import { CheckboxMark } from './ItemRow'
 import { EventTimeFields } from './EventTime'
 import { ProjectButton } from './ProjectButton'
+import { SortableLine, SortableLines } from './SortableLines'
 
 export const detailsClass = 'z-40 w-[20rem] rounded-8 border border-border bg-popover text-[0.857rem] shadow-md'
 
@@ -335,9 +338,13 @@ function SessionTasks({ item }: { item: SessionItem }) {
   return (
     <div className="border-t border-border py-8">
       <p className="px-12 pb-4 text-[0.786rem] font-medium text-foreground-tertiary">Tasks</p>
-      {tasks.map((t) => (
-        <TaskLine key={t.id} task={t} onRemove={() => useStore.getState().removeItem(t.id)} removeLabel="Remove" />
-      ))}
+      <SortableLines ids={tasks.map((t) => t.id)} onReorder={useStore.getState().reorderList}>
+        {tasks.map((t) => (
+          <SortableLine key={t.id} id={t.id}>
+            <TaskLine task={t} onRemove={() => useStore.getState().removeItem(t.id)} removeLabel="Remove" />
+          </SortableLine>
+        ))}
+      </SortableLines>
       <NewTask onAdd={(text) => useStore.getState().addItem(container, null, { type: 'task', text, done: false })} />
       {finishedElsewhere.length > 0 && (
         <>
@@ -425,18 +432,21 @@ export function RoutineDetails({ container, repeat, tasks }: { container: string
         </span>
       </Header>
       <div className="py-8">
-        {tasks.map((t) => (
-          <TaskLine
-            key={t.id}
-            task={t}
-            // Leaving the routine: this day and the following ones (earlier days keep their history).
-            onRemove={() => {
-              s().stopRoutine(t.id)
-              s().removeItem(t.id)
-            }}
-            removeLabel="Remove from the routine, from this day on"
-          />
-        ))}
+        <SortableLines ids={tasks.map((t) => t.id)} onReorder={s().reorderList}>
+          {tasks.map((t) => (
+            <SortableLine key={t.id} id={t.id}>
+              <TaskLine
+                task={t}
+                // Leaving the routine: this day and the following ones (earlier days keep their history).
+                onRemove={() => {
+                  s().stopRoutine(t.id)
+                  s().removeItem(t.id)
+                }}
+                removeLabel="Remove from the routine, from this day on"
+              />
+            </SortableLine>
+          ))}
+        </SortableLines>
         <NewTask
           onAdd={(text) => {
             // A new task of this routine, repeating from this day (same weekday / day of the month).
@@ -453,18 +463,35 @@ export function RoutineDetails({ container, repeat, tasks }: { container: string
 
 export function ProcessDetails({ container, processes }: { container: string; processes: ProcessItem[] }) {
   const date = container.slice(4)
-  const done = processes.filter((p) => processDoneBy(p, date)).length
+  const active = processes.filter((p) => !pausedOn(p, date))
+  const paused = processes.filter((p) => pausedOn(p, date))
+  const done = active.filter((p) => processDoneBy(p, date)).length
+  const { reorderList, moveProcess, openDetails, items } = useStore.getState()
+  const out = {
+    label: (id: string) => {
+      const p = items.find((i) => i.id === id)
+      return p?.type === 'process' ? `${plainText(p.text)} · ${p.progress}%` : ''
+    },
+    onDrop: (id: string, day: string) => {
+      moveProcess(id, day)
+      openDetails(null)
+    },
+  }
   return (
     <>
       <Header icon={LoaderIcon} label="Processes" container={container}>
         <span className="tabular-nums">
-          {done}/{processes.length}
+          {done}/{active.length}
         </span>
       </Header>
       <div className="flex flex-col gap-4 py-8">
-        {processes.map((p) => (
-          <ProcessLine key={p.id} process={p} date={date} />
-        ))}
+        <SortableLines ids={active.map((p) => p.id)} onReorder={reorderList} out={out}>
+          {active.map((p) => (
+            <SortableLine key={p.id} id={p.id}>
+              <ProcessLine process={p} date={date} />
+            </SortableLine>
+          ))}
+        </SortableLines>
         <NewTask
           placeholder="Add a process, e.g. Move flat 10%"
           onAdd={(typed) => {
@@ -473,12 +500,44 @@ export function ProcessDetails({ container, processes }: { container: string; pr
           }}
         />
       </div>
+      {paused.length > 0 && (
+        <div className="border-t border-border py-8">
+          <p className="px-12 pb-4 text-[0.786rem] font-medium text-foreground-tertiary">Paused</p>
+          <SortableLines ids={paused.map((p) => p.id)} onReorder={reorderList} out={out}>
+            {paused.map((p) => (
+              <SortableLine key={p.id} id={p.id}>
+                <PausedLine process={p} date={date} />
+              </SortableLine>
+            ))}
+          </SortableLines>
+        </div>
+      )}
     </>
+  )
+}
+
+const shortDay = (date: string) => format(parseISO(date), 'd MMM')
+const iconButton = 'flex size-16 shrink-0 items-center justify-center rounded-4 text-icon hover:bg-muted hover:text-foreground'
+
+function PausedLine({ process: p, date }: { process: ProcessItem; date: string }) {
+  const resumes = pauseAfter(p, date)?.to
+  return (
+    <div className="flex h-24 items-center gap-8 px-12 text-foreground-tertiary">
+      <span className="min-w-0 flex-1 truncate">{plainText(p.text)}</span>
+      {resumes && <span className="shrink-0 text-[0.786rem]">back {shortDay(resumes)}</span>}
+      <span className="shrink-0 text-[0.786rem] tabular-nums">{p.progress}%</span>
+      <button type="button" onClick={() => useStore.getState().setPaused(p.id, false)} title="Resume from today" aria-label="Resume process" className={iconButton}>
+        <PlayIcon className="size-12" />
+      </button>
+    </div>
   )
 }
 
 function ProcessLine({ process: p, date }: { process: ProcessItem; date: string }) {
   const remove = () => useStore.getState().removeItem(p.id)
+  // Moved to a later day, seen from a day before it's set aside.
+  const next = p.doneOn ? undefined : pauseAfter(p, date)
+  const back = next && next.from > today() ? next.to : null
   const setProgress = (progress: number) =>
     // Reaching 100% finishes it on the day it's set from: it stays there (at 100%) and stops
     // carrying over to the next days. Going back below 100% reopens it.
@@ -493,6 +552,17 @@ function ProcessLine({ process: p, date }: { process: ProcessItem; date: string 
           className={cn(p.progress === 100 && 'text-foreground-tertiary line-through decoration-neutral-40')}
         />
         <ProjectButton itemId={p.id} projectId={p.projectId} emptyClass="opacity-0 group-hover/line:opacity-100" />
+        {!p.doneOn && (
+          <button
+            type="button"
+            onClick={() => useStore.getState().setPaused(p.id, true)}
+            title="Pause from today"
+            aria-label="Pause process"
+            className={cn(iconButton, 'opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100')}
+          >
+            <PauseIcon className="size-12" />
+          </button>
+        )}
         <button
           type="button"
           onClick={remove}
@@ -516,6 +586,7 @@ function ProcessLine({ process: p, date }: { process: ProcessItem; date: string 
         />
         <span className="w-32 shrink-0 text-right text-[0.786rem] tabular-nums text-foreground-secondary">{p.progress}%</span>
       </div>
+      {back && <p className="pb-4 text-[0.786rem] text-foreground-tertiary">Moved to {shortDay(back)}</p>}
     </div>
   )
 }

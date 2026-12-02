@@ -176,3 +176,9 @@
 .doc .guide-faq p {
   margin-top: 8px;
 }
+
+/* A day a process is dragged over (see SortableLines). */
+[data-day][data-drop] {
+  outline: 1px solid var(--color-foreground);
+  outline-offset: -1px;
+}

@@ -132,7 +132,7 @@ export function DayCell({
     )
   }
   return (
-    <div className={cn(CELL_H, 'flex min-w-0 flex-col border-r border-border')}>
+    <div data-day={container.slice(4)} className={cn(CELL_H, 'flex min-w-0 flex-col border-r border-border')}>
       <div className={cn(CELL_HEADER, isToday ? 'text-foreground' : 'text-foreground-tertiary')}>
         {format(date, 'd')}
         {isToday && <span className="size-4 rounded-full bg-foreground" aria-label="Today" />}

@@ -129,6 +129,7 @@ Clicking a note, event, Stint, routine row, or processes row opens a small popup
 - **Stint:** focused time (and the planned time while running) and timeframe (both editable once finished, see **Stint flow**), its tasks (type to add, check off, clear to remove), the tentative "Finished during this Stint" list, notes.
 - **Routine row:** that routine's tasks for the day (check off, edit, add, × removes it from this day on).
 - **Processes row:** each process with its text and a 0–100% slider; add one; × deletes it from every day.
+- **Reordering:** a Stint's tasks, a routine's tasks and the processes are dragged by the grip in their left margin (shown on hover; always on touch). A routine's new order applies to that day and the following ones; the processes have one order on every day.
 - Events and sessions with notes show a small notes mark on their row.
 
 ### Routines
@@ -145,6 +146,8 @@ Clicking a note, event, Stint, routine row, or processes row opens a small popup
 - Created in a day with `/process`, or from a processes row's popup. That day is its start. A percentage at the end sets its progress: `Move flat 10%` (placeholder: `Process 10%`).
 - A day shows its processes as one `Processes` row (after the routines), with `done/total`. The popup has each process's text and a 0–100% slider.
 - Shown on every day from its start until the day it's set to 100% on: it stays on that day (at 100%, counted as done) and stops carrying over to the next days. While open it shows up to today, not on future days (except its own start day). Moving it back below 100% reopens it.
+- **Moving:** drag a process by its grip out of the popup (from any day) onto another day; the popup hides while dragging. History isn't rewritten: it stays active through today, is **paused from tomorrow**, and comes back on the target day with the same progress. Dropped on today, a paused or moved process resumes. A process that hasn't started yet just changes its start day. Finished processes and past days can't be targets. Days outside the viewed month aren't targets.
+- **Pausing:** the pause button on a process sets it aside from today; play resumes it from today. Paused processes are listed under **Paused** below the active ones and don't count in `done/total` (a day with only paused ones reads `Processes · paused`). Like open processes, they show up to today, not on future days.
 - Progress is one value (no per-day history). Deleting a process removes it from every day.
 
 ### Weekly / monthly cells

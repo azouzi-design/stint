@@ -8,7 +8,7 @@ import NotesIcon from 'pixelarticons/svg/notes.svg?react'
 import LoaderIcon from 'pixelarticons/svg/loader.svg?react'
 import RepeatIcon from 'pixelarticons/svg/repeat.svg?react'
 import { cn } from '@/lib/utils'
-import { firstSentence, hasDetails, processDoneBy, processGroupId, ROUTINE_LABEL, routineGroupId, sessionTasksKey } from '../lib/details'
+import { firstSentence, hasDetails, pausedOn, processDoneBy, processGroupId, ROUTINE_LABEL, routineGroupId, sessionTasksKey } from '../lib/details'
 import { containerDate } from '../lib/routines'
 import { clock, formatDuration, formatTime, formatTimeRange, isoMinutes, timeframeMinutes } from '../lib/dates'
 import { useSettings } from '../lib/settings'
@@ -173,7 +173,7 @@ function GroupRow({ id, label, done, total, icon: Icon, panel, droppable }: Grou
         <div
           role="button"
           ref={setNodeRef}
-          aria-label={`${label}, ${done} of ${total} done`}
+          aria-label={total ? `${label}, ${done} of ${total} done` : `${label}, paused`}
           className={cn(rowBase, 'cursor-pointer bg-muted hover:bg-neutral-5', open && 'bg-neutral-5', target && dropIntoClass)}
           onClick={() => openDetails(id)}
         >
@@ -205,13 +205,13 @@ interface GroupProps {
 }
 
 function GroupContent({ label, done, total, icon: Icon }: GroupProps) {
-  const finished = done === total
+  const finished = total > 0 && done === total
   return (
     <>
       <Icon className="size-12 shrink-0 text-icon" />
       <Text done={finished}>{label}</Text>
       <span className={cn('shrink-0 tabular-nums', finished ? 'text-foreground-tertiary' : 'text-foreground-secondary')}>
-        {done}/{total}
+        {total ? `${done}/${total}` : 'paused'}
       </span>
     </>
   )
@@ -236,12 +236,11 @@ export function RoutineGroupRow({ container, repeat, tasks }: { container: strin
   )
 }
 
-const processProps = (date: string, processes: ProcessItem[]): GroupProps => ({
-  label: 'Processes',
-  done: processes.filter((p) => processDoneBy(p, date)).length,
-  total: processes.length,
-  icon: LoaderIcon,
-})
+/** Paused processes don't count. */
+const processProps = (date: string, processes: ProcessItem[]): GroupProps => {
+  const active = processes.filter((p) => !pausedOn(p, date))
+  return { label: 'Processes', done: active.filter((p) => processDoneBy(p, date)).length, total: active.length, icon: LoaderIcon }
+}
 
 /** "Processes 1/3": the ongoing processes carried over to this day. */
 export function ProcessGroupRow({ container, processes }: { container: string; processes: ProcessItem[] }) {

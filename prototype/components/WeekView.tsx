@@ -87,7 +87,7 @@ function WeekView({ start }: { start: Date }) {
       {days.map((d) => {
         const isToday = isSameDay(d, today)
         return (
-          <section key={d.toISOString()} className="border-b border-neutral-30">
+          <section key={d.toISOString()} data-day={dayKey(d).slice(4)} className="border-b border-neutral-30">
             <h2 className="flex h-32 items-center gap-6 px-12 text-group-title">
               <span className={isToday ? 'text-foreground' : 'text-foreground-secondary'}>{format(d, 'EEEE')}</span>
               <span className="text-foreground-tertiary">{format(d, 'MMM d')}</span>
