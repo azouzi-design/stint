@@ -165,7 +165,7 @@ site_url = "https://stint.now"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-# `**`: also with a query (e.g. back to /?connect=… after Continue with Google).
+# `**`: any path, also with a query (Continue with Google comes back to the page it left).
 additional_redirect_urls = ["http://localhost:5174/**", "https://stint.now/**", "https://stint-prototype.vercel.app/**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600

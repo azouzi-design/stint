@@ -454,10 +454,8 @@ export async function startSync(userId: string): Promise<() => void> {
     apply({ [key]: at < 0 ? [...list, value] : list.map((x, i) => (i === at ? value : x)) })
   }
 
-  // Presence: each app announces itself (`app: 'web'`), so a future client (e.g. a desktop timer,
-  // parked for now: docs/desktop-parked.md) could tell which apps the account has open.
   // Only inserts and updates, filtered to this user (see the top of this file about deletes).
-  const channel = sb.channel(`sync-${userId}`, { config: { presence: { key: ORIGIN } } })
+  const channel = sb.channel(`sync-${userId}`)
   for (const table of [...TABLES, 'active_sessions']) {
     const filter = `user_id=eq.${userId}`
     channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table, filter }, onChange)
@@ -466,7 +464,6 @@ export async function startSync(userId: string): Promise<() => void> {
   let connectedOnce = false
   channel.subscribe((status) => {
     if (status !== 'SUBSCRIBED') return
-    void channel.track({ app: 'web' })
     if (connectedOnce) void catchUp().catch(() => {}) // reconnected: catch up on what was missed
     connectedOnce = true
   })

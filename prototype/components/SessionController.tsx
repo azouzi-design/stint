@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { isPhoneOrTablet } from '../lib/device'
+import { useLeaveWarning, useTabPresence } from '../lib/leaveWarning'
 import { chime, formatClock, notifyTimeUp, sessionClock, setAttentionFavicon, timeUpAt } from '../lib/session'
 import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
@@ -20,6 +22,12 @@ export function SessionController() {
     const t = setTimeout(() => useStore.getState().markTimeUp(), Math.max(0, at - Date.now()))
     return () => clearTimeout(t)
   }, [session])
+
+  // The alarm only rings in an open tab: closing the last one while a Stint counts down asks first
+  // (lib/leaveWarning.ts). Only on computers (phones just show the counter), and only while there's
+  // a time's up still to come.
+  useTabPresence()
+  useLeaveWarning(!isPhoneOrTablet && !!session && session.plannedMin !== null && !session.pausedAt && !timeUp)
 
   useEffect(() => {
     if (!timeUp) return

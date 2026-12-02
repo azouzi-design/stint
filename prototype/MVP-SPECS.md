@@ -235,6 +235,7 @@ Each holds three small labeled sections, stacked:
    - An `active` session row appears in today's cell, placed by time.
    - The counter runs in the navbar and in the tab title (`24:13 · Stint`).
    - The session runs in the tab: keep Stint open in a tab while it runs. It's synced, so the user's other devices show it too.
+   - **Closing the tab asks first.** The time's-up alarm only rings in an open tab, so closing the last Stint tab while a Stint with a timecap counts down shows the browser's own "Leave site?" dialog (its wording can't be changed). Browsers fire the same event for closing and reloading, so Stint skips it when it can tell nothing is lost: a **keyboard reload** (⌘R, ⇧⌘R, Ctrl+R, F5: the page comes straight back and still rings) or **another Stint tab open** in the same browser (that one rings). The browser's reload button (↻) can't be detected, so it still asks ("Reload site?"). Never while paused, after time's up, without a timecap, or on phones. Browsers only show it once the tab has been clicked at least once. Code: `lib/leaveWarning.ts`.
 3. While it runs, the user can pause, resume, or stop early. A session stopped early is saved as `finished` with the time actually worked.
    - The duration shown on a session is focused time: pauses aren't counted.
    - A session stopped under 1 minute is discarded (no row is kept). During that first minute the stop button reads **Discard** (× icon) instead of Stop, so it's clear nothing will be saved.
