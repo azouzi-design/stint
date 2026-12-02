@@ -77,6 +77,25 @@ export function parseTimeRange(text: string): ParsedTime | null {
   return done(startMin, startMin + length, t[0].length + l[0].length)
 }
 
+/** A clock time typed on its own → 'H:mm' (null if not one): "17:00", "5pm", "9:30am", "17". */
+export function parseClock(text: string): string | null {
+  const m = text.trim().match(/^(\d{1,2})(?::?(\d{2}))?\s*(am|pm)?$/i)
+  if (!m) return null
+  const hour = hour24(Number(m[1]), m[3])
+  const minute = Number(m[2] ?? 0)
+  return hour === null || minute > 59 ? null : hm(hour * 60 + minute)
+}
+
+/** A length typed on its own → minutes (null if not one): "45", "45m", "1.5h", "1h30". */
+export function parseLength(text: string): number | null {
+  const t = text.trim()
+  if (/^\d+$/.test(t)) return Number(t) || null
+  const l = ` ${t}`.match(LENGTH)
+  if (!l || l[0].length !== t.length + 1) return null
+  const n = Number(l[1].replace(',', '.'))
+  return (l[2].toLowerCase().startsWith('h') ? Math.round(n * 60) + Number(l[3] ?? 0) : Math.round(n)) || null
+}
+
 // A URL at the very end of an event row becomes the event's join link.
 // Either bare ("… https://zoom.us/j/1") or auto-linked ("… [zoom.us/j/1](https://zoom.us/j/1)").
 const TRAILING_URL = /(?:^|\s+)(?:\[([^\]]+)\]\(([^)\s]+)\)|((?:https?:\/\/|www\.)\S+))$/

@@ -13,12 +13,12 @@ import LoaderIcon from 'pixelarticons/svg/loader.svg?react'
 import RepeatIcon from 'pixelarticons/svg/repeat.svg?react'
 import ZapIcon from 'pixelarticons/svg/zap.svg?react'
 import { cn } from '@/lib/utils'
-import { clock, formatDuration, formatTimeRange, isoMinutes, weekName } from '../lib/dates'
+import { clock, formatDuration, formatTime, formatTimeRange, isoMinutes, weekName } from '../lib/dates'
 import { processDoneBy, ROUTINE_LABEL, sessionTasksKey } from '../lib/details'
-import { parseProgress } from '../lib/parse'
+import { parseClock, parseLength, parseProgress } from '../lib/parse'
 import { SECTION_LABEL } from '../lib/lists'
 import { normalizeUrl, plainText, safeHref } from '../lib/rich'
-import { sessionClock } from '../lib/session'
+import { retime, sessionClock, type TimeEdit } from '../lib/session'
 import { useSettings } from '../lib/settings'
 import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
@@ -250,6 +250,25 @@ function SessionDetails({ item }: { item: SessionItem }) {
     : (item.focusedMin ?? isoMinutes(item.startedAt, item.endedAt ?? new Date(now).toISOString()))
   const state = !session ? null : session.timeUpAt ? "Time's up" : session.pausedAt ? 'Paused' : 'Running'
 
+  /** Correct a finished Stint's times. false = not possible (the input puts the old value back). */
+  function edit(change: TimeEdit | null) {
+    if (!change || !item.endedAt) return false
+    const next = retime({ startedAt: item.startedAt, endedAt: item.endedAt, focusedMin: Math.round(focusedMin) }, change)
+    if (!next) return false
+    patch(item, next)
+  }
+  const timeInput = (key: 'start' | 'end', iso: string) => (
+    <CommitInput
+      value={formatTime(clock(iso), timeFormat)}
+      onCommit={(typed) => {
+        const time = parseClock(typed)
+        return edit(time ? (key === 'start' ? { start: time } : { end: time }) : null)
+      }}
+      aria-label={key === 'start' ? 'Start time' : 'End time'}
+      className="w-[4.5rem] flex-none bg-muted text-center tabular-nums mx-0"
+    />
+  )
+
   return (
     <>
       <Header icon={ZapIcon} label="Stint" container={item.container}>
@@ -267,16 +286,34 @@ function SessionDetails({ item }: { item: SessionItem }) {
           />
         </div>
         <div className="flex items-baseline gap-8 px-12 pb-4">
-          <span className="text-[1.286rem] font-medium tabular-nums text-foreground">{formatDuration(focusedMin)}</span>
+          {active ? (
+            <span className="text-[1.286rem] font-medium tabular-nums text-foreground">{formatDuration(focusedMin)}</span>
+          ) : (
+            <CommitInput
+              value={formatDuration(focusedMin)}
+              onCommit={(typed) => {
+                const minutes = parseLength(typed)
+                return edit(minutes ? { focusedMin: minutes } : null)
+              }}
+              aria-label="Focused time"
+              title="Change the time you worked, e.g. 45m or 1h30"
+              className="h-28 w-[5.5rem] flex-none bg-muted text-[1.286rem] font-medium tabular-nums mx-0 px-6"
+            />
+          )}
           <span className="text-foreground-tertiary">
             focused{session?.plannedMin ? ` of ${formatDuration(session.plannedMin)}` : ''}
           </span>
         </div>
         <Field icon={ClockIcon} label="Time">
-          <span className="tabular-nums text-foreground-secondary">
-            {formatTimeRange(clock(item.startedAt), active ? null : clock(item.endedAt!), timeFormat)}
-            {active && ' now'}
-          </span>
+          {active ? (
+            <span className="tabular-nums text-foreground-secondary">
+              {formatTimeRange(clock(item.startedAt), null, timeFormat)} now
+            </span>
+          ) : (
+            <span className="flex items-center gap-4 text-foreground-tertiary">
+              {timeInput('start', item.startedAt)}–{timeInput('end', item.endedAt!)}
+            </span>
+          )}
         </Field>
         <ProjectField item={item} />
       </div>

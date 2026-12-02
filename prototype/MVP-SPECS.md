@@ -126,7 +126,7 @@ The goal is to keep the speed and density of the spreadsheet while adding struct
 Clicking a note, event, Stint, routine row, or processes row opens a small popup beside the row (top edges aligned; it flips to the other side near the screen edge). Everything in it saves as it's changed; `Escape` or clicking outside closes it.
 - **Note:** a text area with the whole note. Emptying it deletes the note.
 - **Event:** title, time (start list + length chips, see **Creating items**; the event re-sorts by time), link with a Join button, project, notes.
-- **Stint:** focused time (and the planned time while running), timeframe, its tasks (type to add, check off, clear to remove), the tentative "Finished during this Stint" list, notes.
+- **Stint:** focused time (and the planned time while running) and timeframe (both editable once finished, see **Stint flow**), its tasks (type to add, check off, clear to remove), the tentative "Finished during this Stint" list, notes.
 - **Routine row:** that routine's tasks for the day (check off, edit, add, × removes it from this day on).
 - **Processes row:** each process with its text and a 0–100% slider; add one; × deletes it from every day.
 - Events and sessions with notes show a small notes mark on their row.
@@ -251,6 +251,10 @@ Each holds three small labeled sections, stacked:
    - Extend: type any duration and press Enter: `20` / `20m` = minutes, `1h` / `1.5h` = hours (up to 10 h). Also available next to Done in the navbar.
    - Time spent waiting after time's up isn't counted: extending continues from the moment the counter hit zero.
 5. Only once the user confirms is the row marked `finished`. Its end time is the moment the counter hit zero, not when the user clicked Done.
+6. **Correcting a finished Stint:** its popup lets the user change the **focused time** and the **start** / **end** times (a Stint often runs on after the work stopped). Type and press Enter: `45m`, `1h30`, `1.5h`, `90` (minutes) for the length; `17:00`, `5pm` for a time.
+   - A new focused time moves the end; a new start or end changes the focused time. Pauses are kept.
+   - An end before the start means past midnight. Edits that would end in the future or make an absurdly long Stint (over 16 h) are refused: the old value comes back.
+   - A new start re-sorts the row by time. A running Stint's times can't be edited.
 
 ## Settings
 Opened from the navbar menu → **Settings**: one small dialog. Saved in the browser; signed in, they sync to the account (`user_settings`), so every device gets the same ones. Last write wins.

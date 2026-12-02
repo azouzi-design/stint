@@ -43,6 +43,59 @@ export function formatClock(ms: number) {
   return `${h ? `${h}:` : ''}${mm}:${String(s).padStart(2, '0')}`
 }
 
+// ─── Correcting a finished Stint ────────────────────────────────────────
+// A Stint often runs on after the work stopped. Its start, end and focused time can be fixed afterwards;
+// the three stay consistent, and the time spent paused is kept.
+
+export interface Times {
+  startedAt: string // ISO
+  endedAt: string // ISO
+  focusedMin: number
+}
+
+/** One edit: a new focused length (the end follows), or a new start / end clock time ('H:mm'). */
+export type TimeEdit = { focusedMin: number } | { start: string } | { end: string }
+
+const MIN = 60_000
+const DAY = 24 * 60 * MIN
+/** Longest span an edit can create (a longer one is a typo, e.g. an end typed before the start). */
+const MAX_EDITED_SPAN = 16 * 60 * MIN
+
+/** `iso`'s day at another clock time. */
+function atClock(iso: string, time: string) {
+  const [h, m] = time.split(':').map(Number)
+  const d = new Date(iso)
+  d.setHours(h, m, 0, 0)
+  return d.getTime()
+}
+
+/** The Stint's times after an edit, or null if it makes no sense (ends in the future, absurdly long). */
+export function retime(t: Times, edit: TimeEdit, now = Date.now()): Times | null {
+  let start = Date.parse(t.startedAt)
+  let end = Date.parse(t.endedAt)
+  const span = end - start
+  const paused = Math.max(0, span - t.focusedMin * MIN)
+  let focusedMin: number
+
+  if ('focusedMin' in edit) {
+    focusedMin = edit.focusedMin
+    end = Math.max(end + (focusedMin - t.focusedMin) * MIN, start + focusedMin * MIN)
+  } else {
+    if ('start' in edit) start = atClock(t.startedAt, edit.start)
+    else {
+      end = atClock(t.startedAt, edit.end)
+      if (end <= start) end += DAY // past midnight
+    }
+    const next = end - start
+    if (next < MIN) return null
+    // Whatever was added or cut is focused time; pauses stay (unless the Stint is now shorter than them).
+    focusedMin = Math.round((next > paused ? next - paused : next) / MIN)
+  }
+
+  if (focusedMin < 1 || end > now || end - start > Math.max(span, MAX_EDITED_SPAN)) return null
+  return { startedAt: new Date(start).toISOString(), endedAt: new Date(end).toISOString(), focusedMin }
+}
+
 // ─── Sound ─────────────────────────────────────────────────────────────
 // A soft two-note chime made with Web Audio (no sound file). The context is
 // created on the Start click, so browsers allow it to play later.

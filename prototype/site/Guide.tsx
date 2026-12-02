@@ -64,7 +64,8 @@ function Basics() {
         </Card>
         <Card title="Time’s up">
           You get a sound and a notification. Type more time to keep going, or click <strong>Done</strong>. The Stint
-          is saved in today’s calendar: looking back at your calendar is your history.
+          is saved in today’s calendar: looking back at your calendar is your history. Ran longer than you worked? Click
+          it and correct its time.
         </Card>
         <Card title="Move things around">
           Drag any row to another day. Right-click a row to copy, cut or paste it, even into another month.
