@@ -1,31 +1,32 @@
-import { Calendar } from './components/Calendar'
-import { Navbar } from './components/Navbar'
-import { SessionController } from './components/SessionController'
-import { SettingsDialog } from './components/Settings'
-import { StartOverlay } from './components/StartOverlay'
+import { lazy, Suspense } from 'react'
 import { SignInScreen } from './components/SignIn'
-import { TimeUpOverlay } from './components/TimeUpOverlay'
 import { useAuth } from './lib/auth'
-import { isPhoneOrTablet } from './lib/device'
 import { useHydrated } from './store'
+
+// The signed-in app is its own file, downloaded only once someone is signed in: first-time visitors see
+// the sign-in screen without downloading the editor, calendar and everything else.
+const loadSignedIn = () => import('./SignedIn')
+const SignedIn = lazy(loadSignedIn)
+
+// Someone who signed in before has a saved session: start downloading the app right away, alongside the
+// session check, instead of after it.
+try {
+  if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) void loadSignedIn()
+} catch {
+  /* storage blocked: it loads once signed in */
+}
+
+const Blank = () => <div className="min-h-screen bg-background" />
 
 export default function App() {
   const auth = useAuth((s) => s.status)
   const hydrated = useHydrated() // the saved calendar is loaded (IndexedDB: a moment after start)
   // Stint requires an account ('unavailable' = no database configured: local dev, offline).
-  if (auth === 'loading' || !hydrated) return <div className="min-h-screen bg-background" />
+  if (auth === 'loading' || !hydrated) return <Blank />
   if (auth === 'signedOut') return <SignInScreen />
   return (
-    <div className="min-h-screen bg-background font-geist text-foreground">
-      <SessionController />
-      {/* Phones and tablets: no starting, no time's-up controls (sessions are computer-only). */}
-      {!isPhoneOrTablet && <StartOverlay />}
-      {!isPhoneOrTablet && <TimeUpOverlay />}
-      <SettingsDialog />
-      <Navbar />
-      <main>
-        <Calendar />
-      </main>
-    </div>
+    <Suspense fallback={<Blank />}>
+      <SignedIn />
+    </Suspense>
   )
 }
