@@ -121,6 +121,27 @@ const activeFromRow = (r: Row | null): ActiveSession | null =>
       }
     : null
 
+/** Same run of the same session (time's up aside). */
+const sameRun = (a: ActiveSession, b: ActiveSession) =>
+  a.itemId === b.itemId &&
+  a.plannedMin === b.plannedMin &&
+  a.startedAt === b.startedAt &&
+  a.pausedAt === b.pausedAt &&
+  a.pausedMs === b.pausedMs
+
+// Time's up isn't saved: every app works it out from the session (start + pauses + duration) and
+// alerts on its own. Saving it let an app that was behind (asleep phone, frozen tab, lost connection)
+// write its old "time's up" over a newer extend: the extend was lost and its alert never came.
+const onlyTimeUp = (a: ActiveSession | null, b: ActiveSession | null) =>
+  !!a && !!b && !a.timeUpAt && !!b.timeUpAt && sameRun(a, b)
+
+/** The database's running session, keeping this app's own time's up (and object) when it's the same run. */
+function withLocalTimeUp(remote: ActiveSession | null): ActiveSession | null {
+  const local = useStore.getState().activeSession
+  if (!remote || !local || !sameRun(local, remote)) return remote
+  return local.timeUpAt || !remote.timeUpAt ? local : remote
+}
+
 const fromRow = { projects: projectFromRow, routine_rules: ruleFromRow, items: itemFromRow }
 
 /** The store's list for a table, and its rows. */
@@ -286,7 +307,7 @@ export async function startSync(userId: string): Promise<() => void> {
     diff(prev.projects, next.projects, 'projects', projectToRow)
     diff(prev.rules, next.rules, 'routine_rules', (r) => ruleToRow(r, projects))
     diff(prev.items, next.items, 'items', (i) => itemToRow(i, projects))
-    if (prev.active !== next.active) {
+    if (prev.active !== next.active && !onlyTimeUp(prev.active, next.active)) {
       activePending = activeToRow(next.active)
       queued = true
       schedule(0) // the other apps' timers should follow right away
@@ -382,7 +403,7 @@ export async function startSync(userId: string): Promise<() => void> {
       projects: merge(s.projects, remote.rows.projects, projectFromRow, keep('projects'), full),
       rules: merge(s.rules, remote.rows.routine_rules, ruleFromRow, keep('routine_rules'), full),
       items: merge(s.items, remote.rows.items, itemFromRow, keep('items'), full),
-      ...(activeUnsaved() ? {} : { activeSession: remote.active }),
+      ...(activeUnsaved() ? {} : { activeSession: withLocalTimeUp(remote.active) }),
       sync: { ...bookmark(), cursor: latest(remote.rows, full ? null : meta.cursor), checkedAt },
     })
     savedDuringCatchUp = null
@@ -414,7 +435,7 @@ export async function startSync(userId: string): Promise<() => void> {
         projects: merge(s.projects, remote.rows.projects, projectFromRow, () => false, true),
         rules: merge(s.rules, remote.rows.routine_rules, ruleFromRow, () => false, true),
         items: merge(s.items, remote.rows.items, itemFromRow, () => false, true),
-        activeSession: remote.active,
+        activeSession: withLocalTimeUp(remote.active),
       })
     }
   }
@@ -438,7 +459,7 @@ export async function startSync(userId: string): Promise<() => void> {
     if (row.origin === ORIGIN) return // our own write
     const table = payload.table as Table | 'active_sessions'
     if (table === 'active_sessions') {
-      if (!activeUnsaved()) apply({ activeSession: activeFromRow(row) })
+      if (!activeUnsaved()) apply({ activeSession: withLocalTimeUp(activeFromRow(row)) })
       return
     }
     const id = row.id as string

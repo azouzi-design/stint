@@ -242,7 +242,8 @@ Each holds three small labeled sections, stacked:
    - A running session survives a page refresh.
 4. **When the counter reaches zero** (sessions with a timecap only):
    - A soft notification sound plays.
-   - A desktop notification ("Time's up · Your 25 min Stint is over.") fires every time, even when Stint is in front: this moment must not be missed, so it's fine to alert from several places at once. No buttons; clicking it brings Stint forward. It stays until dismissed where the OS allows, and closes itself once the user responds in the app.
+   - A desktop notification ("Time's up · Your 25 min Stint is over.") fires every time, even when Stint is in front: this moment must not be missed, so it's fine to alert from several places at once. No buttons; clicking it brings Stint forward. It stays until dismissed where the OS allows, and closes itself once the user responds in the app. Each time's up is its own notification (one tag per time's up): an extended Stint alerts again when the extra time runs out (a reused tag made browsers / macOS treat it as a silent update).
+   - **Never late, never lost to another device:** besides the exact-time timer, the app checks every second and whenever the page comes back (wake from sleep, refocus, unfrozen tab), since timers stop while a Mac sleeps and throttled tabs skip them. Time's up is worked out by each device from the session (start + pauses + duration) and is not saved: a device that was behind (asleep phone, frozen tab) can no longer write an old time's up over a newer extend. Only a closed or discarded tab can't alert (see the open question on push).
    - Permission is asked on the first Start click. If it's denied or the OS hides it (Do Not Disturb, Focus), the sound, tab title and favicon still alert the user.
    - The browser tab is highlighted and its title text changes.
    - The app waits for the user to respond. The user can **extend** the session or **confirm** it's finished (Done).
@@ -304,3 +305,4 @@ The first version ships **web only**. A desktop timer for Mac and Windows (a sma
 
 ## Open questions
 - How should Stints and tasks be linked? (The tentative version above is a stand-in.)
+- Server push for time's up? Today the alert needs an open, living tab: if the browser discards or freezes it (Chrome Memory / Energy Saver), or the last tab is closed, nothing fires. Web Push (a service worker + a scheduled Supabase job sending at the end time) would alert even then, at near-zero cost.

@@ -55,6 +55,8 @@ export function primeAudio() {
 
 export function chime() {
   if (!audio) return
+  // Browsers may suspend an idle context during a long Stint: wake it (allowed after the Start click).
+  if (audio.state !== 'running') audio.resume().catch(() => {})
   const t = audio.currentTime
   for (const [i, freq] of [659.25, 880].entries()) {
     const osc = audio.createOscillator()
@@ -81,13 +83,15 @@ export function primeNotifications() {
   Notification.requestPermission().catch(() => {})
 }
 
-/** Returns the notification so it can be closed once the user responds in the app. */
-export function notifyTimeUp(plannedMin: number | null, title?: string): Notification | null {
+function notifyTimeUp(at: string, plannedMin: number | null, title?: string): Notification | null {
   if (!canNotify() || Notification.permission !== 'granted' || !useSettings.getState().notify) return null
   try {
     const n = new Notification(title ? `Time's up · ${title}` : "Time's up", {
       body: plannedMin ? `Your ${plannedMin} min Stint is over.` : 'Your Stint is over.',
-      tag: 'stint-time-up', // replaces, never stacks
+      // One tag per time's up. Reusing a tag makes the browser / macOS treat the next one as an update of
+      // the last (no banner, no sound): the alert after an extend went missing. Tabs of the same browser
+      // compute the same `at`, so they still share one notification.
+      tag: `stint-time-up:${at}`,
       requireInteraction: true, // stays until dismissed (where the OS allows it)
     })
     n.onclick = () => {
@@ -96,9 +100,33 @@ export function notifyTimeUp(plannedMin: number | null, title?: string): Notific
     }
     return n
   } catch {
-    return null
+    return null // phones: only service workers can show notifications
   }
 }
+
+// ─── Time's-up alert ───────────────────────────────────────────────────
+// Sound + favicon + notification, once per time's up (keyed by its time): calling it again for the same
+// one does nothing, so re-renders, React's dev double effects and late sync updates can't close and
+// re-create the notification (which the OS would then show silently).
+let alerted: { at: string; notification: Notification | null } | null = null
+
+export function startTimeUpAlert(at: string, plannedMin: number | null, title?: string) {
+  if (alerted?.at === at) return
+  stopTimeUpAlert()
+  chime()
+  setAttentionFavicon(true)
+  alerted = { at, notification: notifyTimeUp(at, plannedMin, title) }
+}
+
+/** The user responded (here or on another device): the alert is no longer relevant. */
+export function stopTimeUpAlert() {
+  if (!alerted) return
+  setAttentionFavicon(false)
+  alerted.notification?.close()
+  alerted = null
+}
+
+export const alertedFor = () => alerted?.at ?? null
 
 // ─── Tab highlight ─────────────────────────────────────────────────────
 // Browsers can't highlight a tab directly: we change its title and favicon.
