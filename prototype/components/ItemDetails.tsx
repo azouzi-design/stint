@@ -16,7 +16,7 @@ import RepeatIcon from 'pixelarticons/svg/repeat.svg?react'
 import ZapIcon from 'pixelarticons/svg/zap.svg?react'
 import { cn } from '@/lib/utils'
 import { clock, formatDuration, formatTime, formatTimeRange, isoMinutes, weekName } from '../lib/dates'
-import { pauseAfter, pausedOn, processDoneBy, today, ROUTINE_LABEL, sessionTasksKey } from '../lib/details'
+import { isDone, pauseAfter, pausedOn, processDoneBy, sinkDone, today, ROUTINE_LABEL, sessionTasksKey } from '../lib/details'
 import { parseClock, parseLength, parseProgress } from '../lib/parse'
 import { SECTION_LABEL } from '../lib/lists'
 import { normalizeUrl, plainText, safeHref } from '../lib/rich'
@@ -331,6 +331,7 @@ function SessionTasks({ item }: { item: SessionItem }) {
   const tasks = useStore(
     useShallow((s) => s.items.filter((i): i is TaskItem => i.type === 'task' && i.container === container).sort((a, b) => a.order - b.order)),
   )
+  const shown = sinkDone(tasks, isDone)
   // Tentative: tasks elsewhere in the calendar checked off while the session ran.
   const ids = item.taskIds ?? []
   const finishedElsewhere = useStore(useShallow((s) => s.items.filter((i): i is TaskItem => i.type === 'task' && ids.includes(i.id))))
@@ -338,8 +339,8 @@ function SessionTasks({ item }: { item: SessionItem }) {
   return (
     <div className="border-t border-border py-8">
       <p className="px-12 pb-4 text-[0.786rem] font-medium text-foreground-tertiary">Tasks</p>
-      <SortableLines ids={tasks.map((t) => t.id)} onReorder={useStore.getState().reorderList}>
-        {tasks.map((t) => (
+      <SortableLines ids={shown.map((t) => t.id)} onReorder={useStore.getState().reorderList}>
+        {shown.map((t) => (
           <SortableLine key={t.id} id={t.id}>
             <TaskLine task={t} onRemove={() => useStore.getState().removeItem(t.id)} removeLabel="Remove" />
           </SortableLine>
@@ -423,6 +424,7 @@ function NewTask({ onAdd, placeholder = 'Add a task' }: { onAdd: (text: string) 
 
 export function RoutineDetails({ container, repeat, tasks }: { container: string; repeat: Repeat; tasks: RoutineItem[] }) {
   const done = tasks.filter((t) => t.done).length
+  const shown = sinkDone(tasks, isDone)
   const s = useStore.getState
   return (
     <>
@@ -432,8 +434,8 @@ export function RoutineDetails({ container, repeat, tasks }: { container: string
         </span>
       </Header>
       <div className="py-8">
-        <SortableLines ids={tasks.map((t) => t.id)} onReorder={s().reorderList}>
-          {tasks.map((t) => (
+        <SortableLines ids={shown.map((t) => t.id)} onReorder={s().reorderList}>
+          {shown.map((t) => (
             <SortableLine key={t.id} id={t.id}>
               <TaskLine
                 task={t}
@@ -463,7 +465,10 @@ export function RoutineDetails({ container, repeat, tasks }: { container: string
 
 export function ProcessDetails({ container, processes }: { container: string; processes: ProcessItem[] }) {
   const date = container.slice(4)
-  const active = processes.filter((p) => !pausedOn(p, date))
+  const active = sinkDone(
+    processes.filter((p) => !pausedOn(p, date)),
+    (p) => processDoneBy(p, date),
+  )
   const paused = processes.filter((p) => pausedOn(p, date))
   const done = active.filter((p) => processDoneBy(p, date)).length
   const { reorderList, moveProcess, openDetails, items } = useStore.getState()

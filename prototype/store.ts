@@ -68,6 +68,8 @@ interface State {
   makeRoutine: (id: string, repeat: Repeat) => void
   /** Drop a task into a day's routine group: it becomes a routine task repeating from that day. */
   taskToRoutine: (id: string, container: string, repeat: Repeat) => void
+  /** Drop a task onto a day's processes row: it becomes a process at 0%, starting that day. */
+  taskToProcess: (id: string, container: string) => void
   /** Stop a routine after this copy: later copies are removed. */
   stopRoutine: (id: string) => void
   /** Generate missing routine copies for the visible month. */
@@ -498,6 +500,13 @@ export const useStore = create<State>()(
         get().moveItem(id, container, routines) // with the day's other routines, at the top
         get().updateItem(id, { type: 'routine', text: item.text, done: item.done, repeat })
         get().makeRoutine(id, repeat)
+      },
+
+      taskToProcess: (id, container) => {
+        const item = get().items.find((i) => i.id === id)
+        if (item?.type !== 'task') return
+        get().moveItem(id, container, Infinity)
+        get().updateItem(id, { type: 'process', text: item.text, progress: 0, doneOn: null })
       },
 
       stopRoutine: (id) =>

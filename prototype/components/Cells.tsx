@@ -4,7 +4,7 @@ import { SortableContext } from '@dnd-kit/sortable'
 import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
 import { weekLabel, weekName, weekNumberLabel } from '../lib/dates'
-import { processesOn, routineGroups } from '../lib/details'
+import { isDone, pausedOn, processDoneBy, processesOn, routineGroups, sinkDone } from '../lib/details'
 import { useShallow } from 'zustand/react/shallow'
 import type { ProcessItem } from '../types'
 import type { EditMode } from '../lib/parse'
@@ -46,18 +46,28 @@ function useDayGroups(container: string, items: Item[], inDay: boolean) {
 }
 const NO_PROCESSES: ProcessItem[] = []
 
+/** The processes row is finished once all its active processes are. */
+function processesDone(date: string, processes: ProcessItem[]) {
+  const active = processes.filter((p) => !pausedOn(p, date))
+  return active.length > 0 && active.every((p) => processDoneBy(p, date))
+}
+
 function StaticRowList({ container, items: all, min = 0, inDay = false }: RowListProps) {
   const { groups, processes, rest: items } = useDayGroups(container, all, inDay)
   const groupRows = groups.length + (processes.length ? 1 : 0)
+  const rows = [
+    ...groups.map((g) => ({
+      done: g.tasks.every((t) => t.done),
+      node: <GroupView key={g.repeat} container={container} repeat={g.repeat} tasks={g.tasks} />,
+    })),
+    ...(processes.length
+      ? [{ done: processesDone(container.slice(4), processes), node: <GroupView key="processes" container={container} processes={processes} /> }]
+      : []),
+    ...items.map((item) => ({ done: isDone(item), node: <RowView key={item.id} item={item} /> })),
+  ]
   return (
     <div>
-      {groups.map((g) => (
-        <GroupView key={g.repeat} container={container} repeat={g.repeat} tasks={g.tasks} />
-      ))}
-      {processes.length > 0 && <GroupView container={container} processes={processes} />}
-      {items.map((item) => (
-        <RowView key={item.id} item={item} />
-      ))}
+      {sinkDone(rows, (r) => r.done).map((r) => r.node)}
       {Array.from({ length: Math.max(min - items.length - groupRows, 1) }, (_, i) => (
         <StaticEmptyRow key={`empty-${i}`} />
       ))}
@@ -76,28 +86,41 @@ function LiveRowList({ container, items: all, min = 0, inDay = false, sectionMod
   )
   const draftAnchored = !!draft?.afterId && items.some((i) => i.id === draft.afterId)
 
-  const rows: React.ReactNode[] = groups.map((g) => (
-    <RoutineGroupRow key={`routines-${g.repeat}`} container={container} repeat={g.repeat} tasks={g.tasks} />
-  ))
-  if (processes.length) rows.push(<ProcessGroupRow key="processes" container={container} processes={processes} />)
-  for (const item of items) {
-    rows.push(
-      editing?.id === item.id ? (
-        <RowEditor key={`edit-${item.id}`} item={item} afterId={null} {...editorProps} />
-      ) : (
-        <ItemRow key={item.id} item={item} />
-      ),
-    )
-    if (draftAnchored && draft?.afterId === item.id) rows.push(draftEditor)
+  const entries: { id?: string; done: boolean; node: React.ReactNode }[] = groups.map((g) => ({
+    done: g.tasks.every((t) => t.done),
+    node: <RoutineGroupRow key={`routines-${g.repeat}`} container={container} repeat={g.repeat} tasks={g.tasks} />,
+  }))
+  if (processes.length)
+    entries.push({
+      done: processesDone(container.slice(4), processes),
+      node: <ProcessGroupRow key="processes" container={container} processes={processes} />,
+    })
+  for (const item of items)
+    entries.push({
+      id: item.id,
+      done: isDone(item),
+      node:
+        editing?.id === item.id ? (
+          <RowEditor key={`edit-${item.id}`} item={item} afterId={null} {...editorProps} />
+        ) : (
+          <ItemRow key={item.id} item={item} />
+        ),
+    })
+  const sorted = sinkDone(entries, (e) => e.done)
+  const rows = sorted.map((e) => e.node)
+  // A new row goes below its anchor, otherwise where it will land: above the finished ones.
+  if (draft) {
+    const firstDone = sorted.findIndex((e) => e.done)
+    const at = draftAnchored ? sorted.findIndex((e) => e.id === draft.afterId) + 1 : firstDone < 0 ? rows.length : firstDone
+    rows.splice(at, 0, draftEditor)
   }
-  if (draft && !draftAnchored) rows.push(draftEditor)
 
   // The whole list (empty rows included) is a drop target; items are sortable within it.
   const { setNodeRef, isOver } = useDroppable({ id: `drop:${container}` })
   const empties = Math.max(min - rows.length, 1)
   return (
     <div ref={setNodeRef} className={cn(isOver && 'bg-neutral-5')}>
-      <SortableContext items={items.map((i) => i.id)} strategy={noShift}>
+      <SortableContext items={sinkDone(items, isDone).map((i) => i.id)} strategy={noShift}>
         {rows}
       </SortableContext>
       {Array.from({ length: empties }, (_, i) => (

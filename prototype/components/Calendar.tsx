@@ -104,10 +104,14 @@ function dropTarget({ active, over }: DragMoveEvent, pointerY: number): { contai
 }
 
 /** Dropping *into* a row instead of beside it: a task onto a focus session (it joins the session's
- *  tasks) or onto a routine row (it joins that routine). null = an ordinary drop. */
-type Into = { kind: 'session'; id: string } | { kind: 'routine'; container: string; repeat: Repeat }
+ *  tasks), onto a routine row (it joins that routine) or onto a processes row (it becomes a process). null = an ordinary drop. */
+type Into =
+  | { kind: 'session'; id: string }
+  | { kind: 'routine'; container: string; repeat: Repeat }
+  | { kind: 'process'; container: string }
 function dropInto(item: Item | undefined, overId: string | undefined): Into | null {
   if (item?.type !== 'task' || !overId) return null
+  if (overId.startsWith('into:processes:')) return { kind: 'process', container: overId.slice('into:processes:'.length) }
   if (overId.startsWith('into:')) {
     const { container, repeat } = parseRoutineGroupId(overId.slice(5))
     return { kind: 'routine', container, repeat }
@@ -185,6 +189,10 @@ function DragAndDrop({ children }: { children: React.ReactNode }) {
     }
     if (into?.kind === 'routine') {
       s.taskToRoutine(id, into.container, into.repeat)
+      return endDrag()
+    }
+    if (into?.kind === 'process') {
+      s.taskToProcess(id, into.container)
       return endDrag()
     }
     const dropIn = e.over ? overContainer(String(e.over.id)) : undefined

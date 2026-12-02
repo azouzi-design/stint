@@ -14,6 +14,10 @@ export function firstSentence(text: string): string {
   return line.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? line
 }
 
+/** Finished things go to the bottom of their list. Display only: unchecking puts one back where it was. */
+export const sinkDone = <T>(list: T[], done: (x: T) => boolean): T[] => [...list.filter((x) => !done(x)), ...list.filter(done)]
+export const isDone = (i: Item) => 'done' in i && i.done
+
 // ─── Routine groups ────────────────────────────────────────────────────
 // A day shows its routine copies as one row per repeat (monthly, then weekly, then daily);
 // the row's popup lists them. The row counts as finished once all of them are.

@@ -164,7 +164,7 @@ function RowContent({ item, interactive }: { item: Item; interactive?: boolean }
 function GroupRow({ id, label, done, total, icon: Icon, panel, droppable }: GroupProps & { id: string; panel: React.ReactNode; droppable?: boolean }) {
   const open = useStore((s) => s.detailsFor === id)
   const openDetails = useStore((s) => s.openDetails)
-  // Routine rows take tasks dropped onto them (see Calendar → dropInto).
+  // Routine and processes rows take tasks dropped onto them (see Calendar → dropInto).
   const { setNodeRef, isOver, active } = useDroppable({ id: `into:${id}`, disabled: !droppable })
   const target = useTaskDraggedOver(isOver, active?.id)
   return (
@@ -248,6 +248,7 @@ export function ProcessGroupRow({ container, processes }: { container: string; p
     <GroupRow
       id={processGroupId(container)}
       {...processProps(containerDate(container)!, processes)}
+      droppable
       panel={<ProcessDetails container={container} processes={processes} />}
     />
   )

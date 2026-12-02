@@ -207,9 +207,10 @@ Each holds three small labeled sections, stacked:
 ### Ordering & moving
 - **Time-bound items** (events, Stints) sort themselves by time by default. The user can still drag them elsewhere.
 - **Drag & drop:** anything can be dragged anywhere on the visible calendar (within a day, between days, into the weekly or monthly cells).
-  - **Into a row:** a task dropped onto a Stint joins the session's tasks; onto a routine row, it joins that routine from that day on. The target row is outlined while the task is over it. Routine and processes rows themselves aren't draggable.
+  - **Into a row:** a task dropped onto a Stint joins the session's tasks; onto a routine row, it joins that routine from that day on; onto a processes row, it becomes a process at 0% starting that day. The target row is outlined while the task is over it. Routine and processes rows themselves aren't draggable.
   - The row moves live while dragging, leaving a faded placeholder where it will land: above or below the row under the pointer, depending on which half the pointer is over.
   - A drop where the item can't go (a session onto a weekly cell) puts it back where it started.
+- **Finished goes to the bottom:** in every list (days, weekly / monthly sections, popup lists), done tasks and goals, processes at 100% and finished routine / processes rows are shown below the rest. It's display only: unchecking puts one back where it was.
 - **Time sorting:** new events (typed or via `/event`) and events whose time is edited are placed in time order among the day's other events and sessions. Dragged and pasted rows keep the position the user chose.
 - **Right-click menu on any row:** copy, cut, paste, clear. Since a month fills the whole screen, cut/paste is how items move to places outside the current view (e.g. another month).
 
