@@ -346,11 +346,16 @@ function SessionTasks({ item }: { item: SessionItem }) {
     <div className="border-t border-border py-8">
       <p className="px-12 pb-4 text-[0.786rem] font-medium text-foreground-tertiary">Tasks</p>
       <SortableLines ids={shown.map((t) => t.id)} onReorder={useStore.getState().reorderList}>
-        {shown.map((t) => (
-          <SortableLine key={t.id} id={t.id}>
-            <TaskLine task={t} onRemove={() => useStore.getState().removeItem(t.id)} removeLabel="Remove" />
-          </SortableLine>
-        ))}
+        {shown.map((t) => {
+          const remove = () => useStore.getState().removeItem(t.id)
+          return (
+            <SortableLine key={t.id} id={t.id}>
+              <LineMenu item={t} onClear={remove} stint={false}>
+                <TaskLine task={t} onRemove={remove} removeLabel="Remove" />
+              </LineMenu>
+            </SortableLine>
+          )
+        })}
       </SortableLines>
       <NewTask onAdd={(text) => useStore.getState().addItem(container, null, { type: 'task', text, done: false })} />
       {finishedElsewhere.length > 0 && (
@@ -449,21 +454,20 @@ export function RoutineDetails({ container, repeat, tasks }: { container: string
       </Header>
       <div className="py-8">
         <SortableLines ids={shown.map((t) => t.id)} onReorder={s().reorderList}>
-          {shown.map((t) => (
-            <SortableLine key={t.id} id={t.id}>
-              <LineMenu item={t}>
-                <TaskLine
-                  task={t}
-                  // Leaving the routine: this day and the following ones (earlier days keep their history).
-                  onRemove={() => {
-                    s().stopRoutine(t.id)
-                    s().removeItem(t.id)
-                  }}
-                  removeLabel="Remove from the routine, from this day on"
-                />
-              </LineMenu>
-            </SortableLine>
-          ))}
+          {shown.map((t) => {
+            // Leaving the routine: this day and the following ones (earlier days keep their history).
+            const remove = () => {
+              s().stopRoutine(t.id)
+              s().removeItem(t.id)
+            }
+            return (
+              <SortableLine key={t.id} id={t.id}>
+                <LineMenu item={t} onClear={remove}>
+                  <TaskLine task={t} onRemove={remove} removeLabel="Remove from the routine, from this day on" />
+                </LineMenu>
+              </SortableLine>
+            )
+          })}
         </SortableLines>
         <NewTask
           onAdd={(text) => {
@@ -487,7 +491,7 @@ export function ProcessDetails({ container, processes }: { container: string; pr
   )
   const paused = processes.filter((p) => pausedOn(p, date))
   const done = active.filter((p) => processDoneBy(p, date)).length
-  const { reorderList, moveProcess, openDetails, items } = useStore.getState()
+  const { reorderList, moveProcess, openDetails, removeItem, items } = useStore.getState()
   const out = {
     label: (id: string) => {
       const p = items.find((i) => i.id === id)
@@ -509,7 +513,7 @@ export function ProcessDetails({ container, processes }: { container: string; pr
         <SortableLines ids={active.map((p) => p.id)} onReorder={reorderList} out={out}>
           {active.map((p) => (
             <SortableLine key={p.id} id={p.id}>
-              <LineMenu item={p}>
+              <LineMenu item={p} onClear={() => removeItem(p.id)}>
                 <ProcessLine process={p} date={date} />
               </LineMenu>
             </SortableLine>
@@ -529,9 +533,9 @@ export function ProcessDetails({ container, processes }: { container: string; pr
           <SortableLines ids={paused.map((p) => p.id)} onReorder={reorderList} out={out}>
             {paused.map((p) => (
               <SortableLine key={p.id} id={p.id}>
-                <LineMenu item={p}>
-                <PausedLine process={p} date={date} />
-              </LineMenu>
+                <LineMenu item={p} onClear={() => removeItem(p.id)}>
+                  <PausedLine process={p} date={date} />
+                </LineMenu>
               </SortableLine>
             ))}
           </SortableLines>

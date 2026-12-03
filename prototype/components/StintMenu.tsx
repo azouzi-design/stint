@@ -1,5 +1,6 @@
 import { ContextMenu } from 'radix-ui'
 import PlayIcon from 'pixelarticons/svg/play.svg?react'
+import CloseIcon from 'pixelarticons/svg/close.svg?react'
 import { sessionTasksKey } from '../lib/details'
 import { isPhoneOrTablet } from '../lib/device'
 import { menuClass, menuItem } from '../lib/menu'
@@ -39,8 +40,19 @@ export function StintMenuItem({ item }: { item: Source }) {
   )
 }
 
-/** Right-click menu of a routine task's or process's line in its popup. */
-export function LineMenu({ item, children }: { item: RoutineItem | ProcessItem; children: React.ReactNode }) {
+/** Right-click menu of a line in a popup (a Stint's task, a routine's task, a process): Make a Stint
+ *  (not for a Stint's own tasks) and Clear, which does what the line's × does. */
+export function LineMenu({
+  item,
+  onClear,
+  stint = true,
+  children,
+}: {
+  item: Source
+  onClear: () => void
+  stint?: boolean
+  children: React.ReactNode
+}) {
   if (isPhoneOrTablet) return children
   return (
     <ContextMenu.Root>
@@ -49,7 +61,16 @@ export function LineMenu({ item, children }: { item: RoutineItem | ProcessItem; 
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Content className={menuClass} onCloseAutoFocus={(e) => e.preventDefault()}>
-          <StintMenuItem item={item} />
+          {stint && (
+            <>
+              <StintMenuItem item={item} />
+              <ContextMenu.Separator className="my-4 h-px bg-border" />
+            </>
+          )}
+          <ContextMenu.Item className={menuItem} onSelect={onClear}>
+            <CloseIcon className="size-12 shrink-0 text-icon" aria-hidden />
+            Clear
+          </ContextMenu.Item>
         </ContextMenu.Content>
       </ContextMenu.Portal>
     </ContextMenu.Root>
