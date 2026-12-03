@@ -69,6 +69,10 @@ function Basics() {
           is saved in today’s calendar: looking back at your calendar is your history. Ran longer than you worked? Click
           it and correct its time.
         </Card>
+        <Card title="See your focus time">
+          On a computer, the Stats panel (the Stats tab on the right edge, or press <Kbd>S</Kbd>) adds up the month’s
+          Stints: total focus, a bar for each day, and the time spent on each project.
+        </Card>
         <Card title="Move things around">
           Drag any row to another day. Right-click a row to copy, cut or paste it, even into another month.
         </Card>

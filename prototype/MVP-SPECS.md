@@ -48,6 +48,8 @@ Parts 1–5 were built on the `prototype` branch and merged into `main`. Later i
   - [x] 31. Weeks named This / Last / Next week or by their dates, instead of week numbers
 - [x] **Part 11: Web-only first version**
   - [x] 32. Desktop timer parked: removed from the app, the guide, Settings and the legal pages (see Parked below)
+- [x] **Part 12: Stats**
+  - [x] 33. Stats panel (`S`): the month's focus time, a bar per day, focus by project
 
 ## Purpose
 An interactive front-end for testing, playing with, and defining what the product should eventually be.
@@ -66,7 +68,7 @@ An interactive front-end for testing, playing with, and defining what the produc
    - Desktop: monthly view
    - Mobile: weekly view
 2. **Stint manager**: work in Stints (start, set the time, do the work).
-   - Sessions live inside the calendar. There is **no stats view**: looking back at the calendar is the history.
+   - Sessions live inside the calendar: looking back at the calendar is the history. A small **Stats** panel adds up the month's focus time (see Calendar).
 3. **Projects**: color-coded labels that can be assigned to any item.
 
 ## Page structure
@@ -74,7 +76,7 @@ An interactive front-end for testing, playing with, and defining what the produc
 ### Navbar
 - **Left:** Stint logomark + a small, seamless "Start a Stint" button showing its shortcut (`⌘K` / `Ctrl K`). Once a session starts, a compact running counter (14px, 7-segment font) and its controls show in its place.
 - **Month navigation:** previous / next month + a "Today" control in the navbar.
-- **Right (desktop):** a **Plan** button (`P`) that keeps the Plan drawer open (see Calendar), before the menu.
+- **Right (desktop):** a **Stats** button (`S`) and a **Plan** button (`P`), each keeping its side panel open (see Calendar), before the menu.
 - **Far right:** a small **Guide** button (book icon; icon only on mobile) that opens `/guide` in a new tab, then the menu icon. Holds anything that doesn't fit the calendar view (profile, advanced settings, etc.). It holds **Settings** (see Settings), the account's email and Sign out, and at the bottom small **Privacy Policy** · **Terms of Use** links (new tab).
 
 ### Calendar (desktop: month)
@@ -82,6 +84,11 @@ An interactive front-end for testing, playing with, and defining what the produc
 - **Plan drawer:** the **Monthly** and **Weekly goals, notes, backlog** live in a side panel on the right, not in the grid. It lists the month (open), then each week of the month (named as below; **This week** open, the others folded, each with its item count).
   - **Peek:** a small vertical **Plan** tab sits centered on the right edge. Hovering it slides the drawer over the calendar (with a shadow); it closes when the pointer leaves, and stays while typing in it.
   - **Keep open:** the navbar's **Plan** button, `P`, a click on the tab or the drawer's **Keep open** pin it open; the calendar then narrows to make room. Remembered on this device. Its arrow (or `P` again) closes it.
+- **Stats panel:** works like the Plan drawer (same place, same width), from its own **Stats** tab just below the Plan tab, the navbar's **Stats** button or `S`. **One panel at a time:** keeping one open closes the other, and both side tabs hide while one is kept open. It covers the month shown, from its Stints (the running one included, as it goes); a Stint counts on the day it sits in:
+  - **Focus time:** the month's total focused time (`32h 15m`) and the number of Stints.
+  - **Per day:** a bar for each day of the month, as tall as its focus time; today's is darker. Hovering a day reads it out (`Tue, Nov 10 · 1h 15m`); otherwise the line shows the daily average (days off included; so far this month, or the whole month once it's over).
+  - **By project:** focus time per project, most first (`No project` last): name, time, % of the month, and a bar in the project's color.
+  - A month without Stints says so (this month: "No Stints yet this month. Start one with ⌘K.").
 - The month does **not** have to fit the viewport; the page scrolls vertically.
 - **Each day scrolls on its own:** a day shows about 10 rows, empty ones included (like the spreadsheet), and scrolls inside its cell when there are more.
 - **Today:** marked very subtly. It must not affect the overall simplicity.

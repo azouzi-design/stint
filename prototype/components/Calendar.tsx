@@ -28,6 +28,7 @@ import { usePlan, PLAN_ROOM } from '../lib/plan'
 import { cn } from '@/lib/utils'
 import { DayCell } from './Cells'
 import { PlanDrawer } from './PlanDrawer'
+import { StatsDrawer } from './StatsDrawer'
 import { RowView } from './ItemRow'
 import { WeekPager } from './WeekView'
 
@@ -46,10 +47,10 @@ function MonthGrid() {
   const weeks = useMemo(() => monthWeeks(month), [month, weekStart])
   const { get, sections } = useLists()
   const today = new Date()
-  const planOpen = usePlan((s) => s.pinned)
+  const panelOpen = usePlan((s) => s.pinned !== null)
 
   return (
-    <div className={cn('min-w-[60rem] transition-[margin] duration-200', planOpen && PLAN_ROOM)}>
+    <div className={cn('min-w-[60rem] transition-[margin] duration-200', panelOpen && PLAN_ROOM)}>
       {/* Column headers */}
       <div className={`${GRID} sticky top-48 z-10 border-b border-neutral-30 bg-background`}>
         {weekdayNames().map((d) => (
@@ -74,27 +75,30 @@ function MonthGrid() {
         </div>
       ))}
 
-      {/* Weekly and monthly goals, notes, backlog: in the Plan drawer */}
+      {/* Side panels: Plan (weekly and monthly goals, notes, backlog) and Stats (focus time) */}
       <PlanDrawer
         month={month}
         monthCells={sections((s) => monthKey(month, s))}
         weeks={weeks.map((days) => ({ start: days[0], cells: sections((s) => weekKey(days[0], s)) }))}
       />
+      <StatsDrawer month={month} />
     </div>
   )
 }
 
 // ─── Drag & drop ───────────────────────────────────────────────────────
 
-/** Only what's on top under the pointer: the open Plan drawer floats over the calendar's right side,
- *  whose rows underneath mustn't take the drop (and the other way round). */
+/** Only what's on top under the pointer: an open side panel (Plan, Stats) floats over the calendar's right
+ *  side, whose rows underneath mustn't take the drop (and the other way round). */
 const onTop = (args: Parameters<CollisionDetection>[0], hits: ReturnType<CollisionDetection>) => {
   const p = args.pointerCoordinates
-  const drawer = document.querySelector('[data-plan-drawer][data-open]')?.getBoundingClientRect()
-  const overDrawer = !!p && !!drawer && p.x >= drawer.left && p.x < drawer.right && p.y >= drawer.top && p.y < drawer.bottom
+  const panel = [...document.querySelectorAll('[data-side-panel][data-open]')].find((el) => {
+    const r = el.getBoundingClientRect()
+    return !!p && p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom
+  })
   return hits.filter((h) => {
     const node = args.droppableContainers.find((c) => c.id === h.id)?.node.current
-    return !!node?.closest('[data-plan-drawer]') === overDrawer
+    return (node?.closest('[data-side-panel]') ?? null) === (panel ?? null)
   })
 }
 
