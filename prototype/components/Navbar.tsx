@@ -3,6 +3,10 @@ import { DropdownMenu } from 'radix-ui'
 import ChevronLeftIcon from 'pixelarticons/svg/chevron-left.svg?react'
 import ChevronRightIcon from 'pixelarticons/svg/chevron-right.svg?react'
 import BookIcon from 'pixelarticons/svg/book-open.svg?react'
+import SettingsIcon from 'pixelarticons/svg/settings-cog.svg?react'
+import LogoutIcon from 'pixelarticons/svg/logout.svg?react'
+import LockIcon from 'pixelarticons/svg/lock.svg?react'
+import FileTextIcon from 'pixelarticons/svg/file-text.svg?react'
 import MenuIcon from 'pixelarticons/svg/menu.svg?react'
 import Logomark from '@/assets/brand/logomark-stint.svg?react'
 import { cn } from '@/lib/utils'
@@ -33,7 +37,6 @@ function MobileNavbar() {
           <SessionControls />
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <GuideLink compact />
           <Menu />
         </div>
       </div>
@@ -90,33 +93,16 @@ function DesktopNavbar() {
 
       {/* Right: guide + menu */}
       <div className="flex items-center justify-end gap-4">
-        <GuideLink />
         <Menu />
       </div>
     </header>
   )
 }
 
-/** The user guide (basics, quick fixes), in a new tab so the calendar stays put. */
-function GuideLink({ compact = false }: { compact?: boolean }) {
-  return (
-    <a
-      href="/guide"
-      target="_blank"
-      rel="noreferrer"
-      className={compact ? iconBtn : cn(ghost, 'text-foreground-tertiary hover:text-foreground')}
-      aria-label={compact ? 'Guide' : undefined}
-      title="How to use Stint"
-    >
-      <BookIcon className="size-16" />
-      {!compact && 'Guide'}
-    </a>
-  )
-}
-
 const dot = 'size-6 rounded-full bg-[oklch(0.75_0.15_70)]'
 const menuItem =
   'flex h-28 cursor-default items-center gap-8 rounded-4 px-8 text-[0.857rem] text-foreground-secondary outline-none data-[highlighted]:bg-muted'
+const menuIcon = 'size-16 shrink-0 text-icon'
 
 function Menu() {
   const auth = useAuth()
@@ -135,6 +121,7 @@ function Menu() {
           className="z-30 min-w-[12rem] rounded-8 border border-border bg-popover p-4 shadow-md"
         >
           <DropdownMenu.Item onSelect={() => useSettingsOpen.setState(true)} className={menuItem}>
+            <SettingsIcon className={menuIcon} aria-hidden />
             Settings
             {remind && (
               <span className="ml-auto flex items-center gap-4 text-[0.714rem] text-[oklch(0.5_0.1_65)]">
@@ -143,6 +130,12 @@ function Menu() {
               </span>
             )}
           </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <a href="/guide" target="_blank" rel="noreferrer" className={menuItem}>
+              <BookIcon className={menuIcon} aria-hidden />
+              Guide
+            </a>
+          </DropdownMenu.Item>
           {auth.status === 'signedIn' && (
             <>
               <DropdownMenu.Separator className="-mx-4 my-4 h-px bg-border" />
@@ -150,32 +143,27 @@ function Menu() {
                 {auth.email}
               </DropdownMenu.Label>
               <DropdownMenu.Item onSelect={() => void signOut()} className={menuItem}>
+                <LogoutIcon className={menuIcon} aria-hidden />
                 Sign out
               </DropdownMenu.Item>
             </>
           )}
           <DropdownMenu.Separator className="-mx-4 my-4 h-px bg-border" />
-          <div className="flex gap-12 px-8 pt-2 pb-4">
-            {LEGAL.map(([href, label]) => (
-              <DropdownMenu.Item key={href} asChild>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-4 text-[0.786rem] text-foreground-tertiary outline-none hover:text-foreground data-[highlighted]:text-foreground data-[highlighted]:underline"
-                >
-                  {label}
-                </a>
-              </DropdownMenu.Item>
-            ))}
-          </div>
+          {LEGAL.map(([href, label, Icon]) => (
+            <DropdownMenu.Item key={href} asChild>
+              <a href={href} target="_blank" rel="noreferrer" className={menuItem}>
+                <Icon className={menuIcon} aria-hidden />
+                {label}
+              </a>
+            </DropdownMenu.Item>
+          ))}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   )
 }
 
-const LEGAL: [string, string][] = [
-  ['/privacy', 'Privacy Policy'],
-  ['/terms', 'Terms of Use'],
+const LEGAL: [string, string, typeof LockIcon][] = [
+  ['/privacy', 'Privacy Policy', LockIcon],
+  ['/terms', 'Terms of Use', FileTextIcon],
 ]
