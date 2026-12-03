@@ -16,7 +16,7 @@ Parts 1–5 were built on the `prototype` branch and merged into `main`. Later i
 - [x] **Part 3: Organizing**
   - [x] 7. Projects
   - [x] 8. Right-click menu + keyboard copy / cut / paste
-  - [x] 9. Drag & drop + time sorting
+  - [x] 9. Drag & drop (~~time sorting~~: rows now stay where they're put)
   - [x] 10. Routines recurrence
 - [x] **Part 4: Stints**
   - [x] 11. Session flow (start, navbar counter, pause / stop / extend, end alert)
@@ -118,14 +118,14 @@ The goal is to keep the speed and density of the spreadsheet while adding struct
 | **Task** | Checkable. The default type. Unfinished tasks stay on their day (no carry-over). |
 | **Stint** | States: `active` (running now) or `finished`. Cannot be scheduled ahead of time; sessions only exist once started. Can be paused, extended, stopped early, or run with no timecap (counts up until stopped). The row starts with the focused duration, then the Stint's name, or its start time when it has no name (never both): `1.5h Pitch deck` / `1.5h 5:00`. The full timeframe is in the row's tooltip and its popup. Holds its own tasks and notes (in its popup); the row shows `done/total tasks`. |
 | **Note** | Free text, any length. The row shows the first sentence on one line (cut with `…`); the popup holds the whole text. |
-| **Event** | Title, timeframe (`5:00–5:30`), link, notes. The row shows the start time and duration, the way it's typed: `5:00 30m Meet Dave` (the full timeframe is in its popup and tooltip). The link opens in one click, so the user can join the meeting as it starts. |
+| **Event** | Title, timeframe (`5:00–5:30`), link, notes. The row shows a clock icon, then the start time and duration, the way it's typed: `5:00 30m Meet Dave` (the full timeframe is in its popup and tooltip). The link opens in one click, so the user can join the meeting as it starts. |
 | **Routine** | A task that repeats daily, weekly, or monthly. Each copy is checked off separately. In a day, routines show grouped: one row per repeat. See **Routines** below. |
 | **Process** | Ongoing work tracked by progress (0–100%), carried over from day to day. See **Processes** below. |
 
 ### Details popup
 Clicking a note, event, Stint, routine row, or processes row opens a small popup beside the row (top edges aligned; it flips to the other side near the screen edge). Everything in it saves as it's changed; `Escape` or clicking outside closes it.
 - **Note:** a text area with the whole note. Emptying it deletes the note.
-- **Event:** title, time (start list + length chips, see **Creating items**; the event re-sorts by time), link with a Join button, project, notes.
+- **Event:** title, time (start list + length chips, see **Creating items**; the event stays in its row), link with a Join button, project, notes.
 - **Stint:** focused time (and the planned time while running) and timeframe (both editable once finished, see **Stint flow**), its tasks (type to add, check off, clear to remove), the tentative "Finished during this Stint" list, notes.
 - **Routine row:** that routine's tasks for the day (check off, edit, add, × removes it from this day on).
 - **Processes row:** each process with its text and a 0–100% slider; add one; × deletes it from every day.
@@ -181,12 +181,19 @@ Each holds three small labeled sections, stacked:
 ## Interactions
 
 ### Creating items
-- Clicking an empty row shows a very simple placeholder hint that `/` opens more formats.
-- Typing directly creates a **task**.
-- Typing `/` opens a type picker: note, event, routine, etc.
+- An empty row works like a spreadsheet cell: the **first click only selects it** (outlined). Then:
+  - **typing** (or pasting) starts writing straight away: a **task**, or an event if it starts with a time;
+  - a **second click** or `Enter` opens the row with the **type menu** under it: Task, Note, Event, Routine (daily / weekly / monthly), Process, each with an icon. Pick with a click, or `↑` `↓` + `Enter`;
+  - `Escape` or clicking elsewhere deselects.
+- On phones, the first tap selects and the second opens the row (and the keyboard).
+- **Any row can be written in**, and what's written stays in that row, with empty rows around it. Nothing shifts up when something above is removed. Events and Stints are **not** re-sorted by time; a new Stint takes the day's first free row.
+- `Enter` writes in the row below; if it's taken, it and the rows right under it move down.
+- Dragging works the same way: drop on any row, empty or not.
+- The rows opened by `Enter` while writing skip the menu; typing `/` opens the same menu.
+- Weekly / monthly sections select the same way; their second click or `Enter` opens the row with no menu.
 - Typing `#` opens the project list (see Projects).
 - **Inline links:** in any row with text, the user can select part of the text and attach a link to it. This applies to every type, not only events.
-  - Selecting text shows a small "Link ⌘K" button below the row; clicking it or pressing `⌘K` opens a link field. An existing link can be edited or removed the same way.
+  - Selecting text opens the text menu under it (see **Text menu**); its Link entry, or `⌘K`, opens a link field. An existing link can be edited or removed the same way.
   - Pasting a URL over selected text links it; typing a URL turns it into a link automatically.
   - Stored as markdown-style text (`Call [Jon](https://…)`).
 - **Events: typed or picked.** Power users type everything in the row; everyone else picks the time in a popup.
@@ -195,12 +202,16 @@ Each holds three small labeled sections, stacked:
     - a start time and a length: `5pm 1h Call Jon`, `17:00 45m Standup`, `9:30am 1.5h …`, `2pm 90min …`, `5pm 1h30 …`;
     - a range, as before: `5-6pm …`, `14:00-15:30 …`.
     - A start time needs am/pm or a colon (`5pm`, `17:00`), so `5 things to buy` stays a task.
-  - **Event popup:** opens under the row as soon as `/event` is picked, or as soon as a typed time is recognized. It has a **start list** (15-minute steps, in the Settings time format), **length chips** (15m, 30m, 45m, 1h, 1.5h, 2h) showing the end time, and a **meeting link** field. Picking a time rewrites the time at the start of the row (as start + length: `17:00 30m …`), so the row and the popup always match. Picking a length with no start uses the next quarter hour.
+  - **Event popup:** opens under the row as soon as `/event` is picked, or as soon as a typed time is recognized. It has a **title field** (focused first when Event was picked; it mirrors the row), a **start list** (15-minute steps, in the Settings time format), **length chips** (15m, 30m, 45m, 1h, 1.5h, 2h) showing the end time, and a **meeting link** field. Picking a time rewrites the time at the start of the row (as start + length: `17:00 30m …`), so the row and the popup always match. Picking a length with no start uses the next quarter hour.
   - Keys: `Tab` moves from the row into the popup; `Enter` saves (in the row or the link field); `Escape` saves and closes.
   - A URL at the end of an event row also becomes its join link: `14:00-15:00 Call with Jon https://meet.google.com/abc` (it wins over the link field).
   - An event without a time is saved as a task.
   - An event is edited in its details popup (title, time, link, notes).
 - **Weekly / monthly sections:** the type is fixed by the section (Goals → goal, Notes → note, Backlog → task). No `/` picker or event shortcut there.
+- **Long text:** while a row is being edited it wraps and grows downward over the rows below (like a spreadsheet cell), as wide as its column; nothing shifts. Not editing, it's one line cut off with `…`.
+- **In popups** (Stint tasks, routine tasks, processes, and their add line) long text always wraps, so it reads in full without clicking; a popup taller than the screen scrolls.
+- **Text menu** (mouse / keyboard): our own short menu instead of the browser's: **Cut, Copy, Paste, Delete** (the selected text), **Select all, Link**. Opens on a right-click anywhere on the text being edited, and under selected text as soon as it's selected. In every text field; Link where text can hold links (rows, notes, popup task / routine / process lines, event titles), not in names, add lines or time / link fields. A popup line that has a row menu (Make a Stint) shows that one until its text is being edited. Touch keeps the system menu.
+- **Links** in notes and popup fields work as in rows: select, then `⌘K` or right-click → Link.
 - **Editing keys:** `Enter` saves and opens a new row below; `Escape` or clicking away saves and closes; `Backspace` on an empty row deletes it and moves to the row above. A row whose text is cleared is deleted.
 - **Clicking:** a task or goal row opens it for editing; a note, event, Stint, routine row or processes row opens its details popup; a checkbox toggles it; a link opens in a new tab without editing the row.
 
@@ -210,11 +221,15 @@ Each holds three small labeled sections, stacked:
   - **Into a row:** a task dropped onto a Stint joins the session's tasks; onto a routine row, it joins that routine from that day on; onto a processes row, it becomes a process at 0% starting that day. The target row is outlined while the task is over it. Routine and processes rows themselves aren't draggable.
   - The row moves live while dragging, leaving a faded placeholder where it will land: above or below the row under the pointer, depending on which half the pointer is over.
   - A drop where the item can't go (a session onto a weekly cell) puts it back where it started.
-- **Finished goes to the bottom:** in every list (days, weekly / monthly sections, popup lists), done tasks and goals, processes at 100% and finished routine / processes rows are shown below the rest. It's display only: unchecking puts one back where it was.
-- **Time sorting:** new events (typed or via `/event`) and events whose time is edited are placed in time order among the day's other events and sessions. Dragged and pasted rows keep the position the user chose.
+- **Finished goes to the bottom:** in every list (days, weekly / monthly sections, popup lists), done tasks and goals, processes at 100% and finished routine / processes rows are shown below the rest. In days and sections they move among the rows in use (empty rows stay where they are). It's display only: unchecking puts one back where it was.
+- **No time sorting:** events and Stints stay in the row they're in, whatever their time.
 - **Right-click menu on any row:** copy, cut, paste, clear. Since a month fills the whole screen, cut/paste is how items move to places outside the current view (e.g. another month).
 
 ### Copy / cut / paste
+- **Make a routine** (Daily / Weekly / Monthly) and **Make a process** (right-click, or long-press on touch) on a task: in a day, the same as dragging it onto those rows. A weekly / monthly **backlog** task leaves the backlog and starts today if that week / month is the current one, else on its first day.
+- **Make a Stint** (right-click, computers only) on a task row, or on a routine task or process line in its popup:
+  - **Nothing running:** the start overlay opens, named after it. A **task becomes the Stint** once started (it's removed; today's takes its row; the project carries over). Closing the overlay changes nothing. A routine task or process stays as it is. A Stint discarded (under a minute) brings its task back.
+  - **A Stint running:** the entry reads **Add to current Stint**. A task moves into its tasks; a routine task or process stays, and a task with its name is added to the Stint.
 - **Right-click menu:** Copy, Cut, Paste, Clear, Project…, and "Stop repeating" on routine copies. On an empty row: Paste.
 - Cut removes the row right away; it can then be pasted anywhere, including another month.
 - Pasted rows go below the row that was right-clicked, or at the end of the list when pasted into an empty row.
@@ -258,7 +273,7 @@ Each holds three small labeled sections, stacked:
 6. **Correcting a finished Stint:** its popup lets the user change the **focused time** and the **start** / **end** times (a Stint often runs on after the work stopped). Type and press Enter: `45m`, `1h30`, `1.5h`, `90` (minutes) for the length; `17:00`, `5pm` for a time.
    - A new focused time moves the end; a new start or end changes the focused time. Pauses are kept.
    - An end before the start means past midnight. Edits that would end in the future or make an absurdly long Stint (over 16 h) are refused: the old value comes back.
-   - A new start re-sorts the row by time. A running Stint's times can't be edited.
+   - The row doesn't move. A running Stint's times can't be edited.
 
 ## Settings
 Opened from the navbar menu → **Settings**: one small dialog. Saved in the browser; signed in, they sync to the account (`user_settings`), so every device gets the same ones. Last write wins.

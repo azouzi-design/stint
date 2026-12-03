@@ -3,6 +3,7 @@ import { Dialog } from 'radix-ui'
 import PlayIcon from 'pixelarticons/svg/play.svg?react'
 import Logomark from '@/assets/brand/logomark-stint.svg?react'
 import { cn } from '@/lib/utils'
+import { plainText } from '../lib/rich'
 import { primeAudio, primeNotifications } from '../lib/session'
 import { isMac, useStartOverlay, useTimeUpOverlay } from '../lib/startOverlay'
 import { useStore } from '../store'
@@ -12,10 +13,10 @@ const MAX_MIN = 600 // 10 hours
 type Unit = 'min' | 'hr'
 
 /** Start from the click / key press: browsers need one to allow the sound and the notification later. */
-function start(minutes: number | null, title: string) {
+function start(minutes: number | null, title: string, fromId: string | null) {
   primeAudio()
   primeNotifications()
-  useStore.getState().startSession(minutes, title)
+  useStore.getState().startSession(minutes, title, fromId ?? undefined)
 }
 
 /** Minutes for the typed value, or null when it isn't a valid duration. */
@@ -75,7 +76,12 @@ function StartBar({ onStart }: { onStart: () => void }) {
   const [value, setValue] = useState('')
   const [unit, setUnit] = useState<Unit>('min')
   const [noCap, setNoCap] = useState(false)
-  const [name, setName] = useState('')
+  const fromId = useStartOverlay((s) => s.fromId)
+  // Made from an item: named after it.
+  const [name, setName] = useState(() => {
+    const from = useStore.getState().items.find((i) => i.id === fromId)
+    return from && 'text' in from ? plainText(from.text).slice(0, 80) : ''
+  })
   const inputRef = useRef<HTMLInputElement>(null)
 
   const minutes = toMinutes(value, unit)
@@ -85,7 +91,7 @@ function StartBar({ onStart }: { onStart: () => void }) {
   const go = () => {
     if (!canStart) return void inputRef.current?.focus() // e.g. Enter in the name field before a duration
     onStart()
-    start(noCap ? null : minutes, name)
+    start(noCap ? null : minutes, name, fromId)
   }
 
   const switchUnit = (u: Unit) => {

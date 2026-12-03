@@ -1,8 +1,18 @@
+import { useRef } from 'react'
+import { addDays, endOfDay, isSameMonth, isWithinInterval, parseISO } from 'date-fns'
 import { useDroppable } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { ContextMenu, Popover } from 'radix-ui'
+import ClockIcon from 'pixelarticons/svg/clock.svg?react'
+import ChevronRightIcon from 'pixelarticons/svg/chevron-right.svg?react'
 import CheckIcon from 'pixelarticons/svg/check.svg?react'
+import ClipboardIcon from 'pixelarticons/svg/clipboard.svg?react'
+import CloseIcon from 'pixelarticons/svg/close.svg?react'
+import CopyIcon from 'pixelarticons/svg/copy.svg?react'
+import CutIcon from 'pixelarticons/svg/cut.svg?react'
+import FolderIcon from 'pixelarticons/svg/folder.svg?react'
+import StopIcon from 'pixelarticons/svg/cancel.svg?react'
 import ExternalLinkIcon from 'pixelarticons/svg/external-link.svg?react'
 import NotesIcon from 'pixelarticons/svg/notes.svg?react'
 import LoaderIcon from 'pixelarticons/svg/loader.svg?react'
@@ -10,31 +20,69 @@ import RepeatIcon from 'pixelarticons/svg/repeat.svg?react'
 import { cn } from '@/lib/utils'
 import { firstSentence, hasDetails, pausedOn, processDoneBy, processGroupId, ROUTINE_LABEL, routineGroupId, sessionTasksKey } from '../lib/details'
 import { containerDate } from '../lib/routines'
-import { clock, formatDuration, formatTime, formatTimeRange, isoMinutes, timeframeMinutes } from '../lib/dates'
+import { clock, dayKey, formatDuration, formatTime, formatTimeRange, isoMinutes, timeframeMinutes } from '../lib/dates'
 import { useSettings } from '../lib/settings'
 import { DELETED_PROJECT_COLOR, PROJECT_COLORS } from '../lib/projects'
+import { menuClass, menuItem, popoverClass } from '../lib/menu'
 import { useShallow } from 'zustand/react/shallow'
 import { sessionClock } from '../lib/session'
 import { justDragged, touchMenuGuard } from '../lib/touchMenu'
 import { useNow } from '../lib/useNow'
 import { canPasteInto, isRepeating, useStore } from '../store'
-import type { Item, ProcessItem, Repeat, RoutineItem } from '../types'
+import type { Item, ProcessItem, Repeat, RoutineItem, TaskItem } from '../types'
 import { ItemDetails, ProcessDetails, RoutineDetails, detailsClass } from './ItemDetails'
 import { ProjectButton } from './ProjectButton'
 import { ProjectPicker } from './ProjectPicker'
 import { RichText } from './RichText'
+import { StintMenuItem } from './StintMenu'
 
 export const ROW_H = 'h-24' // 24px — shared by filled, empty, and editing rows
 
 const rowBase = cn(ROW_H, 'row group/row flex items-center gap-6 border-b border-border px-6 text-[0.857rem] leading-none')
-export const popoverClass = 'z-40 rounded-8 border border-border bg-popover p-4 text-[0.857rem] shadow-md'
 
 // ─── Empty row ─────────────────────────────────────────────────────────
 
-export function EmptyRow({ container, onClick }: { container: string; onClick: () => void }) {
+/** Like a spreadsheet cell: a click only selects (focuses) it. A second click or Enter opens it; typing
+ *  (or pasting) starts writing straight away. Escape or clicking elsewhere deselects. */
+export function EmptyRow({ container, slot, inDay }: { container: string; slot: number; inDay: boolean }) {
+  const startEditing = useStore((s) => s.startEditing)
+  const wasSelected = useRef(false)
+  const draft = { container, id: null, afterId: null, slot }
+  const { setNodeRef, isOver } = useDroppable({ id: `slot:${container}|${slot}` })
+  const open = () => startEditing({ ...draft, pick: inDay })
   return (
-    <RowMenu container={container}>
-      <div className={cn(rowBase, 'cursor-text hover:bg-neutral-5')} onClick={onClick} />
+    <RowMenu container={container} slot={slot}>
+      <div
+        ref={setNodeRef}
+        tabIndex={0}
+        aria-label="Empty row"
+        className={cn(
+          rowBase,
+          'cursor-default outline-none hover:bg-neutral-5 focus:shadow-[inset_0_0_0_1px_rgb(var(--primitive-neutral-40))]',
+          isOver && 'bg-neutral-5',
+        )}
+        onPointerDown={(e) => (wasSelected.current = document.activeElement === e.currentTarget)}
+        onClick={(e) => {
+          if (wasSelected.current) open()
+          else e.currentTarget.focus()
+        }}
+        onKeyDown={(e) => {
+          if (e.metaKey || e.ctrlKey) return
+          if (e.key === 'Escape') return e.currentTarget.blur()
+          if (e.key === 'Enter') open()
+          else if (e.key.length === 1 && e.key !== ' ') startEditing({ ...draft, seed: e.key })
+          else return
+          e.preventDefault()
+        }}
+        onPaste={(e) => {
+          e.preventDefault()
+          const text = e.clipboardData.getData('text/plain')
+          const s = useStore.getState()
+          // A row copied just before pastes as that row; anything else starts a new row with the text.
+          if (s.clipboard && text === s.clipboard.text && s.paste(container, null, slot)) return
+          if (text.trim()) startEditing({ ...draft, seed: text.replace(/\s*\n\s*/g, ' ').trim() })
+        }}
+      />
     </RowMenu>
   )
 }
@@ -273,10 +321,7 @@ function useTaskDraggedOver(isOver: boolean, activeId: string | number | undefin
 
 // ─── Right-click menu ──────────────────────────────────────────────────
 
-const menuItem =
-  'flex h-28 cursor-default items-center gap-12 rounded-4 px-8 text-foreground-secondary outline-none data-[highlighted]:bg-muted data-[highlighted]:text-foreground data-[disabled]:text-muted-foreground'
-
-function RowMenu({ container, item, children }: { container: string; item?: Item; children: React.ReactNode }) {
+function RowMenu({ container, item, slot, children }: { container: string; item?: Item; slot?: number; children: React.ReactNode }) {
   const clipboard = useStore((s) => s.clipboard)
   const rules = useStore((s) => s.rules)
   const s = useStore.getState
@@ -290,25 +335,36 @@ function RowMenu({ container, item, children }: { container: string; item?: Item
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Content
-          className={cn(popoverClass, 'min-w-[11rem]')}
+          className={menuClass}
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
+          {item?.type === 'task' && (
+            <>
+              <StintMenuItem item={item} />
+              <TurnInto item={item} />
+              <ContextMenu.Separator className="my-4 h-px bg-border" />
+            </>
+          )}
           {item && (
             <>
               <ContextMenu.Item className={menuItem} onSelect={() => s().copyItem(item.id)}>
+                <CopyIcon className="size-12 shrink-0 text-icon" aria-hidden />
                 Copy <Kbd>⌘C</Kbd>
               </ContextMenu.Item>
               <ContextMenu.Item className={menuItem} onSelect={() => s().cutItem(item.id)}>
+                <CutIcon className="size-12 shrink-0 text-icon" aria-hidden />
                 Cut <Kbd>⌘X</Kbd>
               </ContextMenu.Item>
             </>
           )}
-          <ContextMenu.Item className={menuItem} disabled={!canPaste} onSelect={() => s().paste(container, item?.id ?? null)}>
+          <ContextMenu.Item className={menuItem} disabled={!canPaste} onSelect={() => s().paste(container, item?.id ?? null, slot)}>
+            <ClipboardIcon className="size-12 shrink-0 text-icon" aria-hidden />
             Paste <Kbd>⌘V</Kbd>
           </ContextMenu.Item>
           {item && (
             <>
               <ContextMenu.Item className={menuItem} onSelect={() => s().removeItem(item.id)}>
+                <CloseIcon className="size-12 shrink-0 text-icon" aria-hidden />
                 Clear
               </ContextMenu.Item>
               <ContextMenu.Separator className="my-4 h-px bg-border" />
@@ -317,10 +373,12 @@ function RowMenu({ container, item, children }: { container: string; item?: Item
                 // Wait for the menu to close before opening the picker, so focus lands in it.
                 onSelect={() => setTimeout(() => s().openProjectPicker(item.id), 0)}
               >
+                <FolderIcon className="size-12 shrink-0 text-icon" aria-hidden />
                 Project…
               </ContextMenu.Item>
               {isRepeating(rules, item) && (
                 <ContextMenu.Item className={menuItem} onSelect={() => s().stopRoutine(item.id)}>
+                  <StopIcon className="size-12 shrink-0 text-icon" aria-hidden />
                   Stop repeating
                 </ContextMenu.Item>
               )}
@@ -331,6 +389,52 @@ function RowMenu({ container, item, children }: { container: string; item?: Item
     </ContextMenu.Root>
   )
 }
+
+/** A task into a routine or a process, like dragging it onto those rows of a day (see startDay). */
+function TurnInto({ item }: { item: TaskItem }) {
+  const s = useStore.getState
+  return (
+    <>
+      <ContextMenu.Sub>
+        <ContextMenu.SubTrigger className={cn(menuItem, 'data-[state=open]:bg-muted')}>
+          <RepeatIcon className="size-12 shrink-0 text-icon" aria-hidden />
+          Make a routine
+          <ChevronRightIcon className="ml-auto size-12 shrink-0 text-icon" aria-hidden />
+        </ContextMenu.SubTrigger>
+        <ContextMenu.Portal>
+          <ContextMenu.SubContent className={cn(popoverClass, 'min-w-[8rem]')} sideOffset={4} collisionPadding={8}>
+            {REPEATS.map(([repeat, label]) => (
+              <ContextMenu.Item key={repeat} className={menuItem} onSelect={() => s().taskToRoutine(item.id, startDay(item.container), repeat)}>
+                <RepeatIcon className="size-12 shrink-0 text-icon" aria-hidden />
+                {label}
+              </ContextMenu.Item>
+            ))}
+          </ContextMenu.SubContent>
+        </ContextMenu.Portal>
+      </ContextMenu.Sub>
+      <ContextMenu.Item className={menuItem} onSelect={() => s().taskToProcess(item.id, startDay(item.container))}>
+        <LoaderIcon className="size-12 shrink-0 text-icon" aria-hidden />
+        Make a process
+      </ContextMenu.Item>
+    </>
+  )
+}
+
+/** The day it starts on: a day's task, that day; a backlog task, today if its week / month is the
+ *  current one, else that week's / month's first day. */
+function startDay(container: string): string {
+  const [kind, date] = container.split(':')
+  if (kind === 'day') return container
+  const first = parseISO(kind === 'week' ? date : `${date}-01`)
+  const current = kind === 'week' ? isWithinInterval(new Date(), { start: first, end: endOfDay(addDays(first, 6)) }) : isSameMonth(new Date(), first)
+  return dayKey(current ? new Date() : first)
+}
+
+const REPEATS: [Repeat, string][] = [
+  ['daily', 'Daily'],
+  ['weekly', 'Weekly'],
+  ['monthly', 'Monthly'],
+]
 
 const Kbd = ({ children }: { children: React.ReactNode }) => (
   <span className="ml-auto text-[0.786rem] text-foreground-tertiary">{children}</span>
@@ -377,6 +481,7 @@ function Content({ item }: { item: Item }) {
     case 'event':
       return (
         <>
+          <ClockIcon className="size-12 shrink-0 text-icon" aria-label="Event" />
           <StartAndLength start={item.start} end={item.end} minutes={timeframeMinutes(item.start, item.end)} />
           <Text>
             <RichText value={item.title} />

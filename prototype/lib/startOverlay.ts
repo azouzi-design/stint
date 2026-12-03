@@ -1,9 +1,17 @@
 import { create } from 'zustand'
 
 /** Whether the start overlay is open (opened by the navbar button or ⌘K / Ctrl+K). */
-export const useStartOverlay = create<{ open: boolean; setOpen: (open: boolean) => void }>((set) => ({
+export const useStartOverlay = create<{
+  open: boolean
+  /** The task, routine task or process the Stint is being made from (see StintMenuItem). */
+  fromId: string | null
+  setOpen: (open: boolean) => void
+  openFrom: (fromId: string) => void
+}>((set) => ({
   open: false,
-  setOpen: (open) => set({ open }),
+  fromId: null,
+  setOpen: (open) => set(open ? { open, fromId: null } : { open }),
+  openFrom: (fromId) => set({ open: true, fromId }),
 }))
 
 /** The time's-up overlay shows while the session is at time's up, unless hidden with Esc.

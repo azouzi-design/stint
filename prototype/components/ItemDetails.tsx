@@ -29,8 +29,11 @@ import { CheckboxMark } from './ItemRow'
 import { EventTimeFields } from './EventTime'
 import { ProjectButton } from './ProjectButton'
 import { SortableLine, SortableLines } from './SortableLines'
+import { LineMenu } from './StintMenu'
+import { LinkedText } from './LinkedText'
 
-export const detailsClass = 'z-40 w-[20rem] rounded-8 border border-border bg-popover text-[0.857rem] shadow-md'
+export const detailsClass =
+  'z-40 max-h-(--radix-popover-content-available-height) w-[20rem] overflow-y-auto rounded-8 border border-border bg-popover text-[0.857rem] shadow-md'
 
 export function ItemDetails({ item }: { item: Item }) {
   switch (item.type) {
@@ -89,24 +92,38 @@ function Field({ icon: Icon, label, children }: { icon: Icon; label: string; chi
   )
 }
 
+/** Look of a wrapping LinkedText line. */
+const lineClass = '-mx-4 min-h-24 rounded-4 px-4 py-[3px] leading-[18px] break-words text-foreground hover:bg-muted focus-within:bg-muted'
+const firstLine = 'flex h-24 shrink-0 items-center'
 const inputClass =
   'h-24 min-w-0 flex-1 rounded-4 bg-transparent px-4 -mx-4 text-foreground outline-none hover:bg-muted focus:bg-muted placeholder:text-muted-foreground'
+
+const notesClass = 'overflow-y-auto px-12 py-8 leading-[1.5] break-words text-foreground'
 
 /** Free-text notes at the bottom of a panel. */
 function NotesField({ value, onChange, autoFocus }: { value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
   return (
-    <div className="border-t border-border">
-      <textarea
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        autoFocus={autoFocus}
-        placeholder="Notes"
-        aria-label="Notes"
-        className="block max-h-[40vh] min-h-[4.5rem] w-full resize-none bg-transparent px-12 py-8 leading-[1.5] text-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground"
-      />
+    <div className="flex border-t border-border">
+      <LinkedText multiline value={value} onSave={onChange} autoFocus={autoFocus} placeholder="Notes" label="Notes" className={cn(notesClass, 'max-h-[40vh] min-h-[4.5rem]')} />
     </div>
   )
 }
+
+/** A line of text that wraps instead of scrolling sideways: its field is as tall as the text. */
+const wrapClass = 'block h-auto min-h-24 resize-none overflow-hidden py-[3px] leading-[18px] break-words'
+
+function useAutoHeight(value: string) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [value])
+  return ref
+}
+
+const oneParagraph = (text: string) => text.replace(/\s*\n\s*/g, ' ')
 
 /** A text input that saves on Enter / blur; Escape (and an invalid value) puts the saved value back. */
 function CommitInput({
@@ -126,41 +143,27 @@ function CommitInput({
     if (draft === value) return
     if (onCommit(draft.trim()) === false) setDraft(value)
   }
-  return (
-    <input
-      {...props}
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          commit()
-          e.currentTarget.blur()
-        }
-        if (e.key === 'Escape' && draft !== value) {
-          e.stopPropagation() // first Escape undoes the edit, the next one closes the popup
-          setDraft(value)
-        }
-      }}
-      className={cn(inputClass, className)}
-    />
-  )
+  const field = {
+    value: draft,
+    onBlur: commit,
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        commit()
+        e.currentTarget.blur()
+      }
+      if (e.key === 'Escape' && draft !== value) {
+        e.stopPropagation() // first Escape undoes the edit, the next one closes the popup
+        setDraft(value)
+      }
+    },
+  }
+  return <input {...props} {...field} onChange={(e) => setDraft(e.target.value)} className={cn(inputClass, className)} />
 }
 
 // ─── Note ──────────────────────────────────────────────────────────────
 
 function NoteDetails({ item }: { item: NoteItem }) {
-  const ref = useRef<HTMLTextAreaElement>(null)
-
-  // Open with the cursor at the end of the text.
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    el.focus()
-    el.setSelectionRange(el.value.length, el.value.length)
-  }, [])
-
   // Closing an emptied note deletes it (same as clearing a row's text).
   useEffect(
     () => () => {
@@ -174,14 +177,17 @@ function NoteDetails({ item }: { item: NoteItem }) {
   return (
     <>
       <Header icon={NotesIcon} label="Note" container={item.container} />
-      <textarea
-        ref={ref}
-        value={item.text}
-        onChange={(e) => patch(item, { text: e.target.value })}
-        placeholder="Write anything…"
-        aria-label="Note"
-        className="block max-h-[60vh] min-h-[10rem] w-full resize-none bg-transparent px-12 py-8 leading-[1.5] text-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground"
-      />
+      <div className="flex">
+        <LinkedText
+          multiline
+          autoFocus // open with the cursor at the end of the text
+          value={item.text}
+          onSave={(text) => patch(item, { text })}
+          placeholder="Write anything…"
+          label="Note"
+          className={cn(notesClass, 'max-h-[60vh] min-h-[10rem]')}
+        />
+      </div>
     </>
   )
 }
@@ -195,12 +201,12 @@ function EventDetails({ item }: { item: EventItem }) {
       <Header icon={CalendarIcon} label="Event" container={item.container} />
       <div className="flex flex-col gap-2 py-8">
         <div className="flex items-center gap-8 px-12 pb-4">
-          <CommitInput
-            value={plainText(item.title)}
-            onCommit={(title) => (title ? patch(item, { title }) : false)}
-            aria-label="Title"
+          <LinkedText
+            value={item.title}
+            onSave={(title) => (title ? patch(item, { title }) : false)}
+            label="Title"
             placeholder="Title"
-            className="h-28 text-[1rem] font-medium"
+            className={cn(lineClass, 'text-[1rem] font-medium')}
           />
         </div>
         <div className="px-12">
@@ -351,9 +357,11 @@ function SessionTasks({ item }: { item: SessionItem }) {
         <>
           <p className="px-12 pt-8 pb-4 text-[0.786rem] text-foreground-tertiary">Finished during this Stint</p>
           {finishedElsewhere.map((t) => (
-            <div key={t.id} className="flex h-24 items-center gap-8 px-12 text-foreground-secondary">
-              <CheckboxMark done />
-              <span className="truncate">{plainText(t.text)}</span>
+            <div key={t.id} className="flex min-h-24 items-start gap-8 px-12 py-[3px] leading-[18px] text-foreground-secondary">
+              <span className="mt-[3px]">
+                <CheckboxMark done />
+              </span>
+              <span className="min-w-0 break-words">{plainText(t.text)}</span>
             </div>
           ))}
         </>
@@ -366,30 +374,32 @@ function SessionTasks({ item }: { item: SessionItem }) {
 function TaskLine({ task, onRemove, removeLabel }: { task: TaskItem | RoutineItem; onRemove: () => void; removeLabel: string }) {
   const s = useStore.getState
   return (
-    <div className="group/line flex h-24 items-center gap-8 px-12">
+    <div className="group/line flex min-h-24 items-start gap-8 px-12">
       <button
         type="button"
         role="checkbox"
         aria-checked={task.done}
         aria-label={task.done ? 'Mark as not done' : 'Mark as done'}
         onClick={() => s().toggleDone(task.id)}
-        className="shrink-0 rounded-2 hover:opacity-70"
+        className="mt-6 shrink-0 rounded-2 hover:opacity-70"
       >
         <CheckboxMark done={task.done} />
       </button>
-      <CommitInput
+      <LinkedText
         value={task.text}
-        onCommit={(text) => (text ? patch<TaskItem | RoutineItem>(task, { text }) : onRemove())}
-        aria-label="Task"
-        className={cn(task.done && 'text-foreground-tertiary line-through decoration-neutral-40')}
+        onSave={(text) => (text ? patch<TaskItem | RoutineItem>(task, { text }) : onRemove())}
+        label="Task"
+        className={cn(lineClass, task.done && 'text-foreground-tertiary line-through decoration-neutral-40')}
       />
-      <ProjectButton itemId={task.id} projectId={task.projectId} emptyClass="opacity-0 group-hover/line:opacity-100" />
+      <span className={firstLine}>
+        <ProjectButton itemId={task.id} projectId={task.projectId} emptyClass="opacity-0 group-hover/line:opacity-100" />
+      </span>
       <button
         type="button"
         onClick={onRemove}
         title={removeLabel}
         aria-label={removeLabel}
-        className="flex size-16 shrink-0 items-center justify-center rounded-4 text-icon opacity-0 group-hover/line:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100"
+        className="mt-4 flex size-16 shrink-0 items-center justify-center rounded-4 text-icon opacity-0 group-hover/line:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100"
       >
         <CloseIcon className="size-12" />
       </button>
@@ -400,21 +410,25 @@ function TaskLine({ task, onRemove, removeLabel }: { task: TaskItem | RoutineIte
 /** "Add a task" line: Enter adds it and stays ready for the next one. */
 function NewTask({ onAdd, placeholder = 'Add a task' }: { onAdd: (text: string) => void; placeholder?: string }) {
   const [text, setText] = useState('')
+  const area = useAutoHeight(text)
   return (
-    <div className="flex h-24 items-center gap-8 px-12">
-      <span className="flex size-12 shrink-0 items-center justify-center text-icon">+</span>
-      <input
+    <div className="flex min-h-24 items-start gap-8 px-12">
+      <span className="mt-6 flex size-12 shrink-0 items-center justify-center text-icon">+</span>
+      <textarea
+        ref={area}
+        rows={1}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => setText(oneParagraph(e.target.value))}
         onKeyDown={(e) => {
-          if (e.key !== 'Enter' || !text.trim()) return
-          e.preventDefault()
+          if (e.key !== 'Enter') return
+          e.preventDefault() // never a line break
+          if (!text.trim()) return
           onAdd(text.trim())
           setText('')
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className={inputClass}
+        className={cn(inputClass, wrapClass)}
       />
     </div>
   )
@@ -437,15 +451,17 @@ export function RoutineDetails({ container, repeat, tasks }: { container: string
         <SortableLines ids={shown.map((t) => t.id)} onReorder={s().reorderList}>
           {shown.map((t) => (
             <SortableLine key={t.id} id={t.id}>
-              <TaskLine
-                task={t}
-                // Leaving the routine: this day and the following ones (earlier days keep their history).
-                onRemove={() => {
-                  s().stopRoutine(t.id)
-                  s().removeItem(t.id)
-                }}
-                removeLabel="Remove from the routine, from this day on"
-              />
+              <LineMenu item={t}>
+                <TaskLine
+                  task={t}
+                  // Leaving the routine: this day and the following ones (earlier days keep their history).
+                  onRemove={() => {
+                    s().stopRoutine(t.id)
+                    s().removeItem(t.id)
+                  }}
+                  removeLabel="Remove from the routine, from this day on"
+                />
+              </LineMenu>
             </SortableLine>
           ))}
         </SortableLines>
@@ -493,7 +509,9 @@ export function ProcessDetails({ container, processes }: { container: string; pr
         <SortableLines ids={active.map((p) => p.id)} onReorder={reorderList} out={out}>
           {active.map((p) => (
             <SortableLine key={p.id} id={p.id}>
-              <ProcessLine process={p} date={date} />
+              <LineMenu item={p}>
+                <ProcessLine process={p} date={date} />
+              </LineMenu>
             </SortableLine>
           ))}
         </SortableLines>
@@ -511,7 +529,9 @@ export function ProcessDetails({ container, processes }: { container: string; pr
           <SortableLines ids={paused.map((p) => p.id)} onReorder={reorderList} out={out}>
             {paused.map((p) => (
               <SortableLine key={p.id} id={p.id}>
+                <LineMenu item={p}>
                 <PausedLine process={p} date={date} />
+              </LineMenu>
               </SortableLine>
             ))}
           </SortableLines>
@@ -527,8 +547,8 @@ const iconButton = 'flex size-16 shrink-0 items-center justify-center rounded-4 
 function PausedLine({ process: p, date }: { process: ProcessItem; date: string }) {
   const resumes = pauseAfter(p, date)?.to
   return (
-    <div className="flex h-24 items-center gap-8 px-12 text-foreground-tertiary">
-      <span className="min-w-0 flex-1 truncate">{plainText(p.text)}</span>
+    <div className="flex min-h-24 items-center gap-8 px-12 py-[3px] text-foreground-tertiary">
+      <span className="min-w-0 flex-1 break-words">{plainText(p.text)}</span>
       {resumes && <span className="shrink-0 text-[0.786rem]">back {shortDay(resumes)}</span>}
       <span className="shrink-0 text-[0.786rem] tabular-nums">{p.progress}%</span>
       <button type="button" onClick={() => useStore.getState().setPaused(p.id, false)} title="Resume from today" aria-label="Resume process" className={iconButton}>
@@ -549,21 +569,23 @@ function ProcessLine({ process: p, date }: { process: ProcessItem; date: string 
     patch(p, { progress, doneOn: progress === 100 ? date : null })
   return (
     <div className="group/line px-12">
-      <div className="flex h-24 items-center gap-8">
-        <CommitInput
+      <div className="flex min-h-24 items-start gap-8">
+        <LinkedText
           value={p.text}
-          onCommit={(text) => (text ? patch(p, { text }) : remove())}
-          aria-label="Process"
-          className={cn(p.progress === 100 && 'text-foreground-tertiary line-through decoration-neutral-40')}
+          onSave={(text) => (text ? patch(p, { text }) : remove())}
+          label="Process"
+          className={cn(lineClass, p.progress === 100 && 'text-foreground-tertiary line-through decoration-neutral-40')}
         />
-        <ProjectButton itemId={p.id} projectId={p.projectId} emptyClass="opacity-0 group-hover/line:opacity-100" />
+        <span className={firstLine}>
+          <ProjectButton itemId={p.id} projectId={p.projectId} emptyClass="opacity-0 group-hover/line:opacity-100" />
+        </span>
         {!p.doneOn && (
           <button
             type="button"
             onClick={() => useStore.getState().setPaused(p.id, true)}
             title="Pause from today"
             aria-label="Pause process"
-            className={cn(iconButton, 'opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100')}
+            className={cn(iconButton, 'mt-4 opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100')}
           >
             <PauseIcon className="size-12" />
           </button>
@@ -573,7 +595,7 @@ function ProcessLine({ process: p, date }: { process: ProcessItem; date: string 
           onClick={remove}
           title="Delete process (from every day)"
           aria-label="Delete process"
-          className="flex size-16 shrink-0 items-center justify-center rounded-4 text-icon opacity-0 group-hover/line:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100"
+          className="mt-4 flex size-16 shrink-0 items-center justify-center rounded-4 text-icon opacity-0 group-hover/line:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100"
         >
           <CloseIcon className="size-12" />
         </button>

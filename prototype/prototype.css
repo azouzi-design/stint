@@ -6,18 +6,32 @@
   scrollbar-color: rgb(var(--primitive-neutral-30)) transparent;
 }
 
-/* Row editor: one line, no wrapping, scrolls horizontally if text overflows */
+/* Row editor: long text wraps and the row grows (one paragraph: Enter saves, it never adds a line) */
 .row-editor .ProseMirror {
   outline: none;
-  white-space: pre;
-  overflow-x: auto;
-  scrollbar-width: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   line-height: 1.4;
 }
 .row-editor .ProseMirror p {
   margin: 0;
 }
 .row-editor .ProseMirror a {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--primitive-neutral-40));
+  text-underline-offset: 2px;
+}
+
+/* Popup fields that can hold links */
+.linked-text .ProseMirror {
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.linked-text .ProseMirror p {
+  margin: 0;
+}
+.linked-text .ProseMirror a {
   text-decoration: underline;
   text-decoration-color: rgb(var(--primitive-neutral-40));
   text-underline-offset: 2px;

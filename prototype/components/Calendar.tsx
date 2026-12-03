@@ -23,6 +23,7 @@ import { canHold, useStore } from '../store'
 import type { Item, Repeat } from '../types'
 import { parseRoutineGroupId, sessionTasksKey } from '../lib/details'
 import { useLists } from '../lib/lists'
+import { layout } from '../lib/slots'
 import { DayCell, MonthRow, WeekCell } from './Cells'
 import { RowView } from './ItemRow'
 import { WeekPager } from './WeekView'
@@ -86,21 +87,31 @@ const collision: CollisionDetection = (args) => {
   return rectIntersection(args)
 }
 
-/** Container + index (in the list without the dragged item) where it should land:
- *  above or below the row under the pointer, or at the end of an empty area. */
-function dropTarget({ active, over }: DragMoveEvent, pointerY: number): { container: string; index: number } | null {
+/** Container + row where the dragged item should land: the row under the pointer, or (over the rest of
+ *  a list) its first free row. */
+function dropTarget({ active, over }: DragMoveEvent): { container: string; slot: number } | null {
   if (!over || over.id === active.id) return null
   const { items } = useStore.getState()
+  const rowsOf = (container: string) =>
+    layout(items.filter((i) => i.container === container && i.id !== active.id).sort((a, b) => a.order - b.order))
   const overId = String(over.id)
+  if (overId.startsWith('slot:')) {
+    const [container, slot] = overId.slice(5).split('|')
+    return { container, slot: Number(slot) }
+  }
   if (overId.startsWith('drop:')) {
     const container = overId.slice(5)
-    return { container, index: items.filter((i) => i.container === container && i.id !== active.id).length }
+    if (items.find((i) => i.id === active.id)?.container === container) return null
+    const rows = rowsOf(container)
+    let slot = 0
+    while (rows.has(slot)) slot++
+    return { container, slot }
   }
   const target = items.find((i) => i.id === overId)
   if (!target) return null
-  const rest = items.filter((i) => i.container === target.container && i.id !== active.id).sort((a, b) => a.order - b.order)
-  const below = pointerY > over.rect.top + over.rect.height / 2
-  return { container: target.container, index: rest.findIndex((i) => i.id === overId) + (below ? 1 : 0) }
+  const list = items.filter((i) => i.container === target.container).sort((a, b) => a.order - b.order)
+  const slot = [...layout(list)].find(([, i]) => i.id === overId)?.[0]
+  return slot === undefined ? null : { container: target.container, slot }
 }
 
 /** Dropping *into* a row instead of beside it: a task onto a focus session (it joins the session's
@@ -132,27 +143,22 @@ function DragAndDrop({ children }: { children: React.ReactNode }) {
     useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 6 } }),
   )
   const [dragged, setDragged] = useState<{ item: Item; width: number } | null>(null)
-  const origin = useRef<{ container: string; index: number } | null>(null)
-  const pointerY = useRef(0)
-  // Stable listeners (added on drag start, removed on drag end — a later render).
-  const [track] = useState(() => ({
-    pointer: (e: PointerEvent) => (pointerY.current = e.clientY),
-    touch: (e: TouchEvent) => (pointerY.current = e.touches[0]?.clientY ?? pointerY.current),
-  }))
+  /** The items as they were when the drag began. */
+  const origin = useRef<Item[] | null>(null)
 
-  /** Container under the drop point (a row's list, or an empty list area). */
-  const overContainer = (overId: string) =>
-    overId.startsWith('drop:') ? overId.slice(5) : useStore.getState().items.find((i) => i.id === overId)?.container
+  /** Container under the drop point (a row's list, an empty row, or the rest of a list). */
+  const overContainer = (overId: string) => {
+    if (overId.startsWith('drop:')) return overId.slice(5)
+    if (overId.startsWith('slot:')) return overId.slice(5).split('|')[0]
+    return useStore.getState().items.find((i) => i.id === overId)?.container
+  }
 
-  function onDragStart({ active, activatorEvent }: DragStartEvent) {
+  function onDragStart({ active }: DragStartEvent) {
     const s = useStore.getState()
     const item = s.items.find((i) => i.id === active.id)
     if (!item) return
     s.stopEditing()
-    origin.current = { container: item.container, index: item.order }
-    pointerY.current = touchPoint(activatorEvent)?.y ?? (activatorEvent as MouseEvent).clientY
-    window.addEventListener('pointermove', track.pointer)
-    window.addEventListener('touchmove', track.touch)
+    origin.current = s.items
     setDragged({ item, width: active.rect.current.initial?.width ?? 160 })
   }
 
@@ -162,11 +168,10 @@ function DragAndDrop({ children }: { children: React.ReactNode }) {
     const s = useStore.getState()
     const item = s.items.find((i) => i.id === e.active.id)
     if (dropInto(item, e.over ? String(e.over.id) : undefined)) return // the target row highlights instead
-    const target = dropTarget(e, pointerY.current)
-    if (!item || !target || !canHold(item, target.container)) return
-    const current = s.items.filter((i) => i.container === item.container && i.id !== item.id && i.order < item.order).length
-    if (target.container === item.container && target.index === current) return
-    s.moveItem(item.id, target.container, target.index)
+    const target = dropTarget(e)
+    if (!item || !target || !origin.current || !canHold(item, target.container)) return
+    if (target.container === item.container && target.slot === item.slot) return
+    s.placeItem(item.id, target.container, target.slot, origin.current)
   }
 
   function onDragEnd(e: DragEndEvent) {
@@ -177,7 +182,7 @@ function DragAndDrop({ children }: { children: React.ReactNode }) {
     const touch = touchPoint(e.activatorEvent)
     if (touch) markDragEnd()
     if (touch && Math.hypot(e.delta.x, e.delta.y) < 8 && origin.current) {
-      s.moveItem(id, origin.current.container, origin.current.index)
+      s.restorePlaces(origin.current)
       endDrag()
       setTimeout(() => openRowMenu(id, touch.x, touch.y))
       return
@@ -195,20 +200,21 @@ function DragAndDrop({ children }: { children: React.ReactNode }) {
       s.taskToProcess(id, into.container)
       return endDrag()
     }
+    // The row under the pointer at release (the last move may not have caught up with it).
+    const target = dropTarget(e)
+    if (item && target && origin.current && canHold(item, target.container)) s.placeItem(id, target.container, target.slot, origin.current)
     const dropIn = e.over ? overContainer(String(e.over.id)) : undefined
     if (item && dropIn && canHold(item, dropIn)) s.adaptToContainer(id) // e.g. a goal dropped into a day becomes a task
-    else if (origin.current) s.moveItem(id, origin.current.container, origin.current.index) // not droppable there: put it back
+    else if (origin.current) s.restorePlaces(origin.current) // not droppable there: put it back
     endDrag()
   }
 
   function onDragCancel() {
-    if (dragged && origin.current) useStore.getState().moveItem(dragged.item.id, origin.current.container, origin.current.index)
+    if (origin.current) useStore.getState().restorePlaces(origin.current)
     endDrag()
   }
 
   function endDrag() {
-    window.removeEventListener('pointermove', track.pointer)
-    window.removeEventListener('touchmove', track.touch)
     origin.current = null
     setDragged(null)
   }

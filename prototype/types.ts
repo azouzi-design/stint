@@ -12,6 +12,8 @@ interface BaseItem {
   id: string
   container: ContainerKey
   order: number
+  /** The row it sits in, in a day or weekly / monthly list (see lib/slots). Missing = first free row. */
+  slot?: number
   projectId: string | null
 }
 
@@ -45,6 +47,8 @@ export interface SessionItem extends BaseItem {
   endedAt: string | null // ISO, set once finished
   /** Focused minutes (pauses excluded). Missing on older data = end − start. */
   focusedMin?: number
+  /** It was made from this task (which it replaced): brought back if the Stint is discarded. */
+  fromTask?: { text: string; done: boolean }
   /** Tentative: tasks checked off while this session was running. */
   taskIds?: string[]
   /** Free text, written in the session's popup. Its own tasks are items in `session:<id>`. */
@@ -126,7 +130,7 @@ export type ItemType = Item['type']
 /** An item's own fields, without its identity/position (id, container, order, project). */
 export type ItemFields = Item extends infer T
   ? T extends Item
-    ? Omit<T, 'id' | 'container' | 'order' | 'projectId'>
+    ? Omit<T, 'id' | 'container' | 'order' | 'slot' | 'projectId'>
     : never
   : never
 
@@ -140,6 +144,12 @@ export interface Clipboard {
 
 /** Which row is being edited. id = existing item; id null = new row after `afterId` (null = at the end). */
 export interface Editing {
+  /** New row from a click on an empty one: open the type menu. */
+  pick?: boolean
+  /** New row started by typing on a selected empty one: what was typed. */
+  seed?: string
+  /** New row: the row it was started in. */
+  slot?: number
   container: ContainerKey
   id: string | null
   afterId: string | null

@@ -1,6 +1,7 @@
 // The signed-in app: calendar, navbar, focus-session screens and settings.
 // Loaded on demand (see App.tsx): the sign-in screen doesn't need any of this code.
 import { Calendar } from './components/Calendar'
+import { TextMenu } from './components/TextMenu'
 import { Navbar } from './components/Navbar'
 import { SessionController } from './components/SessionController'
 import { SettingsDialog } from './components/Settings'
@@ -19,6 +20,7 @@ export default function SignedIn() {
       <Navbar />
       <main>
         <Calendar />
+        <TextMenu />
       </main>
     </div>
   )

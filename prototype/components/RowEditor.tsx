@@ -1,77 +1,54 @@
-import { forwardRef, useLayoutEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
-import Link from '@tiptap/extension-link'
-import StarterKit from '@tiptap/starter-kit'
 import { Popover } from 'radix-ui'
+import CheckboxIcon from 'pixelarticons/svg/checkbox.svg?react'
 import ClockIcon from 'pixelarticons/svg/clock.svg?react'
+import NotesIcon from 'pixelarticons/svg/notes.svg?react'
 import LoaderIcon from 'pixelarticons/svg/loader.svg?react'
 import LinkIcon from 'pixelarticons/svg/link.svg?react'
 import RepeatIcon from 'pixelarticons/svg/repeat.svg?react'
 import { cn } from '@/lib/utils'
 import { hasDetails } from '../lib/details'
+import { useFloatInPlace } from '../lib/useFloatInPlace'
+import { extensions, LINK_EVENT } from '../lib/editor'
 import { containerDate } from '../lib/routines'
+import { layout } from '../lib/slots'
 import { editText, materialize, parseTimeRange, type EditMode } from '../lib/parse'
 import { fromDoc, normalizeUrl, toDoc } from '../lib/rich'
 import { formatDuration, formatTime, timeframeMinutes } from '../lib/dates'
 import { useSettings } from '../lib/settings'
 import { useStore } from '../store'
 import type { Item, Repeat } from '../types'
-import { CheckboxMark, popoverClass, ProjectDot, ROW_H } from './ItemRow'
+import { popoverClass } from '../lib/menu'
+import { CheckboxMark, ProjectDot, ROW_H } from './ItemRow'
 import { EventTimeFields } from './EventTime'
 import { ProjectPicker } from './ProjectPicker'
-
-// Single line, plain text + links only.
-const extensions = [
-  StarterKit.configure({
-    blockquote: false,
-    bold: false,
-    bulletList: false,
-    code: false,
-    codeBlock: false,
-    dropcursor: false,
-    gapcursor: false,
-    hardBreak: false,
-    heading: false,
-    horizontalRule: false,
-    italic: false,
-    listItem: false,
-    listKeymap: false,
-    orderedList: false,
-    strike: false,
-    trailingNode: false,
-    underline: false,
-    link: false,
-  }),
-  // Non-inclusive: text typed right after a link is not absorbed into it.
-  Link.extend({ inclusive: () => false }).configure({
-    openOnClick: false,
-    autolink: true,
-    linkOnPaste: true,
-    defaultProtocol: 'https',
-  }),
-]
 
 interface PickerOption {
   label: string
   mode: EditMode
   repeat?: Repeat
+  icon: React.FC<React.SVGProps<SVGSVGElement>>
 }
 
 const PICKER: PickerOption[] = [
-  { label: 'Task', mode: 'task' },
-  { label: 'Note', mode: 'note' },
-  { label: 'Event', mode: 'event' },
-  { label: 'Routine · daily', mode: 'routine', repeat: 'daily' },
-  { label: 'Routine · weekly', mode: 'routine', repeat: 'weekly' },
-  { label: 'Routine · monthly', mode: 'routine', repeat: 'monthly' },
-  { label: 'Process', mode: 'process' },
+  { label: 'Task', mode: 'task', icon: CheckboxIcon },
+  { label: 'Note', mode: 'note', icon: NotesIcon },
+  { label: 'Event', mode: 'event', icon: ClockIcon },
+  { label: 'Routine · daily', mode: 'routine', repeat: 'daily', icon: RepeatIcon },
+  { label: 'Routine · weekly', mode: 'routine', repeat: 'weekly', icon: RepeatIcon },
+  { label: 'Routine · monthly', mode: 'routine', repeat: 'monthly', icon: RepeatIcon },
+  { label: 'Process', mode: 'process', icon: LoaderIcon },
 ]
+
+/** Keeps marks level with the first line of wrapped text. */
+const firstLine = 'flex h-[17px] shrink-0 items-center'
 
 const PLACEHOLDER: Record<EditMode, string> = {
   auto: 'Type, or / for more formats',
   task: 'Task',
   note: 'Note',
-  event: '5pm 1h Meeting with Dave',
+  event: 'Event title',
   routine: 'Routine',
   process: 'Process 10%',
   goal: 'Add a goal',
@@ -83,33 +60,40 @@ interface Props {
   item?: Item
   /** For new rows: insert after this item (null = at the end). */
   afterId: string | null
+  /** For new rows: the row it is in. */
+  slot?: number
   /** Day cells allow the `/` picker and the time-range event shortcut. */
   inDay: boolean
   /** Fixed type for weekly/monthly sections. */
   sectionMode?: EditMode
+  /** Opened from a selected empty day row (second click / Enter): show the type menu. */
+  pick?: boolean
+  /** Opened by typing or pasting on a selected empty row: the text to start with. */
+  seed?: string
 }
 
-export function RowEditor({ container, item, afterId, inDay, sectionMode }: Props) {
+export function RowEditor({ container, item, afterId, slot, inDay, sectionMode, pick, seed }: Props) {
   const [mode, setMode] = useState<EditMode>(() => {
     if (item && item.type !== 'session') return item.type === 'task' && inDay ? 'auto' : item.type
     return sectionMode ?? 'auto'
   })
   const [repeat, setRepeat] = useState<Repeat>(item?.type === 'routine' ? item.repeat : 'daily')
-  const [text, setText] = useState(() => (item ? editText(item) : ''))
+  const [text, setText] = useState(() => (item ? editText(item) : seed === '#' ? '' : (seed ?? '')))
   const [menuIndex, setMenuIndex] = useState(0)
   const [menuDismissed, setMenuDismissed] = useState(false)
-  const [hasSelection, setHasSelection] = useState(false)
+  const [picking, setPicking] = useState(!!pick) // the menu opened by a click, until a type is picked or typed
   const [linkDraft, setLinkDraft] = useState<string | null>(null) // non-null = link input open
   const [projectId, setProjectId] = useState<string | null>(item?.projectId ?? null)
-  const [projectOpen, setProjectOpen] = useState(false) // `#` project picker
+  const [projectOpen, setProjectOpen] = useState(seed === '#') // `#` project picker
   const [eventLink, setEventLink] = useState('') // link field of the event popup
   const startRef = useRef<HTMLSelectElement>(null)
-  const rowRef = useRef<HTMLDivElement>(null)
+  const { slot: placeRef, box: rowRef } = useFloatInPlace()
   const finished = useRef(false)
   const keyHandler = useRef<(e: KeyboardEvent) => boolean>(() => false)
   const pasteHandler = useRef<(e: ClipboardEvent) => boolean>(() => false)
 
-  const menuOpen = inDay && !menuDismissed && text.startsWith('/')
+  const pickMenu = picking && !text
+  const menuOpen = inDay && (pickMenu || (!menuDismissed && text.startsWith('/')))
   const query = text.slice(1).trim().toLowerCase()
   const options = menuOpen ? PICKER.filter((o) => o.label.toLowerCase().includes(query)) : []
   const typedTime = parseTimeRange(text)
@@ -119,7 +103,7 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
 
   const editor = useEditor({
     extensions,
-    content: toDoc(item ? editText(item) : ''),
+    content: toDoc(text),
     shouldRerenderOnTransaction: false,
     editorProps: {
       attributes: { 'aria-label': 'Edit row' },
@@ -131,11 +115,8 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
       const t = editor.getText()
       setText(t)
       setMenuIndex(0)
+      if (t) setPicking(false)
       if (!t.startsWith('/')) setMenuDismissed(false)
-    },
-    onSelectionUpdate: ({ editor }) => {
-      const { from, to } = editor.state.selection
-      setHasSelection(from !== to)
     },
   })
 
@@ -166,10 +147,11 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
       if (item) s.removeItem(item.id)
       if (next === 'previous') {
         const list = s.items.filter((i) => i.container === container).sort((a, b) => a.order - b.order)
-        const anchorId = item?.id ?? afterId
-        const idx = anchorId ? list.findIndex((i) => i.id === anchorId) : list.length
-        const prev = list
-          .slice(0, item ? idx : idx + 1)
+        const rows = [...layout(list)].sort((a, b) => a[0] - b[0])
+        const here = item ? rows.find(([, i]) => i.id === item.id)?.[0] : slot
+        const prev = rows
+          .filter(([n]) => here !== undefined && n < here)
+          .map(([, i]) => i)
           .reverse()
           .find((i) => i.type !== 'session' && i.type !== 'routine' && i.type !== 'process' && !hasDetails(i)) // rows edited in a popup (or grouped) are skipped
         if (prev) return s.startEditing({ container, id: prev.id, afterId: null })
@@ -185,13 +167,16 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
       id = item.id
       s.updateItem(id, fields)
       if (projectId !== item.projectId) s.setProject(id, projectId)
-    } else id = s.addItem(container, afterId, fields, projectId)
+    } else id = s.addItem(container, afterId, fields, projectId, slot)
 
     // New routine, or its repeat changed: (re)start the repeating rule from this day.
     const sameRule = item?.type === 'routine' && item.ruleId && item.repeat === repeat
     if (fields.type === 'routine' && inDay && !sameRule) s.makeRoutine(id, repeat)
 
-    if (next === 'below') s.startEditing({ container, id: null, afterId: id })
+    // Enter: carry on in the row below the saved one.
+    const saved = [...layout(useStore.getState().items.filter((i) => i.container === container).sort((a, b) => a.order - b.order))]
+    const row = saved.find(([, i]) => i.id === id)?.[0]
+    if (next === 'below') s.startEditing({ container, id: null, afterId: id, slot: row === undefined ? undefined : row + 1 })
     else s.stopEditing()
   }
 
@@ -203,6 +188,8 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
 
   function choose(o: PickerOption) {
     editor?.commands.clearContent(true)
+    setText('')
+    setPicking(false)
     setMode(o.mode)
     if (o.repeat) setRepeat(o.repeat)
   }
@@ -221,12 +208,27 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
     if (hadFocus) editor.commands.focus('end')
   }
 
+  /** Event popup: the title is the row's text after the time. */
+  function setEventTitle(title: string) {
+    if (!editor) return
+    const typed = parseTimeRange(fromDoc(editor.getJSON()).trimStart())
+    editor.commands.setContent(toDoc(typed ? `${typed.prefix.trimEnd()} ${title}` : title))
+    setText(editor.getText())
+  }
+
   function openLink() {
     if (!editor) return
     const { from, to } = editor.state.selection
     if (from === to && !editor.isActive('link')) return
     setLinkDraft(editor.getAttributes('link').href ?? '')
   }
+
+  // "Link" in the right-click text menu.
+  useEffect(() => {
+    const el = rowRef.current
+    el?.addEventListener(LINK_EVENT, openLink)
+    return () => el?.removeEventListener(LINK_EVENT, openLink)
+  })
 
   function applyLink(href: string | null) {
     if (!editor) return
@@ -255,7 +257,8 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
           return true
         }
       }
-      if (menuOpen && e.key === 'Escape') {
+      // Escape on the click menu closes the (empty) row; on the `/` menu, only the menu.
+      if (menuOpen && !pickMenu && e.key === 'Escape') {
         setMenuDismissed(true)
         return true
       }
@@ -311,7 +314,7 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
       const s = useStore.getState()
       const clip = s.clipboard
       if (!clip || !editor?.isEmpty || e.clipboardData?.getData('text/plain') !== clip.text) return false
-      if (!s.paste(container, item?.id ?? afterId)) return false
+      if (!s.paste(container, item?.id ?? afterId, item ? undefined : slot)) return false
       finished.current = true
       if (item) s.removeItem(item.id) // the row was emptied: the pasted row replaces it
       s.stopEditing()
@@ -329,39 +332,52 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
     finish('stop')
   }
 
-  const showLinkUi = linkDraft !== null || hasSelection
+  const showLinkUi = linkDraft !== null
   const popoverOpen = projectOpen || (menuOpen && options.length > 0) || showLinkUi || eventPopup
 
   return (
     <Popover.Root open={popoverOpen}>
+      {/* Holds the row's place; the editor floats over it and grows with long text (like a spreadsheet cell). */}
+      <div ref={placeRef} className={ROW_H}>
       <Popover.Anchor asChild>
         <div
           ref={rowRef}
+          data-linkable=""
           onBlur={onBlur}
+          // A press beside the text (the mark, the padding) mustn't take the focus and close the row.
+          onMouseDown={(e) => !(e.target as HTMLElement).closest('[contenteditable]') && e.preventDefault()}
           className={cn(
-            ROW_H,
-            'relative flex items-center gap-6 border-b border-border bg-background px-6 text-[0.857rem] leading-none',
+            'fixed z-[5] flex min-h-24 items-start gap-6 border-b border-border bg-background px-6 py-[3px] text-[0.857rem] leading-none',
             'shadow-[inset_0_0_0_1px_rgb(var(--primitive-neutral-40))]',
           )}
         >
-          <ModeMark mode={preview} done={item && 'done' in item ? item.done : false} />
-          <div className="row-editor relative min-w-0 flex-1 text-foreground">
+          {!pickMenu && preview !== 'note' && (
+            <span className={firstLine}>
+              <ModeMark mode={preview} done={item && 'done' in item ? item.done : false} />
+            </span>
+          )}
+          <div className="row-editor relative min-h-[17px] min-w-0 flex-1 text-foreground">
             <EditorContent editor={editor} />
             {!text && (
               <span className="pointer-events-none absolute inset-0 flex items-center truncate text-muted-foreground">
-                {PLACEHOLDER[mode]}
+                {pickMenu ? 'Pick a type, or just type' : PLACEHOLDER[mode]}
               </span>
             )}
           </div>
-          <ProjectDot projectId={projectId} />
+          {projectId && (
+            <span className={firstLine}>
+              <ProjectDot projectId={projectId} />
+            </span>
+          )}
           {mode === 'routine' && (
-            <span className="flex shrink-0 items-center gap-2 text-[0.786rem] text-foreground-tertiary">
+            <span className={cn(firstLine, 'gap-2 text-[0.786rem] text-foreground-tertiary')}>
               <RepeatIcon className="size-12 text-icon" />
               {repeat}
             </span>
           )}
         </div>
       </Popover.Anchor>
+      </div>
 
       <Popover.Portal>
         <Popover.Content
@@ -375,7 +391,7 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
           onEscapeKeyDown={(e) => {
             e.preventDefault()
             if (projectOpen || linkDraft !== null) return // they handle Escape themselves
-            if (menuOpen) return setMenuDismissed(true)
+            if (menuOpen && !pickMenu) return setMenuDismissed(true)
             finish('stop')
           }}
           onBlur={onBlur} // leaving the popup's fields for elsewhere also saves and closes the row
@@ -405,6 +421,7 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
                     i === menuIndex && 'bg-muted text-foreground',
                   )}
                 >
+                  <o.icon className="size-12 shrink-0 text-icon" aria-hidden />
                   {o.label}
                 </li>
               ))}
@@ -442,9 +459,12 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
                 </button>
               )}
             </form>
-          ) : !showLinkUi && eventPopup ? (
+          ) : eventPopup ? (
             <EventPopup
               ref={startRef}
+              title={typedTime ? text.trimStart().slice(typedTime.prefix.length).trimStart() : text}
+              onTitle={setEventTitle}
+              askTitle={mode === 'event'} // picked as an event (not recognised while typing in the row)
               start={typedTime?.start ?? null}
               end={typedTime?.end ?? null}
               onTime={setEventTime}
@@ -453,18 +473,7 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
               onSave={() => finish('below')}
               onClose={() => finish('stop')}
             />
-          ) : (
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={openLink}
-              className="flex h-24 items-center gap-6 rounded-4 px-6 text-foreground-secondary hover:bg-muted hover:text-foreground"
-            >
-              <LinkIcon className="size-12" />
-              Link
-              <kbd className="font-geist text-[0.786rem] text-foreground-tertiary">⌘K</kbd>
-            </button>
-          )}
+          ) : null}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -475,6 +484,9 @@ export function RowEditor({ container, item, afterId, inDay, sectionMode }: Prop
 const EventPopup = forwardRef<
   HTMLSelectElement,
   {
+    title: string
+    onTitle: (title: string) => void
+    askTitle: boolean
     start: string | null
     end: string | null
     onTime: (start: string, end: string) => void
@@ -483,7 +495,8 @@ const EventPopup = forwardRef<
     onSave: () => void
     onClose: () => void
   }
->(function EventPopup({ start, end, onTime, link, onLink, onSave, onClose }, ref) {
+>(function EventPopup({ title, onTitle, askTitle, start, end, onTime, link, onLink, onSave, onClose }, ref) {
+  const [draft, setDraft] = useState<string | null>(null)
   return (
     <div
       className="flex w-[18rem] flex-col gap-8 p-4"
@@ -499,6 +512,20 @@ const EventPopup = forwardRef<
         }
       }}
     >
+      {/* While focused the field keeps what was typed: the row's text drops trailing spaces. */}
+      <input
+        autoFocus={askTitle}
+        value={draft ?? title}
+        onFocus={() => setDraft(title)}
+        onBlur={() => setDraft(null)}
+        onChange={(e) => {
+          setDraft(e.target.value)
+          onTitle(e.target.value)
+        }}
+        placeholder="Event title"
+        aria-label="Event title"
+        className="h-24 w-full rounded-4 bg-muted px-6 text-foreground outline-none placeholder:text-muted-foreground"
+      />
       <EventTimeFields ref={ref} start={start} end={end} onChange={onTime} />
       <div className="flex h-24 items-center gap-8">
         <LinkIcon className="size-12 shrink-0 text-icon" aria-hidden />
@@ -511,7 +538,7 @@ const EventPopup = forwardRef<
         />
       </div>
       <p className="text-[0.786rem] text-foreground-tertiary">
-        {start ? 'Enter to save' : 'Type the title in the row, then pick a time'} · <kbd className="font-geist">Tab</kbd> to edit here
+        {start ? 'Enter to save' : 'Pick a time'} · <kbd className="font-geist">Tab</kbd> moves between fields
       </p>
     </div>
   )

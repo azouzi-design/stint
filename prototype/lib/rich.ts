@@ -24,16 +24,22 @@ export function segments(md: string): Segment[] {
 
 export const plainText = (md: string) => segments(md).map((s) => s.text).join('')
 
-export function toDoc(md: string): JSONContent {
-  const content: JSONContent[] = segments(md)
+const toParagraph = (md: string): JSONContent => ({
+  type: 'paragraph',
+  content: segments(md)
     .filter((s) => s.text)
     .map((s) =>
       s.href ? { type: 'text', text: s.text, marks: [{ type: 'link', attrs: { href: s.href } }] } : { type: 'text', text: s.text },
-    )
-  return { type: 'doc', content: [{ type: 'paragraph', content }] }
-}
+    ),
+})
 
-export function fromDoc(doc: JSONContent): string {
+/** `multiline` (notes): a paragraph per line. */
+export const toDoc = (md: string, multiline?: boolean): JSONContent => ({
+  type: 'doc',
+  content: (multiline ? md.split('\n') : [md]).map(toParagraph),
+})
+
+export function fromDoc(doc: JSONContent, multiline?: boolean): string {
   return (doc.content ?? [])
     .map((p) =>
       (p.content ?? [])
@@ -47,7 +53,7 @@ export function fromDoc(doc: JSONContent): string {
         })
         .join(''),
     )
-    .join(' ')
+    .join(multiline ? '\n' : ' ')
 }
 
 /** "meet.google.com/x" → "https://meet.google.com/x" */

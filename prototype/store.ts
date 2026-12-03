@@ -8,6 +8,7 @@ import { useSettings } from './lib/settings'
 import { idbStorage } from './lib/storage'
 import { containerDate, routineCopyId, ruleDates } from './lib/routines'
 import { MIN_SAVED_MS, sessionClock } from './lib/session'
+import { dropAt, fromRows, insertAt, layout } from './lib/slots'
 import { movedProcess, pausesFrom, today } from './lib/details'
 import type { ActiveSession, Clipboard, Editing, Item, ItemFields, ProcessItem, Project, Repeat, RoutineRule, Section, SyncMeta } from './types'
 
@@ -30,14 +31,19 @@ interface State {
   startEditing: (e: Editing) => void
   stopEditing: () => void
 
-  /** Insert after `afterId` (null = at the end). Time-bound items in a day are placed by time. Returns the new id. */
-  addItem: (container: string, afterId: string | null, fields: ItemFields, projectId?: string | null) => string
+  /** Add in row `slot`, else below `afterId`, else in the first free row. Rows in the way move down. Returns the new id. */
+  addItem: (container: string, afterId: string | null, fields: ItemFields, projectId?: string | null, slot?: number) => string
   updateItem: (id: string, fields: ItemFields) => void
   removeItem: (id: string) => void
   toggleDone: (id: string) => void
   setProject: (id: string, projectId: string | null) => void
   /** Drag & drop: move to `container` at `index` (no type conversion). */
   moveItem: (id: string, container: string, index: number) => void
+  /** Drag & drop in the calendar: move to row `slot` of `container`, starting from `before` (the items
+   *  as they were when the drag began, so passing over rows doesn't push them for good). */
+  placeItem: (id: string, container: string, slot: number, before: Item[]) => void
+  /** Put items back where they were in `before` (a drag that didn't drop anywhere). */
+  restorePlaces: (before: Item[]) => void
   /** After a drop: convert the item to fit its container (e.g. goal ↔ task). */
   adaptToContainer: (id: string) => void
   /** A popup's list dragged into a new order (`ids` as now shown): a Stint's tasks, a day's routine
@@ -51,8 +57,8 @@ interface State {
   clipboard: Clipboard | null
   copyItem: (id: string) => void
   cutItem: (id: string) => void
-  /** Paste after `afterId` (null = at the end). Returns false if the item can't go there. */
-  paste: (container: string, afterId: string | null) => boolean
+  /** Paste in row `slot`, else below `afterId`, else in the first free row. False if the item can't go there. */
+  paste: (container: string, afterId: string | null, slot?: number) => boolean
 
   createProject: (name: string, color: string) => string
   updateProject: (id: string, patch: Partial<Pick<Project, 'name' | 'color'>>) => void
@@ -77,8 +83,9 @@ interface State {
 
   /** The running focus session, if any. */
   activeSession: ActiveSession | null
-  /** Creates an active session row in today's cell and starts the countdown (null = no timecap: counts up). */
-  startSession: (minutes: number | null, title?: string) => void
+  /** Creates an active session row in today's cell and starts the countdown (null = no timecap: counts up).
+   *  `fromId`: the item it is made from. The Stint takes its project, and replaces it if it's a task. */
+  startSession: (minutes: number | null, title?: string, fromId?: string) => void
   pauseSession: () => void
   resumeSession: () => void
   /** Called when the countdown reaches zero: the session then waits for the user. */
@@ -108,6 +115,16 @@ function withList(items: Item[], container: string, list: Item[]): Item[] {
   return [...items.filter((i) => i.container !== container), ...list.map((i, order) => ({ ...i, container, order }))]
 }
 
+/** `items` with the container / order / slot they have in `places`; unchanged ones stay the same object. */
+function withPlaces(items: Item[], places: Item[]): Item[] {
+  const byId = new Map(places.map((i) => [i.id, i]))
+  return items.map((i) => {
+    const p = byId.get(i.id)
+    if (!p || (p.container === i.container && p.order === i.order && p.slot === i.slot)) return i
+    return { ...i, container: p.container, order: p.order, slot: p.slot }
+  })
+}
+
 /** Give `ids` (in that order) the places they already hold in their list. Unchanged items stay as they are. */
 function permute(items: Item[], ids: string[]): Item[] {
   const places = items.filter((i) => ids.includes(i.id)).map((i) => i.order).sort((a, b) => a - b)
@@ -115,28 +132,27 @@ function permute(items: Item[], ids: string[]): Item[] {
   return items.map((i) => (order.has(i.id) && order.get(i.id) !== i.order ? { ...i, order: order.get(i.id)! } : i))
 }
 
-/** Minutes since midnight for time-bound items (events, sessions), else null. */
-function timeOf(i: Item | ItemFields): number | null {
-  if (i.type === 'event') {
-    const [h, m] = i.start.split(':').map(Number)
-    return h * 60 + m
-  }
-  if (i.type === 'session') {
-    const d = parseISO(i.startedAt)
-    return d.getHours() * 60 + d.getMinutes()
-  }
-  return null
+/** Write a container's rows down: every item gets the slot it is shown in, so none shifts later. */
+const pinned = (items: Item[], container: string) => {
+  const list = listOf(items, container)
+  return withList(items, container, fromRows(list, layout(list)))
 }
 
-/** Insert a time-bound item among the day's other time-bound items, in time order. */
-function insertByTime(list: Item[], item: Item): Item[] {
-  const t = timeOf(item)!
-  const rest = list.filter((i) => i.id !== item.id)
-  const later = rest.findIndex((i) => (timeOf(i) ?? -1) > t)
-  if (later >= 0) return [...rest.slice(0, later), item, ...rest.slice(later)]
-  const lastEarlier = rest.reduce((at, i, idx) => (timeOf(i) !== null ? idx : at), -1)
-  if (lastEarlier >= 0) return [...rest.slice(0, lastEarlier + 1), item, ...rest.slice(lastEarlier + 1)]
-  return [...rest, item]
+/** `item` added to its container: in row `slot`, else below `afterId`, else in the first free row. */
+function added(items: Item[], item: Item, afterId: string | null, slot?: number): Item[] {
+  const { container } = item
+  const list = listOf(items, container)
+  const grouped = container.startsWith('session:') || (container.startsWith('day:') && (item.type === 'routine' || item.type === 'process'))
+  if (grouped) {
+    const pos = afterId ? list.findIndex((i) => i.id === afterId) : -1
+    const at = pos >= 0 ? pos + 1 : list.length
+    return withList(items, container, [...list.slice(0, at), item, ...list.slice(at)])
+  }
+  const rows = layout(list)
+  const after = [...rows].find(([, i]) => i.id === afterId)?.[0]
+  let at = slot ?? (after === undefined ? 0 : after + 1)
+  if (slot === undefined && after === undefined) while (rows.has(at)) at++
+  return withList(items, container, fromRows(list, insertAt(rows, at, item)))
 }
 
 /** Text of any item, for converting between types or the system clipboard. */
@@ -163,6 +179,7 @@ function fieldsOf(i: Item): ItemFields {
   delete fields.id
   delete fields.container
   delete fields.order
+  delete fields.slot
   delete fields.projectId
   return fields as ItemFields
 }
@@ -252,20 +269,10 @@ export const useStore = create<State>()(
       startEditing: (editing) => set({ editing }),
       stopEditing: () => set({ editing: null }),
 
-      addItem: (container, afterId, fields, projectId = null) => {
+      addItem: (container, afterId, fields, projectId = null, slot) => {
         const id = crypto.randomUUID()
-        set((s) => {
-          const list = listOf(s.items, container)
-          const created = { ...fields, id, container, order: 0, projectId } as Item
-          let next: Item[]
-          if (container.startsWith('day:') && timeOf(fields) !== null) next = insertByTime(list, created)
-          else {
-            const pos = afterId ? list.findIndex((i) => i.id === afterId) : -1
-            const at = pos >= 0 ? pos + 1 : list.length
-            next = [...list.slice(0, at), created, ...list.slice(at)]
-          }
-          return { items: withList(s.items, container, next) }
-        })
+        const created = { ...fields, id, container, order: 0, projectId } as Item
+        set((s) => ({ items: added(s.items, created, afterId, slot) }))
         return id
       },
 
@@ -273,7 +280,7 @@ export const useStore = create<State>()(
         set((s) => {
           const old = s.items.find((i) => i.id === id)
           if (!old) return {}
-          let updated = { id, container: old.container, order: old.order, projectId: old.projectId, ...fields } as Item
+          let updated = { id, container: old.container, order: old.order, slot: old.slot, projectId: old.projectId, ...fields } as Item
           let rules = s.rules
           let items = s.items
 
@@ -295,10 +302,6 @@ export const useStore = create<State>()(
           }
 
           items = items.map((i) => (i.id === id ? updated : i))
-          const timeChanged = timeOf(updated) !== null && (old.type !== updated.type || timeOf(old) !== timeOf(updated))
-          if (old.container.startsWith('day:') && timeChanged) {
-            items = withList(items, old.container, insertByTime(listOf(items, old.container), updated))
-          }
           return { items, rules }
         }),
 
@@ -306,7 +309,8 @@ export const useStore = create<State>()(
         set((s) => {
           const item = s.items.find((i) => i.id === id)
           // A session's own tasks go with it.
-          const items = s.items.filter((i) => i.id !== id && i.container !== `session:${id}`)
+          const kept = item ? pinned(s.items, item.container) : s.items // the others stay in their rows
+          const items = kept.filter((i) => i.id !== id && i.container !== `session:${id}`)
           return { items, rules: skipRoutineCopy(s.rules, item) }
         }),
 
@@ -347,15 +351,31 @@ export const useStore = create<State>()(
 
       moveItem: (id, container, index) =>
         set((s) => {
-          const item = s.items.find((i) => i.id === id)
-          if (!item) return {}
-          let items = s.items
+          const source = s.items.find((i) => i.id === id)
+          if (!source) return {}
+          let items = pinned(s.items, source.container)
+          const item = { ...items.find((i) => i.id === id)!, slot: undefined }
           if (item.container !== container)
             items = withList(items, item.container, listOf(items, item.container).filter((i) => i.id !== id))
           const list = listOf(items, container).filter((i) => i.id !== id)
           const at = Math.max(0, Math.min(index, list.length))
           return { items: withList(items, container, [...list.slice(0, at), { ...item, container }, ...list.slice(at)]) }
         }),
+
+      placeItem: (id, container, slot, before) =>
+        set((s) => {
+          const source = before.find((i) => i.id === id)
+          if (!source) return {}
+          let next = pinned(before, source.container)
+          const item = { ...next.find((i) => i.id === id)!, container }
+          if (source.container !== container)
+            next = withList(next, source.container, listOf(next, source.container).filter((i) => i.id !== id))
+          const list = listOf(next, container)
+          const rows = dropAt(layout(list), item, slot)
+          next = withList(next, container, fromRows(list.filter((i) => i.id !== id), rows))
+          return { items: withPlaces(s.items, next) }
+        }),
+      restorePlaces: (before) => set((s) => ({ items: withPlaces(s.items, before) })),
 
       adaptToContainer: (id) => {
         const item = get().items.find((i) => i.id === id)
@@ -437,18 +457,13 @@ export const useStore = create<State>()(
         navigator.clipboard?.writeText(text).catch(() => {})
         get().removeItem(id)
       },
-      paste: (container, afterId) => {
+      paste: (container, afterId, slot) => {
         const clip = get().clipboard
         if (!clip) return false
         const fields = fitFields(clip.fields, container)
         if (!fields) return false
-        set((s) => {
-          const list = listOf(s.items, container)
-          const pos = afterId ? list.findIndex((i) => i.id === afterId) : -1
-          const at = pos >= 0 ? pos + 1 : list.length
-          const created = { ...fields, id: crypto.randomUUID(), container, order: 0, projectId: clip.projectId } as Item
-          return { items: withList(s.items, container, [...list.slice(0, at), created, ...list.slice(at)]) }
-        })
+        const created = { ...fields, id: crypto.randomUUID(), container, order: 0, projectId: clip.projectId } as Item
+        set((s) => ({ items: added(s.items, created, afterId, slot) }))
         return true
       },
 
@@ -527,17 +542,24 @@ export const useStore = create<State>()(
         }),
 
       activeSession: null,
-      startSession: (minutes, title) => {
+      startSession: (minutes, title, fromId) => {
         if (get().activeSession) return
+        const from = get().items.find((i) => i.id === fromId)
+        const task = from?.type === 'task' ? from : null
+        const container = dayKey(new Date())
+        // A task of today turns into the Stint where it is.
+        const slot = task?.container === container ? [...layout(listOf(get().items, container))].find(([, i]) => i.id === task.id)?.[0] : undefined
+        if (task) get().removeItem(task.id)
         const startedAt = new Date().toISOString()
-        const itemId = get().addItem(dayKey(new Date()), null, {
+        const itemId = get().addItem(container, null, {
           type: 'session',
           status: 'active',
           ...(title?.trim() ? { title: title.trim() } : {}),
           startedAt,
           endedAt: null,
           taskIds: [],
-        })
+          ...(task ? { fromTask: { text: task.text, done: task.done } } : {}),
+        }, from?.projectId ?? null, slot)
         set({ activeSession: { itemId, plannedMin: minutes, startedAt, pausedAt: null, pausedMs: 0, timeUpAt: null } })
       },
       pauseSession: () =>
@@ -572,6 +594,7 @@ export const useStore = create<State>()(
         if (!a) return
         const { focusedMs } = sessionClock(a)
         const endedAt = a.timeUpAt ?? new Date().toISOString()
+        const session = get().items.find((i) => i.id === a.itemId)
         set((s) => ({
           activeSession: null,
           items:
@@ -583,6 +606,9 @@ export const useStore = create<State>()(
                     : i,
                 ),
         }))
+        // Discarded: the task it was made from comes back, in the Stint's place.
+        if (focusedMs < MIN_SAVED_MS && session?.type === 'session' && session.fromTask)
+          get().addItem(session.container, null, { type: 'task', ...session.fromTask }, session.projectId, session.slot)
       },
     }),
     {

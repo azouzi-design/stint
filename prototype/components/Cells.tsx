@@ -14,6 +14,7 @@ import type { Item, Section } from '../types'
 import { EmptyRow, GroupView, ItemRow, ProcessGroupRow, RoutineGroupRow, RowView, StaticEmptyRow } from './ItemRow'
 import { RowEditor } from './RowEditor'
 import { noShift } from './dnd'
+import { insertAt, layout } from '../lib/slots'
 
 /** Rows visible in a day before it scrolls (spreadsheet-like density). */
 export const DAY_ROWS = 10
@@ -63,14 +64,15 @@ function StaticRowList({ container, items: all, min = 0, inDay = false }: RowLis
     ...(processes.length
       ? [{ done: processesDone(container.slice(4), processes), node: <GroupView key="processes" container={container} processes={processes} /> }]
       : []),
-    ...items.map((item) => ({ done: isDone(item), node: <RowView key={item.id} item={item} /> })),
   ]
+  const shown = sinkWithinRows(layout(items))
   return (
     <div>
       {sinkDone(rows, (r) => r.done).map((r) => r.node)}
-      {Array.from({ length: Math.max(min - items.length - groupRows, 1) }, (_, i) => (
-        <StaticEmptyRow key={`empty-${i}`} />
-      ))}
+      {Array.from({ length: rowCount(shown, min - groupRows) }, (_, n) => {
+        const item = shown.get(n)
+        return item ? <RowView key={item.id} item={item} /> : <StaticEmptyRow key={`empty-${n}`} />
+      })}
     </div>
   )
 }
@@ -78,61 +80,69 @@ function StaticRowList({ container, items: all, min = 0, inDay = false }: RowLis
 function LiveRowList({ container, items: all, min = 0, inDay = false, sectionMode }: RowListProps) {
   const { groups, processes, rest: items } = useDayGroups(container, all, inDay)
   const editing = useStore((s) => (s.editing?.container === container ? s.editing : null))
-  const startEditing = useStore((s) => s.startEditing)
   const editorProps = { container, inDay, sectionMode }
   const draft = editing && editing.id === null ? editing : null
-  const draftEditor = draft && (
-    <RowEditor key={`draft-${draft.afterId ?? 'end'}`} afterId={draft.afterId} {...editorProps} />
-  )
-  const draftAnchored = !!draft?.afterId && items.some((i) => i.id === draft.afterId)
 
-  const entries: { id?: string; done: boolean; node: React.ReactNode }[] = groups.map((g) => ({
+  const groupRows = useGroupRows(container, groups, processes)
+  let rows = layout(items)
+  // A new row opens where it was started, else below its anchor, else in the first free row.
+  if (draft) {
+    const after = [...rows].find(([, i]) => i.id === draft.afterId)?.[0]
+    let at = draft.slot ?? (after === undefined ? 0 : after + 1)
+    if (draft.slot === undefined && after === undefined) while (rows.has(at)) at++
+    rows = insertAt<Item | 'draft'>(rows, at, 'draft') as Map<number, Item>
+  }
+  const shown = sinkWithinRows(rows)
+  const count = rowCount(shown, min - groupRows.length)
+
+  // The whole list is a drop target, and so is each row; items are sortable among themselves.
+  const { setNodeRef, isOver } = useDroppable({ id: `drop:${container}` })
+  const ids = Array.from({ length: count }, (_, n) => shown.get(n)).flatMap((i) => (i && (i as unknown) !== 'draft' ? [i.id] : []))
+  return (
+    <div ref={setNodeRef} className={cn(isOver && 'bg-neutral-5')}>
+      {sinkDone(groupRows, (g) => g.done).map((g) => g.node)}
+      <SortableContext items={ids} strategy={noShift}>
+        {Array.from({ length: count }, (_, n) => {
+          const item = shown.get(n) as Item | 'draft' | undefined
+          if (!item) return <EmptyRow key={`empty-${n}`} container={container} slot={n} inDay={inDay} />
+          if (item === 'draft')
+            return (
+              <RowEditor key={`draft-${n}`} afterId={draft!.afterId} slot={n} pick={draft!.pick} seed={draft!.seed} {...editorProps} />
+            )
+          return editing?.id === item.id ? (
+            <RowEditor key={`edit-${item.id}`} item={item} afterId={null} {...editorProps} />
+          ) : (
+            <ItemRow key={item.id} item={item} />
+          )
+        })}
+      </SortableContext>
+    </div>
+  )
+}
+
+/** A day's routine and processes rows, above the numbered rows. */
+function useGroupRows(container: string, groups: ReturnType<typeof routineGroups>, processes: ProcessItem[]) {
+  const rows = groups.map((g) => ({
     done: g.tasks.every((t) => t.done),
     node: <RoutineGroupRow key={`routines-${g.repeat}`} container={container} repeat={g.repeat} tasks={g.tasks} />,
   }))
   if (processes.length)
-    entries.push({
+    rows.push({
       done: processesDone(container.slice(4), processes),
       node: <ProcessGroupRow key="processes" container={container} processes={processes} />,
     })
-  for (const item of items)
-    entries.push({
-      id: item.id,
-      done: isDone(item),
-      node:
-        editing?.id === item.id ? (
-          <RowEditor key={`edit-${item.id}`} item={item} afterId={null} {...editorProps} />
-        ) : (
-          <ItemRow key={item.id} item={item} />
-        ),
-    })
-  const sorted = sinkDone(entries, (e) => e.done)
-  const rows = sorted.map((e) => e.node)
-  // A new row goes below its anchor, otherwise where it will land: above the finished ones.
-  if (draft) {
-    const firstDone = sorted.findIndex((e) => e.done)
-    const at = draftAnchored ? sorted.findIndex((e) => e.id === draft.afterId) + 1 : firstDone < 0 ? rows.length : firstDone
-    rows.splice(at, 0, draftEditor)
-  }
-
-  // The whole list (empty rows included) is a drop target; items are sortable within it.
-  const { setNodeRef, isOver } = useDroppable({ id: `drop:${container}` })
-  const empties = Math.max(min - rows.length, 1)
-  return (
-    <div ref={setNodeRef} className={cn(isOver && 'bg-neutral-5')}>
-      <SortableContext items={sinkDone(items, isDone).map((i) => i.id)} strategy={noShift}>
-        {rows}
-      </SortableContext>
-      {Array.from({ length: empties }, (_, i) => (
-        <EmptyRow
-          key={`empty-${i}`}
-          container={container}
-          onClick={() => startEditing({ container, id: null, afterId: null })}
-        />
-      ))}
-    </div>
-  )
+  return rows
 }
+
+/** Finished items move below the others, among the rows in use (display only). */
+function sinkWithinRows(rows: Map<number, Item>): Map<number, Item> {
+  const used = [...rows.keys()].sort((a, b) => a - b)
+  const sunk = sinkDone(used.map((n) => rows.get(n)!), (i) => (i as unknown) !== 'draft' && isDone(i))
+  return new Map(used.map((n, k) => [n, sunk[k]]))
+}
+
+/** Rows to draw: at least `min`, and always an empty one below the last used. */
+const rowCount = (rows: Map<number, unknown>, min: number) => Math.max(min, Math.max(-1, ...rows.keys()) + 2, 1)
 
 export function DayCell({
   container,

@@ -6,7 +6,7 @@ import { Popover } from 'radix-ui'
 import { cn } from '@/lib/utils'
 import { DELETED_PROJECT_COLOR, PROJECT_COLORS } from '../lib/projects'
 import { useStore } from '../store'
-import { popoverClass } from './ItemRow'
+import { popoverClass } from '../lib/menu'
 import { ProjectPicker } from './ProjectPicker'
 
 // The picker is portaled, but React still bubbles its events to the row it sits in:
