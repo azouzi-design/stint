@@ -244,6 +244,7 @@ function DragAndDrop({ children }: { children: React.ReactNode }) {
         {dragged && (
           <RowView
             item={dragged.item}
+            dragging
             className="cursor-grabbing border border-neutral-30 bg-background shadow-md"
             style={{ width: dragged.width }}
           />

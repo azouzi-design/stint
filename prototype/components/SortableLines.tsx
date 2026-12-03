@@ -5,8 +5,8 @@ import { createPortal } from 'react-dom'
 import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type Modifier } from '@dnd-kit/core'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import GripIcon from 'pixelarticons/svg/more-vertical.svg?react'
 import { cn } from '@/lib/utils'
+import { Grip } from './Grip'
 
 const vertical: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 
@@ -106,14 +106,7 @@ export function SortableLine({ id, children }: { id: string; children: React.Rea
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn('group/sort relative', isDragging && 'z-10 bg-muted')}
     >
-      <span
-        ref={setActivatorNodeRef}
-        {...listeners}
-        title="Drag to move"
-        className="absolute top-0 left-0 flex h-24 w-12 cursor-grab touch-none items-center justify-center text-icon opacity-0 group-hover/sort:opacity-100 pointer-coarse:opacity-60"
-      >
-        <GripIcon className="size-12" />
-      </span>
+      <Grip ref={setActivatorNodeRef} {...listeners} className="touch-none" />
       {children}
     </div>
   )

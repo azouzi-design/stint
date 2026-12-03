@@ -30,6 +30,7 @@ import { justDragged, touchMenuGuard } from '../lib/touchMenu'
 import { useNow } from '../lib/useNow'
 import { canPasteInto, isRepeating, useStore } from '../store'
 import type { Item, ProcessItem, Repeat, RoutineItem, TaskItem } from '../types'
+import { Grip } from './Grip'
 import { ItemDetails, ProcessDetails, RoutineDetails, detailsClass } from './ItemDetails'
 import { ProjectButton } from './ProjectButton'
 import { ProjectPicker } from './ProjectPicker'
@@ -134,7 +135,9 @@ export function ItemRow({ item }: { item: Item }) {
             data-item-id={item.id}
             className={cn(
               rowBase,
-              'bg-muted',
+              'group/sort relative bg-muted',
+              // The content slides over to make room for the grip.
+              'transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:pl-20 motion-reduce:transition-none pointer-coarse:pl-20',
               details ? 'cursor-pointer hover:bg-neutral-5' : 'cursor-text',
               detailsOpen && 'bg-neutral-5',
               dropTarget && dropIntoClass,
@@ -142,6 +145,8 @@ export function ItemRow({ item }: { item: Item }) {
             )}
             onClick={onClick}
           >
+            {/* The row drags from anywhere; the grip says so (its clicks don't open the row). */}
+            <Grip onClick={(e) => e.stopPropagation()} />
             <RowContent item={item} interactive />
           </div>
         </Popover.Anchor>
@@ -184,9 +189,10 @@ export function ItemRow({ item }: { item: Item }) {
 }
 
 /** Static look of a row; also used for the drag overlay. */
-export function RowView({ item, className, style }: { item: Item; className?: string; style?: React.CSSProperties }) {
+export function RowView({ item, className, style, dragging }: { item: Item; className?: string; style?: React.CSSProperties; dragging?: boolean }) {
   return (
-    <div className={cn(rowBase, 'bg-muted', className)} style={style}>
+    <div className={cn(rowBase, 'relative bg-muted', dragging && 'pl-20', className)} style={style}>
+      {dragging && <Grip className="cursor-grabbing opacity-100" />}
       <RowContent item={item} />
     </div>
   )

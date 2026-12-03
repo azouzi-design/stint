@@ -374,7 +374,7 @@ function SessionTasks({ item }: { item: SessionItem }) {
 function TaskLine({ task, onRemove, removeLabel }: { task: TaskItem | RoutineItem; onRemove: () => void; removeLabel: string }) {
   const s = useStore.getState
   return (
-    <div className="group/line flex min-h-24 items-start gap-8 px-12">
+    <div className="group/line flex min-h-24 items-start gap-8 pr-12 pl-20">
       <button
         type="button"
         role="checkbox"
@@ -412,7 +412,7 @@ function NewTask({ onAdd, placeholder = 'Add a task' }: { onAdd: (text: string) 
   const [text, setText] = useState('')
   const area = useAutoHeight(text)
   return (
-    <div className="flex min-h-24 items-start gap-8 px-12">
+    <div className="flex min-h-24 items-start gap-8 pr-12 pl-20">
       <span className="mt-6 flex size-12 shrink-0 items-center justify-center text-icon">+</span>
       <textarea
         ref={area}
@@ -547,7 +547,7 @@ const iconButton = 'flex size-16 shrink-0 items-center justify-center rounded-4 
 function PausedLine({ process: p, date }: { process: ProcessItem; date: string }) {
   const resumes = pauseAfter(p, date)?.to
   return (
-    <div className="flex min-h-24 items-center gap-8 px-12 py-[3px] text-foreground-tertiary">
+    <div className="flex min-h-24 items-center gap-8 py-[3px] pr-12 pl-20 text-foreground-tertiary">
       <span className="min-w-0 flex-1 break-words">{plainText(p.text)}</span>
       {resumes && <span className="shrink-0 text-[0.786rem]">back {shortDay(resumes)}</span>}
       <span className="shrink-0 text-[0.786rem] tabular-nums">{p.progress}%</span>
@@ -568,7 +568,7 @@ function ProcessLine({ process: p, date }: { process: ProcessItem; date: string 
     // carrying over to the next days. Going back below 100% reopens it.
     patch(p, { progress, doneOn: progress === 100 ? date : null })
   return (
-    <div className="group/line px-12">
+    <div className="group/line pr-12 pl-20">
       <div className="flex min-h-24 items-start gap-8">
         <LinkedText
           value={p.text}

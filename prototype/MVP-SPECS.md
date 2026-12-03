@@ -132,7 +132,7 @@ Clicking a note, event, Stint, routine row, or processes row opens a small popup
 - **Stint:** focused time (and the planned time while running) and timeframe (both editable once finished, see **Stint flow**), its tasks (type to add, check off, clear to remove), the tentative "Finished during this Stint" list, notes.
 - **Routine row:** that routine's tasks for the day (check off, edit, add, × removes it from this day on).
 - **Processes row:** each process with its text and a 0–100% slider; add one; × deletes it from every day.
-- **Reordering:** a Stint's tasks, a routine's tasks and the processes are dragged by the grip in their left margin (shown on hover; always on touch). A routine's new order applies to that day and the following ones; the processes have one order on every day.
+- **Reordering:** a Stint's tasks, a routine's tasks and the processes are dragged by the grip in their left margin (shown on hover; always on touch; 20px wide, so it's easy to grab). A routine's new order applies to that day and the following ones; the processes have one order on every day.
 - Events and sessions with notes show a small notes mark on their row.
 
 ### Routines
@@ -222,6 +222,7 @@ Each holds three small labeled sections, stacked:
 - **Time-bound items** (events, Stints) sort themselves by time by default. The user can still drag them elsewhere.
 - **Drag & drop:** anything can be dragged anywhere on the visible calendar (within a day, between days, into the weekly or monthly cells).
   - **Into a row:** a task dropped onto a Stint joins the session's tasks; onto a routine row, it joins that routine from that day on; onto a processes row, it becomes a process at 0% starting that day. The target row is outlined while the task is over it. Routine and processes rows themselves aren't draggable.
+  - **Grip:** item rows show the same grip as the popups' lines, in a 20px area at their left edge; on hover the row's content slides right to make room (always on touch). It signals the drag; the rest of the row still drags too. Routine and processes rows have none.
   - The row moves live while dragging, leaving a faded placeholder where it will land: above or below the row under the pointer, depending on which half the pointer is over.
   - A drop where the item can't go (a session onto a weekly cell) puts it back where it started.
 - **Finished goes to the bottom:** in every list (days, weekly / monthly sections, popup lists), done tasks and goals, processes at 100% and finished routine / processes rows are shown below the rest. In days and sections they move among the rows in use (empty rows stay where they are). It's display only: unchecking puts one back where it was.
