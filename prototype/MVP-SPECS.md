@@ -74,11 +74,14 @@ An interactive front-end for testing, playing with, and defining what the produc
 ### Navbar
 - **Left:** Stint logomark + a small, seamless "Start a Stint" button showing its shortcut (`⌘K` / `Ctrl K`). Once a session starts, a compact running counter (14px, 7-segment font) and its controls show in its place.
 - **Month navigation:** previous / next month + a "Today" control in the navbar.
+- **Right (desktop):** a **Plan** button (`P`) that keeps the Plan drawer open (see Calendar), before the menu.
 - **Far right:** a small **Guide** button (book icon; icon only on mobile) that opens `/guide` in a new tab, then the menu icon. Holds anything that doesn't fit the calendar view (profile, advanced settings, etc.). It holds **Settings** (see Settings), the account's email and Sign out, and at the bottom small **Privacy Policy** · **Terms of Use** links (new tab).
 
 ### Calendar (desktop: month)
-- **Columns:** Monday → Sunday, plus an 8th column per week for **Weekly goals, notes, backlog**.
-- **Rows:** one row per week until the month ends, plus a final row for **Monthly goals, notes, backlog**.
+- **Columns:** Monday → Sunday. **Rows:** one row per week until the month ends.
+- **Plan drawer:** the **Monthly** and **Weekly goals, notes, backlog** live in a side panel on the right, not in the grid. It lists the month (open), then each week of the month (named as below; **This week** open, the others folded, each with its item count).
+  - **Peek:** a small vertical **Plan** tab sits centered on the right edge. Hovering it slides the drawer over the calendar (with a shadow); it closes when the pointer leaves, and stays while typing in it.
+  - **Keep open:** the navbar's **Plan** button, `P`, a click on the tab or the drawer's **Keep open** pin it open; the calendar then narrows to make room. Remembered on this device. Its arrow (or `P` again) closes it.
 - The month does **not** have to fit the viewport; the page scrolls vertically.
 - **Each day scrolls on its own:** a day shows about 10 rows, empty ones included (like the spreadsheet), and scrolls inside its cell when there are more.
 - **Today:** marked very subtly. It must not affect the overall simplicity.

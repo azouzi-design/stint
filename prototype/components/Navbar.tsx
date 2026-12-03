@@ -15,6 +15,7 @@ import { signOut, useAuth } from '../lib/auth'
 import { useNotificationsNeedAttention, useSettingsOpen } from '../lib/settings'
 import { useIsMobile } from '../lib/useMedia'
 import { useStore } from '../store'
+import { PlanButton } from './PlanDrawer'
 import { SessionControls } from './SessionControls'
 
 const ghost = 'flex h-28 items-center gap-6 rounded-6 px-8 text-[0.857rem] font-medium text-foreground-secondary hover:bg-muted'
@@ -91,8 +92,9 @@ function DesktopNavbar() {
         </button>
       </nav>
 
-      {/* Right: guide + menu */}
+      {/* Right: plan + menu */}
       <div className="flex items-center justify-end gap-4">
+        <PlanButton />
         <Menu />
       </div>
     </header>

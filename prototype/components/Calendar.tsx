@@ -24,11 +24,14 @@ import type { Item, Repeat } from '../types'
 import { parseRoutineGroupId, sessionTasksKey } from '../lib/details'
 import { useLists } from '../lib/lists'
 import { layout } from '../lib/slots'
-import { DayCell, MonthRow, WeekCell } from './Cells'
+import { usePlan, PLAN_ROOM } from '../lib/plan'
+import { cn } from '@/lib/utils'
+import { DayCell } from './Cells'
+import { PlanDrawer } from './PlanDrawer'
 import { RowView } from './ItemRow'
 import { WeekPager } from './WeekView'
 
-const GRID = 'grid grid-cols-8'
+const GRID = 'grid grid-cols-7'
 
 /** Desktop: the month grid. Mobile: one week at a time, swiped. */
 export function Calendar() {
@@ -43,12 +46,13 @@ function MonthGrid() {
   const weeks = useMemo(() => monthWeeks(month), [month, weekStart])
   const { get, sections } = useLists()
   const today = new Date()
+  const planOpen = usePlan((s) => s.pinned)
 
   return (
-    <div className="min-w-[68rem]">
+    <div className={cn('min-w-[60rem] transition-[margin] duration-200', planOpen && PLAN_ROOM)}>
       {/* Column headers */}
       <div className={`${GRID} sticky top-48 z-10 border-b border-neutral-30 bg-background`}>
-        {[...weekdayNames(), 'Weekly'].map((d) => (
+        {weekdayNames().map((d) => (
           <div key={d} className="flex h-32 items-center px-6 text-group-title text-foreground-tertiary">
             {d}
           </div>
@@ -67,11 +71,15 @@ function MonthGrid() {
               items={get(dayKey(d))}
             />
           ))}
-          <WeekCell start={days[0]} cells={sections((s) => weekKey(days[0], s))} />
         </div>
       ))}
 
-      <MonthRow month={month} cells={sections((s) => monthKey(month, s))} />
+      {/* Weekly and monthly goals, notes, backlog: in the Plan drawer */}
+      <PlanDrawer
+        month={month}
+        monthCells={sections((s) => monthKey(month, s))}
+        weeks={weeks.map((days) => ({ start: days[0], cells: sections((s) => weekKey(days[0], s)) }))}
+      />
     </div>
   )
 }

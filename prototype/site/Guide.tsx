@@ -43,7 +43,9 @@ function Basics() {
       <div className="guide-cards">
         <Card title="Plan in your calendar">
           Click a row of a day and type: that’s a task. Click it again (or press <Kbd>Enter</Kbd>) to pick something
-          else. While writing, <Kbd>Enter</Kbd> starts the next row. Each week and month also has room for goals, notes and a backlog.
+          else. While writing, <Kbd>Enter</Kbd> starts the next row. Each week and month also has room for goals, notes
+          and a backlog: on a computer, in the Plan panel (hover the Plan tab on the right edge, or press <Kbd>P</Kbd>
+          to keep it open).
         </Card>
         <Card title="Type / for more">
           <Kbd>/</Kbd> at the start of a row picks what it is: a note, an event, a routine (repeats daily, weekly or

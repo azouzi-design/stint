@@ -3,12 +3,11 @@ import { useDroppable } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
-import { weekLabel, weekName, weekNumberLabel } from '../lib/dates'
 import { isDone, pausedOn, processDoneBy, processesOn, routineGroups, sinkDone } from '../lib/details'
 import { useShallow } from 'zustand/react/shallow'
 import type { ProcessItem } from '../types'
 import type { EditMode } from '../lib/parse'
-import { PreviewContext, SECTION_LABEL, SECTIONS, type SectionCells } from '../lib/lists'
+import { PreviewContext, type SectionCells } from '../lib/lists'
 import { useStore } from '../store'
 import type { Item, Section } from '../types'
 import { EmptyRow, GroupView, ItemRow, ProcessGroupRow, RoutineGroupRow, RowView, StaticEmptyRow } from './ItemRow'
@@ -187,33 +186,5 @@ export function SectionBlock({ section, label, cell, min }: { section: Section; 
         <RowList container={cell.container} items={cell.items} min={min} sectionMode={SECTION_MODE[section]} />
       </div>
     </section>
-  )
-}
-
-export function WeekCell({ start, cells }: { start: Date; cells: SectionCells }) {
-  return (
-    <div className={cn(CELL_H, 'flex min-w-0 flex-col bg-card')}>
-      <div className={cn(CELL_HEADER, 'text-foreground-tertiary')} title={`${weekLabel(start)} · ${weekNumberLabel(start)}`}>
-        {weekName(start)}
-      </div>
-      <div className="cell-scroll min-h-0 flex-1 overflow-y-auto border-t border-border">
-        {SECTIONS.map((s) => (
-          <SectionBlock key={s} section={s} label={SECTION_LABEL[s]} cell={cells[s]} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-export function MonthRow({ month, cells }: { month: Date; cells: SectionCells }) {
-  const name = format(month, 'MMMM')
-  return (
-    <div className="grid grid-cols-3 border-b border-neutral-30 bg-card">
-      {SECTIONS.map((s) => (
-        <div key={s} className="cell-scroll h-[13.71rem] min-w-0 overflow-y-auto border-r border-border last:border-r-0">
-          <SectionBlock section={s} label={`${name} ${SECTION_LABEL[s].toLowerCase()}`} cell={cells[s]} min={6} />
-        </div>
-      ))}
-    </div>
   )
 }
