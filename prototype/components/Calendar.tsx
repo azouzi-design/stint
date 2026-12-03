@@ -86,13 +86,25 @@ function MonthGrid() {
 
 // ─── Drag & drop ───────────────────────────────────────────────────────
 
+/** Only what's on top under the pointer: the open Plan drawer floats over the calendar's right side,
+ *  whose rows underneath mustn't take the drop (and the other way round). */
+const onTop = (args: Parameters<CollisionDetection>[0], hits: ReturnType<CollisionDetection>) => {
+  const p = args.pointerCoordinates
+  const drawer = document.querySelector('[data-plan-drawer][data-open]')?.getBoundingClientRect()
+  const overDrawer = !!p && !!drawer && p.x >= drawer.left && p.x < drawer.right && p.y >= drawer.top && p.y < drawer.bottom
+  return hits.filter((h) => {
+    const node = args.droppableContainers.find((c) => c.id === h.id)?.node.current
+    return !!node?.closest('[data-plan-drawer]') === overDrawer
+  })
+}
+
 // Prefer the row under the pointer; fall back to the list (container) under it.
 const collision: CollisionDetection = (args) => {
-  const hits = pointerWithin(args)
+  const hits = onTop(args, pointerWithin(args))
   const row = hits.find((h) => !String(h.id).startsWith('drop:'))
   if (row) return [row]
   if (hits.length) return [hits[0]]
-  return rectIntersection(args)
+  return onTop(args, rectIntersection(args))
 }
 
 /** Container + row where the dragged item should land: the row under the pointer, or (over the rest of
@@ -196,6 +208,8 @@ function DragAndDrop({ children }: { children: React.ReactNode }) {
       return
     }
     const into = dropInto(item, e.over ? String(e.over.id) : undefined)
+    // Into a row: rows the drag passed over (and pushed down to preview a drop) go back to their places.
+    if (into && origin.current) s.restorePlaces(origin.current)
     if (into?.kind === 'session') {
       s.moveItem(id, sessionTasksKey(into.id), Infinity)
       return endDrag()
