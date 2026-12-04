@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { Popover } from 'radix-ui'
 import CheckboxIcon from 'pixelarticons/svg/checkbox.svg?react'
@@ -497,6 +497,9 @@ const EventPopup = forwardRef<
   }
 >(function EventPopup({ title, onTitle, askTitle, start, end, onTime, link, onLink, onSave, onClose }, ref) {
   const [draft, setDraft] = useState<string | null>(null)
+  // A time typed in the row needs no pickers. Once one is used, they stay.
+  const [picked, setPicked] = useState(false)
+  const showTime = !start || picked
   return (
     <div
       className="flex w-[18rem] flex-col gap-8 p-4"
@@ -526,10 +529,22 @@ const EventPopup = forwardRef<
         aria-label="Event title"
         className="h-24 w-full rounded-4 bg-muted px-6 text-foreground outline-none placeholder:text-muted-foreground"
       />
-      <EventTimeFields ref={ref} start={start} end={end} onChange={onTime} />
+      {showTime && (
+        <EventTimeFields
+          ref={ref}
+          start={start}
+          end={end}
+          onChange={(start, end) => {
+            setPicked(true)
+            onTime(start, end)
+          }}
+        />
+      )}
       <div className="flex h-24 items-center gap-8">
         <LinkIcon className="size-12 shrink-0 text-icon" aria-hidden />
         <input
+          // Without the time fields, this is where Tab from the row lands.
+          ref={showTime ? undefined : (ref as Ref<HTMLInputElement>)}
           value={link}
           onChange={(e) => onLink(e.target.value)}
           placeholder="Meeting link (optional)"

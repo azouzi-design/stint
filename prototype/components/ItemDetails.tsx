@@ -412,10 +412,23 @@ function TaskLine({ task, onRemove, removeLabel }: { task: TaskItem | RoutineIte
   )
 }
 
-/** "Add a task" line: Enter adds it and stays ready for the next one. */
+/** "Add a task" line: Enter adds it and stays ready for the next one. Leaving it (or closing the popup) adds it too. */
 function NewTask({ onAdd, placeholder = 'Add a task' }: { onAdd: (text: string) => void; placeholder?: string }) {
   const [text, setText] = useState('')
   const area = useAutoHeight(text)
+  // Read by the unmount below: a click outside can remove the popup without a blur.
+  const latest = useRef({ text, onAdd })
+  useLayoutEffect(() => {
+    latest.current = { text, onAdd }
+  })
+  const add = () => {
+    const typed = latest.current.text.trim()
+    if (!typed) return
+    latest.current.text = '' // a blur and the unmount must not both add it
+    latest.current.onAdd(typed)
+    setText('')
+  }
+  useEffect(() => () => add(), [])
   return (
     <div className="flex min-h-24 items-start gap-8 pr-12 pl-20">
       <span className="mt-6 flex size-12 shrink-0 items-center justify-center text-icon">+</span>
@@ -424,12 +437,11 @@ function NewTask({ onAdd, placeholder = 'Add a task' }: { onAdd: (text: string) 
         rows={1}
         value={text}
         onChange={(e) => setText(oneParagraph(e.target.value))}
+        onBlur={() => document.hasFocus() && add()} // switching apps/tabs keeps what's being typed
         onKeyDown={(e) => {
           if (e.key !== 'Enter') return
           e.preventDefault() // never a line break
-          if (!text.trim()) return
-          onAdd(text.trim())
-          setText('')
+          add()
         }}
         placeholder={placeholder}
         aria-label={placeholder}
