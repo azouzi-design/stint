@@ -133,7 +133,7 @@ The goal is to keep the speed and density of the spreadsheet while adding struct
 | **Process** | Ongoing work tracked by progress (0–100%), carried over from day to day. See **Processes** below. |
 
 ### Details popup
-Clicking a note, event, Stint, routine row, or processes row opens a small popup beside the row (top edges aligned; it flips to the other side near the screen edge). Everything in it saves as it's changed; `Escape` or clicking outside closes it.
+Clicking a note, event, Stint, routine row, or processes row opens a small popup beside the row (top edges aligned; it flips to the other side near the screen edge). Everything in it saves as it's changed; `Escape` or clicking outside closes it. Text left in an "Add a task" / "Add a process" line is added when you leave the line or close the popup (as with `Enter`).
 - **Note:** a text area with the whole note. Emptying it deletes the note.
 - **Event:** title, time (start and end lists + length chips, see **Creating items**; the event stays in its row), link with a Join button, project, notes.
 - **Stint:** focused time (and the planned time while running) and timeframe (both editable once finished, see **Stint flow**), its tasks (type to add, check off, clear to remove), the tentative "Finished during this Stint" list, notes.
