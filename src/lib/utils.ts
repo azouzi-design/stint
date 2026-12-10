@@ -1,18 +1,20 @@
 import { clsx, type ClassValue } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
 
-// Custom text-style utilities from index.css (font-family + size + weight + line-height
-// bundled per Figma text style). tailwind-merge doesn't know about them out of the box,
-// so it classifies e.g. `text-body` as a `text-color` utility and silently drops it
-// when a real color utility like `text-foreground` appears later in the same class list.
-const twMerge = extendTailwindMerge<'font-text-style'>({
+// tailwind-merge does not know the v2 tokens (src/index.css). Without this it reads
+// `text-12` as a color and drops it next to `text-icon`. Telling it the size, radius
+// and shadow names keeps each in its own group so they merge correctly.
+const twMerge = extendTailwindMerge({
   extend: {
-    classGroups: {
-      'font-text-style': ['text-body', 'text-interactive', 'text-group-title'],
+    theme: {
+      text: ['12', '13', '14'],
+      radius: ['4', '8', '12', '16', 'full'],
+      shadow: ['sm', 'overlay', 'focus'],
     },
   },
 })
 
-export function cn(...inputs: ClassValue[]) {
+/** Joins class names and resolves Tailwind conflicts, aware of the v2 tokens. */
+export function cn(...inputs: readonly ClassValue[]) {
   return twMerge(clsx(inputs))
 }
