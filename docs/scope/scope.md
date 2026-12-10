@@ -27,7 +27,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Public site pages | Existing | existing |
 | 2 | Hosting, domain and sign in email | Existing | existing |
 | 3 | Prototype database and sync | Existing | existing |
-| 4 | Main app stack & architecture | Foundation | in-progress |
+| 4 | Main app stack & architecture | Foundation | done |
 | 5 | Coding standards & tooling | Foundation | planned |
 | 6 | Visual direction & design system v2 | Foundation | planned |
 | 7 | Central icon set | Foundation | planned |
@@ -72,14 +72,14 @@ Postgres schema with row level security, delta sync with tombstones, the `delete
 
 ## Foundations
 
-### 4. Main app stack & architecture · in-progress
+### 4. Main app stack & architecture · done
 Decide how the main app lives next to `/prototype` in this repo and on stint.now, which prototype libraries carry over or get dropped, and what the new design adds (a Notes view, many single key shortcuts, a time grid).
 **Done when:** the decision is recorded in a spec, the main app boots at `/` locally and on a preview build, and `/prototype/` keeps working untouched.
 spec [0001](../specs/0001-main-app-stack-architecture/index.md) · code in `src/app/`, `vite.config.ts`, `wrangler.app.jsonc`, `prototype/shared/`
 - [x] Decide the stack (spec): `/architect main app stack & architecture`
 - [x] Scaffold from the decision: `/develop main app stack & architecture`
-- [ ] Verify it: `/check verify main app stack & architecture`
-- [ ] Test it: `/test main app stack & architecture`
+- [x] Verify it: `/check verify main app stack & architecture`
+- [ ] Test it: `/test main app stack & architecture` · skipped (build and verify passed; marked done 2026-12-10)
 
 ### 5. Coding standards & tooling
 Write the main app's conventions (the prototype's "throwaway is OK" bar does not apply here) and make lint, format and checks run.

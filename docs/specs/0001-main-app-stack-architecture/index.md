@@ -1,7 +1,7 @@
 # 0001. Main app stack and architecture
 
 **Date**: 2026-12-10
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
