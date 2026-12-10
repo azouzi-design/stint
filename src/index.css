@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Main app styles. Tailwind scans src/ and the root index.html only, never prototype/. */
+@import "tailwindcss" source("./");
+@source "../index.html";
 
 /* ─── Base font size (design system built on 14px) ───────────────────── */
 html {
@@ -10,36 +12,6 @@ html {
   font-family: 'Geist';
   src: url('./assets/fonts/Geist-Variable.woff2') format('woff2-variations');
   font-weight: 100 900;
-  font-display: swap;
-}
-
-/* ─── Geist Pixel ────────────────────────────────────────────────────── */
-@font-face {
-  font-family: 'GeistPixelCircle';
-  src: url('./assets/fonts/GeistPixel-Circle.woff2') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'GeistPixelGrid';
-  src: url('./assets/fonts/GeistPixel-Grid.woff2') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-
-/* ─── DSEG7 Classic ──────────────────────────────────────────────────── */
-@font-face {
-  font-family: 'DSEG7Classic';
-  src: url('../node_modules/dseg/fonts/DSEG7-Classic/DSEG7Classic-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'DSEG7Classic';
-  src: url('../node_modules/dseg/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2') format('woff2');
-  font-weight: 700;
   font-display: swap;
 }
 
@@ -68,9 +40,6 @@ html {
 
   /* Fonts */
   --font-geist: 'Geist', sans-serif;
-  --font-pixel-circle: 'GeistPixelCircle', monospace;
-  --font-pixel-grid: 'GeistPixelGrid', monospace;
-  --font-dseg7: 'DSEG7Classic', monospace;
 
   /* Primitive colors — available as Tailwind utilities (bg-neutral-50 etc.) */
   --color-red: rgb(var(--primitive-red));
@@ -178,24 +147,7 @@ html {
 
 /* ─── Text styles ─────────────────────────────────────────────────────── */
 /* Each utility bundles font-family + size + weight + line-height as one
-   Figma text style. Two parallel tracks, not variants of each other:
-   Geist Sans for standard UI text, Geist Pixel for decorative/retro chrome. */
-
-@utility text-timer-sm {
-  font-family: var(--font-dseg7);
-  font-size: 1.4285714285714286rem; /* 20px */
-  font-weight: 400;
-  line-height: normal;
-  letter-spacing: -0.01em; /* -1% */
-}
-
-@utility text-timer-lg {
-  font-family: var(--font-dseg7);
-  font-size: 5.714285714285714rem; /* 80px */
-  font-weight: 400;
-  line-height: normal;
-  letter-spacing: -0.02em; /* -2% */
-}
+   Figma text style. Geist only; feature 6 replaces these with the v2 type scale. */
 
 @utility text-body {
   font-family: var(--font-geist);
@@ -215,35 +167,5 @@ html {
   font-family: var(--font-geist);
   font-size: 0.8571428571428571rem; /* 12px */
   font-weight: 600;
-  line-height: normal;
-}
-
-@utility text-pixel-stat {
-  font-family: var(--font-pixel-grid);
-  font-size: 5.714285714285714rem; /* 80px */
-  font-weight: 500;
-  line-height: normal;
-  letter-spacing: -0.02em; /* -2% */
-}
-
-@utility text-pixel-heading {
-  font-family: var(--font-pixel-circle);
-  font-size: 1.7142857142857142rem; /* 24px */
-  font-weight: 500;
-  line-height: normal;
-  letter-spacing: -0.01em; /* -1% */
-}
-
-@utility text-pixel-base {
-  font-family: var(--font-pixel-circle);
-  font-size: 1rem; /* 14px */
-  font-weight: 500;
-  line-height: normal;
-}
-
-@utility text-pixel-sm {
-  font-family: var(--font-pixel-circle);
-  font-size: 0.8571428571428571rem; /* 12px */
-  font-weight: 500;
   line-height: normal;
 }

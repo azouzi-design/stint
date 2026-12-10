@@ -8,12 +8,13 @@ import svgr from 'vite-plugin-svgr'
 
 export default defineConfig({
   root: path.resolve(__dirname, 'prototype'),
-  publicDir: path.resolve(__dirname, 'public'),
+  publicDir: path.resolve(__dirname, 'prototype/public'),
   envDir: __dirname, // the repo root's .env.local (Supabase URL + public key)
   plugins: [react(), tailwindcss(), svgr()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      // The prototype's own frozen copy of the shared styles and assets (spec 0001), not src/.
+      '@': path.resolve(__dirname, './prototype/shared'),
     },
   },
   server: { port: 5174 },

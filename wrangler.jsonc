@@ -1,4 +1,4 @@
-// Cloudflare deploy: serves the built site (npm run proto:build → dist-prototype) as static files.
+// Prototype Worker (stint.now). Cloudflare deploy: serves the built site (npm run proto:build → dist-prototype) as static files.
 // Layout: / (redirects to the app for now), /prototype/ (the app), /guide, /privacy, /terms.
 {
   "name": "stint",

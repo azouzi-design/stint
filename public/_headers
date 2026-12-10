@@ -1,7 +1,9 @@
-# Cloudflare static-asset headers for every page of stint.now.
+# Cloudflare static-asset headers for the main app on next.stint.now (spec 0001).
+# Same security headers as the prototype, plus noindex until cutover (feature 33).
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
+  X-Robots-Tag: noindex

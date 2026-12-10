@@ -1,0 +1,15 @@
+// Main app Worker (spec 0001): serves the main app build (npm run build → dist) on next.stint.now
+// until cutover. The prototype keeps its own Worker in wrangler.jsonc.
+// Deploy: `npx wrangler deploy -c wrangler.app.jsonc` on main; other branches upload a preview
+// with `npx wrangler versions upload -c wrangler.app.jsonc`.
+{
+  "name": "stint-app",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Every unknown path gets the app; all view state lives in query params.
+    "not_found_handling": "single-page-application"
+  },
+  "preview_urls": true,
+  "routes": [{ "pattern": "next.stint.now", "custom_domain": true }]
+}
