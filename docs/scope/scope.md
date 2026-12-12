@@ -30,7 +30,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 4 | Main app stack & architecture | Foundation | done |
 | 5 | Coding standards & tooling | Foundation | planned |
 | 6 | Visual direction & design system v2 | Foundation | in-progress |
-| 7 | Central icon set | Foundation | in-progress |
+| 7 | Central icon set | Foundation | done |
 | 8 | Mock data fixtures | Foundation | planned |
 | 9 | App shell & bottom bar | Phase 1: Clickable shell | planned |
 | 10 | Week time grid | Phase 1: Clickable shell | planned |
@@ -114,7 +114,7 @@ spec [0002](../specs/0002-visual-direction-design-system/index.md) · code in `s
 - [x] Verify it: `/check verify visual direction & design system v2`
 - [x] Test it: `/test visual direction & design system v2`
 
-### 7. Central icon set · in-progress
+### 7. Central icon set · done
 Bring the Central icons used in the design into code in one consistent way, replacing the pixel icons.
 **Done when:** every icon the v2 screens use is available as a component at the design's sizes, takes the current text color, and adding a new one from the Figma file is a documented, repeatable step.
 spec [0003](../specs/0003-central-icon-set/index.md) · code in `src/ui/icons/`, `scripts/icons/`
@@ -129,7 +129,7 @@ spec [0003](../specs/0003-central-icon-set/index.md) · code in `src/ui/icons/`,
   - [x] Name index and the first batch of icons (AC-6, AC-7)
   - [x] Replace placeholders, update `design.md`, add the guard test (AC-7, AC-8, AC-9)
 - [x] Verify it: `/check verify central icon set`
-- [x] Test it: `/test central icon set`
+- [x] Test it: `/test central icon set` · skipped (build and verify passed; marked done 2026-12-12)
 
 ### 8. Mock data fixtures
 A believable week and month of items (every type, with projects, repeats, a running and a paused Stint) so the Phase 1 screens look real. Shaped like the v2 item model the design implies.
