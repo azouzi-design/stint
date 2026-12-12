@@ -29,7 +29,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Prototype database and sync | Existing | existing |
 | 4 | Main app stack & architecture | Foundation | done |
 | 5 | Coding standards & tooling | Foundation | planned |
-| 6 | Visual direction & design system v2 | Foundation | in-progress |
+| 6 | Visual direction & design system v2 | Foundation | done |
 | 7 | Central icon set | Foundation | done |
 | 8 | Mock data fixtures | Foundation | planned |
 | 9 | App shell & bottom bar | Phase 1: Clickable shell | planned |
@@ -98,7 +98,7 @@ Write the main app's conventions (the prototype's "throwaway is OK" bar does not
 
 - [x] Capture conventions + tooling choices: `/audit`
 
-### 6. Visual direction & design system v2 · in-progress
+### 6. Visual direction & design system v2 · done
 Turn the Figma v2 look into the written style guide and base components: Geist only, the new type scale, the same palette plus project tint fills, surfaces, radii, the `sm` and `overlay` shadows, key binding chips, buttons, segmented controls, chips and the popup shell.
 **Done when:** `design.md` documents type, color, spacing, radius, shadow and icon rules taken from Figma, and the base components render them with visible focus and keyboard use.
 spec [0002](../specs/0002-visual-direction-design-system/index.md) · code in `src/index.css`, `design.md`, `src/ui/`, `src/app/foundations/`

@@ -1,7 +1,7 @@
 # 0002. Visual direction and design system v2
 
 **Date**: 2026-12-10
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
