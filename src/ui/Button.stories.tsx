@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
 import { Button } from './Button'
-import { PlusIcon } from './stories/placeholder-icons'
+import { PlusLargeIcon } from './icons'
 
 const meta = {
   title: 'UI/Button',
@@ -29,6 +29,11 @@ export const Ghost: Story = { args: { variant: 'ghost' } }
 
 export const Inverse: Story = {
   args: { variant: 'inverse', children: 'Start a Stint', shortcut: 'S' },
+  play: async ({ canvas, canvasElement }) => {
+    // covers: AC-4, AC-5 (the chip is decoration; the shortcut lives on the button)
+    await expect(canvas.getByRole('button', { name: 'Start a Stint' })).toHaveAttribute('aria-keyshortcuts', 'S')
+    await expect(canvasElement.querySelector('kbd')).toHaveAttribute('aria-hidden', 'true')
+  },
   decorators: [
     (Story) => (
       <div className="bg-muted p-12">
@@ -39,7 +44,7 @@ export const Inverse: Story = {
 }
 
 export const WithIconAndShortcut: Story = {
-  args: { icon: <PlusIcon />, shortcut: 'C', size: 'lg' },
+  args: { icon: <PlusLargeIcon />, shortcut: 'C', size: 'lg' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: /Create/ })).toHaveAttribute('aria-keyshortcuts', 'C')
   },
@@ -79,6 +84,13 @@ export const Disabled: Story = {
 
 export const LongLabel: Story = {
   args: { children: 'A very long label that should truncate instead of wrapping onto two lines' },
+  play: async ({ canvas }) => {
+    // covers: AC-4 (long label truncates, the button keeps its height)
+    const button = canvas.getByRole('button')
+    await expect(Math.round(button.getBoundingClientRect().height)).toBe(36)
+    const label = button.querySelector('.truncate')
+    await expect(label?.scrollWidth).toBeGreaterThan(label?.clientWidth ?? 0)
+  },
   decorators: [
     (Story) => (
       <div className="flex w-popup-sm">
@@ -100,7 +112,7 @@ export const AllVariants: Story = {
     <div className="flex flex-col gap-12">
       {(['md', 'lg'] as const).map((size) => (
         <div key={size} className="flex items-center gap-8 bg-muted p-12">
-          <Button size={size} icon={<PlusIcon />} shortcut="C">Outline</Button>
+          <Button size={size} icon={<PlusLargeIcon />} shortcut="C">Outline</Button>
           <Button size={size} variant="muted">Muted</Button>
           <Button size={size} variant="ghost">Ghost</Button>
           <Button size={size} variant="inverse" shortcut="S">Inverse</Button>

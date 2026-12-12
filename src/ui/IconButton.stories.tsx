@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
 import { IconButton } from './IconButton'
-import { CloseIcon, DotsIcon, HeartIcon } from './stories/placeholder-icons'
+import { CrossLargeIcon, DotGrid1x3HorizontalIcon, Heart2Icon } from './icons'
 
 const meta = {
   title: 'UI/IconButton',
   component: IconButton,
-  args: { 'aria-label': 'More', icon: <DotsIcon />, onClick: fn() },
+  args: { 'aria-label': 'More', icon: <DotGrid1x3HorizontalIcon />, onClick: fn() },
 } satisfies Meta<typeof IconButton>
 
 export default meta
@@ -22,16 +22,26 @@ export const Outline: Story = {
   },
 }
 
-export const Ghost: Story = { args: { variant: 'ghost', 'aria-label': 'Close', icon: <CloseIcon /> } }
+export const Ghost: Story = { args: { variant: 'ghost', 'aria-label': 'Close', icon: <CrossLargeIcon /> } }
 
 export const PressedHeart: Story = {
-  args: { 'aria-label': 'Favorite', icon: <HeartIcon />, pressed: true },
+  args: { 'aria-label': 'Favorite', icon: <Heart2Icon filled />, pressed: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Favorite' })).toHaveAttribute('aria-pressed', 'true')
   },
 }
 
-export const Large: Story = { args: { size: 'lg', shortcut: 'K' } }
+export const Large: Story = {
+  args: { size: 'lg', shortcut: 'K' },
+  play: async ({ canvas, canvasElement }) => {
+    // covers: AC-4 (square 40, shortcut exposed but no chip)
+    const button = canvas.getByRole('button', { name: 'More' })
+    await expect(button).toHaveAttribute('aria-keyshortcuts', 'K')
+    await expect(canvasElement.querySelector('kbd')).toBeNull()
+    const box = button.getBoundingClientRect()
+    await expect([Math.round(box.width), Math.round(box.height)]).toEqual([40, 40])
+  },
+}
 
 export const Disabled: Story = {
   args: { disabled: true },

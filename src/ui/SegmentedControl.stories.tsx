@@ -84,3 +84,47 @@ function RoutineRepeatControl() {
 }
 
 export const RoutineRepeat: Story = { render: () => <RoutineRepeatControl /> }
+
+export const ClickSelects: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    // covers: AC-6
+    await userEvent.click(canvas.getByRole('radio', { name: /Notes/ }))
+    await expect(canvas.getByRole('radio', { name: /Notes/ })).toBeChecked()
+    await expect(args.onChange).toHaveBeenLastCalledWith('notes')
+    await userEvent.click(canvas.getByRole('radio', { name: /Notes/ }))
+    await expect(canvas.getByRole('radio', { name: /Notes/ })).toBeChecked()
+  },
+}
+
+function GroupBetweenButtons() {
+  return (
+    <div className="flex items-center gap-8">
+      <button type="button">Before</button>
+      <Controlled />
+      <button type="button">After</button>
+    </div>
+  )
+}
+
+export const TabEntersAndLeavesTheGroup: Story = {
+  render: () => <GroupBetweenButtons />,
+  play: async ({ canvas, userEvent }) => {
+    // covers: AC-6 (one Tab stop for the whole group)
+    await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: 'Before' })).toHaveFocus()
+    await userEvent.tab()
+    await expect(canvas.getByRole('radio', { name: /Week/ })).toHaveFocus()
+    await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: 'After' })).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    await expect(canvas.getByRole('radio', { name: /Week/ })).toHaveFocus()
+  },
+}
+
+export const ShortcutsAreExposed: Story = {
+  play: async ({ canvas }) => {
+    // covers: AC-5, AC-6
+    await expect(canvas.getByRole('radiogroup', { name: 'View' })).toBeVisible()
+    await expect(canvas.getByRole('radio', { name: /Month/ })).toHaveAttribute('aria-keyshortcuts', 'M')
+  },
+}

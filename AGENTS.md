@@ -27,6 +27,7 @@ npm run test:unit        # pure logic only, fast
 npm run storybook        # http://localhost:6006
 npm run proto            # prototype, http://localhost:5174/prototype/
 npm run proto:typecheck && npm run proto:build   # prove the prototype still builds
+npm run icons:sync        # pull the icons listed in src/ui/icons/icons.manifest.json from Figma (needs FIGMA_TOKEN in .env.local)
 ```
 
 ## Specs
@@ -39,6 +40,7 @@ Stored in `docs/specs/NNNN-title/index.md` (plus `rationale.md`, `verify.md`). S
 - **Immutable data.** Never mutate in place, store updates included; prefer `readonly` types and `map`/`filter`/`reduce` where they read clearer.
 - **Errors.** Pure functions return a result (`{ ok: true, value } | { ok: false, error }`) or `undefined` for expected failures instead of throwing. Network and storage calls catch at the store edge and report to Sentry; the UI shows a plain message. The root `Sentry.ErrorBoundary` is the last resort.
 - **Strict types.** No `any` (use `unknown` and narrow). Exhaustive `switch` over unions (item types, views) ends in a `never` check. No non null `!` except at known safe edges like `getElementById('root')`.
+- **Design system**: build all UI to `design.md` (art direction and the maximalist product bar); token values live in CSS. Icons are generated, never hand written (see `design.md`, Adding an icon).
 - **Structure** (spec 0001): `src/app/` wiring and view store, `src/features/<feature>/` one folder per scope feature, `src/ui/` design system parts, `src/data/` stores and fixtures, `src/lib/` shared helpers. A feature never imports another feature's internals; shared pieces move to `src/ui` or `src/lib`.
 - **Data access.** Screens never import a store; they call hooks from `src/data` or `src/app`. A TipTap editor mounts only on the item being edited.
 - **Named exports only**, except where a tool needs a default (Storybook meta, `React.lazy` targets). One line `/** */` doc comment on exported hooks, store actions and pure helpers; not on every component.
@@ -76,6 +78,7 @@ MCP servers: Supabase (recommended, read only), Sentry (recommended), Cloudflare
 
 ## Context files
 
+- [scripts/icons/AGENTS.md](scripts/icons/AGENTS.md): the Figma to React icon sync script, its rules and tests
 - [prototype/AGENTS.md](prototype/AGENTS.md): the live MVP sandbox; its own run, data and icon rules, throwaway code bar
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

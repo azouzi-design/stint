@@ -1,0 +1,163 @@
+{
+  "nodes": {
+    "5717:58739": {
+      "document": {
+        "id": "5717:58739",
+        "name": "clock, time, timer",
+        "type": "COMPONENT_SET",
+        "children": [
+          {
+            "id": "5717:58740",
+            "name": "filled=off, stroke=2, radius=0, join=square",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58742",
+            "name": "filled=on, stroke=2, radius=0, join=square",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58744",
+            "name": "filled=off, stroke=2, radius=0, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58746",
+            "name": "filled=on, stroke=2, radius=0, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58748",
+            "name": "filled=off, stroke=2, radius=1, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58750",
+            "name": "filled=on, stroke=2, radius=1, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58752",
+            "name": "filled=off, stroke=2, radius=2, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58754",
+            "name": "filled=on, stroke=2, radius=2, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58756",
+            "name": "filled=off, stroke=2, radius=3, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58758",
+            "name": "filled=on, stroke=2, radius=3, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58760",
+            "name": "filled=off, stroke=1.5, radius=0, join=square",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58762",
+            "name": "filled=on, stroke=1.5, radius=0, join=square",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58764",
+            "name": "filled=off, stroke=1.5, radius=0, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58766",
+            "name": "filled=on, stroke=1.5, radius=0, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58768",
+            "name": "filled=off, stroke=1.5, radius=1, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58770",
+            "name": "filled=on, stroke=1.5, radius=1, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58772",
+            "name": "filled=off, stroke=1.5, radius=2, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58774",
+            "name": "filled=on, stroke=1.5, radius=2, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58776",
+            "name": "filled=off, stroke=1.5, radius=3, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58778",
+            "name": "filled=on, stroke=1.5, radius=3, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58780",
+            "name": "filled=off, stroke=1, radius=0, join=square",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58782",
+            "name": "filled=on, stroke=1, radius=0, join=square",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58784",
+            "name": "filled=off, stroke=1, radius=0, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58786",
+            "name": "filled=on, stroke=1, radius=0, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58788",
+            "name": "filled=off, stroke=1, radius=1, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58790",
+            "name": "filled=on, stroke=1, radius=1, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58792",
+            "name": "filled=off, stroke=1, radius=2, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58794",
+            "name": "filled=on, stroke=1, radius=2, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58796",
+            "name": "filled=off, stroke=1, radius=3, join=round",
+            "type": "COMPONENT"
+          },
+          {
+            "id": "5717:58798",
+            "name": "filled=on, stroke=1, radius=3, join=round",
+            "type": "COMPONENT"
+          }
+        ]
+      }
+    }
+  }
+}

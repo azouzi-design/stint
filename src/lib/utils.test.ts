@@ -29,4 +29,16 @@ describe('cn', () => {
   it('merges numeric spacing', () => {
     expect(cn('p-10', 'p-6')).toBe('p-6')
   })
+
+  it('drops falsy values', () => {
+    expect(cn('px-4', false, undefined, null, 'gap-2')).toBe('px-4 gap-2')
+  })
+
+  it('merges the inverse colors like any other color', () => {
+    expect(cn('bg-inverse', 'bg-inverse-hover')).toBe('bg-inverse-hover')
+  })
+
+  it('keeps a type size next to a font weight', () => {
+    expect(cn('text-13 font-medium', 'text-12')).toBe('font-medium text-12')
+  })
 })

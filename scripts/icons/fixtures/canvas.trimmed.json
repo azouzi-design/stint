@@ -1,0 +1,59 @@
+{
+  "nodes": {
+    "7:118": {
+      "document": {
+        "id": "7:118",
+        "name": "❖  Icons",
+        "type": "CANVAS",
+        "children": [
+          {
+            "id": "5565:2679",
+            "name": "Arrows",
+            "type": "FRAME",
+            "children": [
+              {
+                "id": "5942:15138",
+                "name": "Arrows",
+                "type": "TEXT"
+              },
+              {
+                "id": "6134:60015",
+                "name": "_003",
+                "type": "INSTANCE"
+              },
+              {
+                "id": "9278:26481",
+                "name": "arrow-up-circle, arrow-top",
+                "type": "COMPONENT_SET"
+              }
+            ]
+          },
+          {
+            "id": "5717:57588",
+            "name": "Time & Date",
+            "type": "FRAME",
+            "children": [
+              {
+                "id": "5717:58739",
+                "name": "clock, time, timer",
+                "type": "COMPONENT_SET"
+              }
+            ]
+          },
+          {
+            "id": "5102:111213",
+            "name": "Interface General",
+            "type": "FRAME",
+            "children": [
+              {
+                "id": "5853:15238",
+                "name": "dot-grid-1x3-vertical, menu, drag, grab",
+                "type": "COMPONENT_SET"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

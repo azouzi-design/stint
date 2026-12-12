@@ -26,6 +26,10 @@ describe('themeBlock', () => {
     expect(themeBlock('.a { color: red; }')).toBeUndefined()
   })
 
+  it('returns undefined when the block never closes', () => {
+    expect(themeBlock('@theme { --color-a: red;')).toBeUndefined()
+  })
+
   it('stops at the matching brace', () => {
     expect(themeBlock(sample)).not.toContain('--color-after')
   })
@@ -40,6 +44,14 @@ describe('parseThemeTokens', () => {
       { name: 'radius-4', group: 'radius' },
       { name: 'animate-popup-in', group: 'animate' },
     ])
+  })
+
+  it('returns no tokens without a theme block', () => {
+    expect(parseThemeTokens('.a { --color-a: red; }')).toEqual([])
+  })
+
+  it('skips names outside the known groups', () => {
+    expect(parseThemeTokens('@theme { --ease-out: linear; --color-a: red; }')).toEqual([{ name: 'color-a', group: 'color' }])
   })
 
   it('reads the real index.css', () => {

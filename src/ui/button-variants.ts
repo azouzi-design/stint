@@ -6,7 +6,7 @@ export type ButtonSize = 'md' | 'lg'
 /** Shared look of Button and IconButton: the variant table in design.md. */
 export const buttonVariants = cva(
   [
-    'inline-flex min-w-0 shrink-0 items-center gap-8 rounded-12 text-13 font-medium',
+    'inline-flex min-w-0 items-center gap-8 rounded-12 text-13 font-medium',
     'transition-colors duration-100 outline-hidden select-none',
     'focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50',
   ],
@@ -36,7 +36,7 @@ export const buttonVariants = cva(
       },
       shape: {
         text: 'px-10',
-        square: 'justify-center px-0',
+        square: 'shrink-0 justify-center px-0',
       },
     },
     compoundVariants: [

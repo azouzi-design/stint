@@ -37,3 +37,24 @@ export const ClampsAndRounds: Story = {
 }
 
 export const Empty: Story = { args: { value: 0 } }
+
+export const NegativeClampsToZero: Story = {
+  args: { value: -20 },
+  play: async ({ canvas }) => {
+    // covers: AC-7
+    await expect(canvas.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
+    await expect(canvas.getByText('0%')).toBeVisible()
+  },
+}
+
+export const LabelHiddenStillExposesValue: Story = {
+  args: { value: 30.4, showLabel: false },
+  play: async ({ canvas }) => {
+    // covers: AC-7
+    const bar = canvas.getByRole('progressbar', { name: 'Process progress' })
+    await expect(bar).toHaveAttribute('aria-valuenow', '30')
+    await expect(bar).toHaveAttribute('aria-valuemin', '0')
+    await expect(bar).toHaveAttribute('aria-valuemax', '100')
+    await expect(canvas.queryByText('30%')).toBeNull()
+  },
+}

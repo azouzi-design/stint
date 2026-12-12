@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect } from 'storybook/test'
 import { MetaChip } from './MetaChip'
-import { CheckIcon, HourglassIcon, RepeatIcon } from './stories/placeholder-icons'
+import { HourglassIcon, RepeatIcon, SquareCheckIcon } from './icons'
 
 const meta = {
   title: 'UI/MetaChip',
@@ -32,8 +33,24 @@ export const Row: Story = {
   render: () => (
     <div className="flex w-popup-sm gap-2 rounded-12 bg-project-blue-tint p-4">
       <MetaChip icon={<HourglassIcon />}>1.33h</MetaChip>
-      <MetaChip icon={<CheckIcon />}>2/8</MetaChip>
+      <MetaChip icon={<SquareCheckIcon />}>2/8</MetaChip>
       <MetaChip icon={<RepeatIcon />}>W</MetaChip>
     </div>
   ),
+}
+
+export const NeverWraps: Story = {
+  args: { children: '1.02/1.33h of focused work' },
+  decorators: [
+    (Story) => (
+      <div className="flex w-36 overflow-hidden">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    // covers: AC-7 (stays one line even when its box is too narrow)
+    const chip = canvas.getByText('1.02/1.33h of focused work')
+    await expect(Math.round(chip.getBoundingClientRect().height)).toBe(20)
+  },
 }

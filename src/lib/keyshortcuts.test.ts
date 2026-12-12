@@ -21,4 +21,16 @@ describe('toAriaKeyshortcuts', () => {
   it('ignores spaces around keys', () => {
     expect(toAriaKeyshortcuts(' ⌘ + K ')).toBe('Meta+K')
   })
+
+  it('maps esc in any case (covers: AC-5)', () => {
+    expect(toAriaKeyshortcuts('ESC')).toBe('Escape')
+  })
+
+  it('returns an empty string for an empty shortcut', () => {
+    expect(toAriaKeyshortcuts('')).toBe('')
+  })
+
+  it('drops empty parts from a stray plus sign', () => {
+    expect(toAriaKeyshortcuts('⌘+')).toBe('Meta')
+  })
 })

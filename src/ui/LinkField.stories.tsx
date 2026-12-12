@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
 import { LinkField } from './LinkField'
-import { LinkIcon, OpenIcon } from './stories/placeholder-icons'
+import { ChainLink4Icon, SquareArrowTopRightIcon } from './icons'
 
 const meta = {
   title: 'UI/LinkField',
   component: LinkField,
-  args: { href: 'https://luma.com/mwyikykq', icon: <LinkIcon />, openIcon: <OpenIcon /> },
+  args: { href: 'https://luma.com/mwyikykq', icon: <ChainLink4Icon />, openIcon: <SquareArrowTopRightIcon /> },
   decorators: [
     (Story) => (
       <div className="w-popup-md">

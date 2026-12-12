@@ -16,4 +16,13 @@ describe('toPercent', () => {
     expect(toPercent(Number.NaN)).toBe(0)
     expect(toPercent(Number.POSITIVE_INFINITY)).toBe(0)
   })
+
+  it('keeps the bounds themselves', () => {
+    expect(toPercent(0)).toBe(0)
+    expect(toPercent(100)).toBe(100)
+  })
+
+  it('treats negative infinity as 0', () => {
+    expect(toPercent(Number.NEGATIVE_INFINITY)).toBe(0)
+  })
 })

@@ -12,6 +12,7 @@
     "test:unit": "vitest run --project unit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "icons:sync": "node --env-file-if-exists=.env.local scripts/icons/sync.ts",
     "proto": "vite --config vite.prototype.config.ts",
     "proto:build": "vite build --config vite.prototype.config.ts",
     "proto:typecheck": "tsc -p prototype --noEmit"
@@ -64,6 +65,7 @@
     "globals": "^17.6.0",
     "playwright": "^1.62.1",
     "storybook": "^10.5.10",
+    "svgo": "4.1.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",

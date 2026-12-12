@@ -30,7 +30,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 4 | Main app stack & architecture | Foundation | done |
 | 5 | Coding standards & tooling | Foundation | planned |
 | 6 | Visual direction & design system v2 | Foundation | in-progress |
-| 7 | Central icon set | Foundation | planned |
+| 7 | Central icon set | Foundation | in-progress |
 | 8 | Mock data fixtures | Foundation | planned |
 | 9 | App shell & bottom bar | Phase 1: Clickable shell | planned |
 | 10 | Week time grid | Phase 1: Clickable shell | planned |
@@ -81,6 +81,8 @@ spec [0001](../specs/0001-main-app-stack-architecture/index.md) · code in `src/
 
 
 
+
+
 - [x] Decide the stack (spec): `/architect main app stack & architecture`
 - [x] Scaffold from the decision: `/develop main app stack & architecture`
 - [x] Verify it: `/check verify main app stack & architecture`
@@ -92,12 +94,16 @@ Write the main app's conventions (the prototype's "throwaway is OK" bar does not
 
 
 
+
+
 - [x] Capture conventions + tooling choices: `/audit`
 
 ### 6. Visual direction & design system v2 · in-progress
 Turn the Figma v2 look into the written style guide and base components: Geist only, the new type scale, the same palette plus project tint fills, surfaces, radii, the `sm` and `overlay` shadows, key binding chips, buttons, segmented controls, chips and the popup shell.
 **Done when:** `design.md` documents type, color, spacing, radius, shadow and icon rules taken from Figma, and the base components render them with visible focus and keyboard use.
 spec [0002](../specs/0002-visual-direction-design-system/index.md) · code in `src/index.css`, `design.md`, `src/ui/`, `src/app/foundations/`
+
+
 - [x] Design it (spec): `/architect visual direction & design system v2`
 - [x] Build it: `/develop visual direction & design system v2`
   - [x] v2 tokens, `cn()` merge config and the Foundations page (AC-2, AC-10, AC-11)
@@ -105,21 +111,31 @@ spec [0002](../specs/0002-visual-direction-design-system/index.md) · code in `s
   - [x] Button, IconButton, KeyChip and SegmentedControl (AC-3, AC-4, AC-5, AC-6)
   - [x] MetaChip, fields, LinkField and ProgressBar (AC-7)
   - [x] PopupShell and Menu with motion (AC-8, AC-11)
-- [ ] Verify it: `/check verify visual direction & design system v2`
-- [ ] Test it: `/test visual direction & design system v2`
+- [x] Verify it: `/check verify visual direction & design system v2`
+- [x] Test it: `/test visual direction & design system v2`
 
-### 7. Central icon set · needs a decision
+### 7. Central icon set · in-progress
 Bring the Central icons used in the design into code in one consistent way, replacing the pixel icons.
 **Done when:** every icon the v2 screens use is available as a component at the design's sizes, takes the current text color, and adding a new one from the Figma file is a documented, repeatable step.
+spec [0003](../specs/0003-central-icon-set/index.md) · code in `src/ui/icons/`, `scripts/icons/`
 
 
 
-
-- [ ] Design it (spec): `/architect central icon set`
+- [x] Design it (spec): `/architect central icon set`
+- [x] Build it: `/develop central icon set`
+  - [x] Tooling, test fixtures and the pure helpers (AC-1, AC-2, AC-6, AC-9)
+  - [x] Icon wrapper, size scale and accessibility (AC-3, AC-4, AC-5)
+  - [x] Figma sync and the `clock` tracer end to end (AC-1, AC-2, AC-3, AC-4, AC-5)
+  - [x] Name index and the first batch of icons (AC-6, AC-7)
+  - [x] Replace placeholders, update `design.md`, add the guard test (AC-7, AC-8, AC-9)
+- [x] Verify it: `/check verify central icon set`
+- [x] Test it: `/test central icon set`
 
 ### 8. Mock data fixtures
 A believable week and month of items (every type, with projects, repeats, a running and a paused Stint) so the Phase 1 screens look real. Shaped like the v2 item model the design implies.
 **Done when:** every screen in Phase 1 can render from the fixtures, including empty, busy and overlapping days.
+
+
 
 
 
@@ -135,11 +151,15 @@ The page frame and the bottom bar: date range button, the Stint bar slot, Stats 
 
 
 
+
+
 - [ ] Design it (spec): `/architect app shell & bottom bar`
 
 ### 10. Week time grid · needs a decision
 Seven day columns with hour rows, today's date chip and a now line. Items sit at their time: events and Stints as blocks as tall as their length, short items as compact rows, all handling overlaps.
 **Done when:** a week of fixtures renders like the Figma week view, the grid scrolls to the current hour, and overlapping items stay readable.
+
+
 
 
 
@@ -153,11 +173,15 @@ Day cards for the month with their first few items, `+N items` for the rest, and
 
 
 
+
+
 - [ ] Design it (spec): `/architect month view`
 
 ### 12. View switcher & mini calendar
 The date range button opens a small panel: a month calendar to jump to any date, Weekly / Monthly, and Today.
 **Done when:** `C` opens it, `W` `M` `T` switch view or jump to today, picking a date moves the view there, and the date range label stays correct.
+
+
 
 
 
@@ -171,11 +195,15 @@ Clicking a slot opens a small menu (Stint, Task, Note, Event) and the new item t
 
 
 
+
+
 - [ ] Design it (spec): `/architect create menu on the grid`
 
 ### 14. Popup shell & event popup · needs a decision
 The shared popup frame (type icon, title, heart, `⋯` menu, close) and the event popup: link with open button, notes, length, repeat, start and end. The spec decides what the heart does.
 **Done when:** the event popup matches Figma, edits save as they change, `Escape` and clicking outside close it, and it stays on screen near edges.
+
+
 
 
 
@@ -189,11 +217,15 @@ How a Stint looks on the grid (finished, running in black, paused in grey, with 
 
 
 
+
+
 - [ ] Design it (spec): `/architect stint block & stint popup`
 
 ### 16. Tasks, routines, processes & reminders · needs a decision
 The compact items: task with checkbox, repeat chip (`D` `W` `M`) for routines, process with percentage and its progress popup, the routine repeat popup, and the new Reminder item (message + time). Includes notes as short grid items.
 **Done when:** each type renders and checks off like Figma, and the process, routine and reminder popups edit their values on fixtures.
+
+
 
 
 
@@ -207,11 +239,15 @@ The bar's three states: empty ("Start a Stint…"), running (black, live time) a
 
 
 
+
+
 - [ ] Design it (spec): `/architect stint bar`
 
 ### 18. Notes view · needs a decision
 A large panel listing every note grouped by month, with the selected note open beside it (title + body).
 **Done when:** the Notes view opens from a note, lists notes newest first by month, and editing a note updates its item on the grid.
+
+
 
 
 
@@ -225,11 +261,15 @@ Projects keep their MVP behavior (one per item, picker, create, rename, recolor,
 
 
 
+
+
 - [ ] Build it: `/develop projects in the new style`
 
 ### 20. Move & resize on the grid · needs a decision
 Drag items to another day or time, stretch events and Stints to change their length, plus the right click menu with copy, cut, paste and clear.
 **Done when:** dragging moves an item and its time follows, resizing changes length in clean steps, and cut and paste can move an item to another week or month.
+
+
 
 
 
@@ -243,11 +283,15 @@ On phones, the week as a stacked list of days in the new style, enough to read a
 
 
 
+
+
 - [ ] Build it: `/develop phone day list`
 
 ### 22. Plan panel (carried over) · Alpha
 The MVP Plan drawer (monthly and weekly goals, notes, backlog) restyled to v2 until you redesign it.
 **Done when:** `P` opens it from the bottom bar and it behaves as in the MVP, in the new style.
+
+
 
 
 
@@ -261,11 +305,15 @@ The MVP Stats panel (month's focus time, a bar per day, focus by project) restyl
 
 
 
+
+
 - [ ] Build it: `/develop stats panel`
 
 ### 24. Avatar menu & Settings (carried over) · Alpha
 The avatar opens the account menu (email, Settings, Guide, sign out, Privacy and Terms) and the MVP Settings dialog, restyled.
 **Done when:** every MVP setting and the delete account flow are reachable from the avatar, in the new style.
+
+
 
 
 
@@ -279,11 +327,15 @@ The MVP sign in screen (Google, or email and a 6 digit code) in the new style, s
 
 
 
+
+
 - [ ] Build it: `/develop sign in screen`
 
 ### 34. Error monitoring & analytics · from spec 0001
 Turn on Sentry (EU region, errors only, hidden source maps) and Cloudflare Web Analytics in the main app with the shell, as spec 0001's Observability rules set out, and add both providers to the privacy page in the same change.
 **Done when:** a thrown error on next.stint.now shows in Sentry with a readable stack trace and no `.map` files are served, page views show in Web Analytics, local dev without settings sends nothing, and the privacy page names both.
+
+
 
 
 
@@ -301,6 +353,8 @@ Connect the sign in screen to the real accounts the prototype already uses, so t
 
 
 
+
+
 - [ ] Build it: `/develop real sign in`
 
 ## Phase 3: Wire data
@@ -312,11 +366,15 @@ The item model the design needs: a time and length on every item, the Reminder t
 
 
 
+
+
 - [ ] Design it (spec): `/architect data model v2`
 
 ### 28. Saving items on the device · needs a decision
 Replace the fixtures with the real store: every create, edit, move and delete persists and survives a reload, repeats generate their copies. Uses its own storage, never the prototype's key.
 **Done when:** everything from Phase 1 works on real saved data, offline included, and nothing from `/prototype` storage is read or overwritten.
+
+
 
 
 
@@ -332,6 +390,8 @@ Bring the prototype's cheap delta sync (changes only, tombstones, filtered realt
 
 
 
+
+
 - [ ] Design it (spec): `/architect sync across devices`
 
 ## Phase 5: Wire behavior
@@ -343,11 +403,15 @@ The real timer behind the Stint bar and blocks: pause, extend, discard in the fi
 
 
 
+
+
 - [ ] Design it (spec): `/architect real stint timing & time's up`
 
 ### 31. Reminders that ring · needs a decision
 What happens at a reminder's time: how it alerts you, and what happens when Stint isn't open.
 **Done when:** a reminder alerts at its time in an open tab, and the spec records what happens with no tab open.
+
+
 
 
 
@@ -363,11 +427,15 @@ Move every user's prototype calendar, projects, routines, processes and settings
 
 
 
+
+
 - [ ] Design it (spec): `/architect prototype data migration`
 
 ### 33. Cutover & retire /prototype · needs a decision
 Point stint.now at the main app, run the migration, redirect then remove `/prototype`, and update the Guide and legal pages to match.
 **Done when:** stint.now serves the main app, `/prototype` links land in the main app, the Guide describes v2, and the prototype code and its build are removed.
+
+
 
 
 

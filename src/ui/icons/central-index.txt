@@ -1,0 +1,1400 @@
+3d-sphere |  | Augmented Reality
+4k |  | Photography & Video
+add-keyframe | rhombus | Edit
+add-to-basket |  | Shopping & Payment
+add-to-basket-2 |  | Shopping & Payment
+adjust-photo | tuning, settings | Photography & Video
+airdrop | file-sharing, radar | Devices & Signals
+airdrop-2 | free, drop, parachute | Crypto
+airplane | flight | Things
+airplane-down | landing | Things
+airplane-up | takeoff | Things
+airplay-audio | audio-stream | Devices & Signals
+airplay-video | video-stream | Devices & Signals
+airpod-case | airpods | Devices & Signals
+airpod-left |  | Sound & Music
+airpod-right |  | Sound & Music
+airpods | headphones, vibe | Sound & Music
+albums | cover | Sound & Music
+alien |  | Things
+align-horizontal-center | alignment | Layout
+align-vertical-center | alignment | Layout
+alignment-center |  | Typography
+alignment-justify |  | Typography
+alignment-left |  | Typography
+alignment-left-bar |  | Typography
+alignment-right |  | Typography
+alpha |  | Typography
+alt |  | Photography & Video
+american-football | nfl | Sports
+analytics | analysis | Statistics & Charts
+anchor-1 | link | Interface General
+anchor-2 | link | Interface General
+animation |  | Code
+animation-auto |  | Code
+animation-ease |  | Code
+animation-ease-in |  | Code
+animation-ease-out |  | Code
+animation-elastic | bezier-curves | Code
+animation-linear |  | Code
+animation-none |  | Code
+animation-overshoot |  | Code
+animation-undershoot |  | Code
+api-aggregate |  | Code
+api-connection |  | Code
+apple-intelligence-icon | ai, tools | AI & Magic
+apple-newton | low-hanging-fruits, fall | Food
+apples | fruit | Food
+ar | augmented-reality, card-box, 3d, virtual reality, VR | Augmented Reality
+ar-cube-1 |  | Augmented Reality
+ar-cube-2 |  | Augmented Reality
+ar-cube-3 |  | Augmented Reality
+ar-scan-cube-1 |  | Augmented Reality
+ar-scan-cube-2 |  | Augmented Reality
+archive | folder, box | Folders & Files
+archive-1 | inbox, file | Interface General
+armchair | seat, chill | Furniture & Household
+around | spatial | Augmented Reality
+arrow | refresh, renew | Arrows
+arrow-bottom-top | sort 2, switch vertical | Arrows
+arrow-box-left | logout, leave, door | Interface General
+arrow-box-right | login, enter, door | Interface General
+arrow-corner-down-left |  | Arrows
+arrow-corner-down-right |  | Arrows
+arrow-corner-left-down |  | Arrows
+arrow-corner-left-up |  | Arrows
+arrow-corner-right-down |  | Arrows
+arrow-corner-right-up |  | Arrows
+arrow-corner-up-left |  | Arrows
+arrow-corner-up-right |  | Arrows
+arrow-down |  | Arrows
+arrow-down-circle | arrow-bottom | Arrows
+arrow-down-left |  | Arrows
+arrow-down-right |  | Arrows
+arrow-expand-hor |  | Arrows
+arrow-expand-ver |  | Arrows
+arrow-inbox | download, file, down, save | Interface General
+arrow-left |  | Arrows
+arrow-left-circle |  | Arrows
+arrow-left-down-circle |  | Arrows
+arrow-left-right | sort 2, switch horizonatl | Arrows
+arrow-left-up-circle |  | Arrows
+arrow-left-x | delete, remove, backspace | Interface General
+arrow-out-of-box | upload, share | Interface General
+arrow-path-down |  | Arrows
+arrow-path-left |  | Arrows
+arrow-path-right |  | Arrows
+arrow-path-up |  | Arrows
+arrow-redo-down | forward | Arrows
+arrow-right |  | Arrows
+arrow-right-circle |  | Arrows
+arrow-right-down-circle |  | Arrows
+arrow-right-left | sort 1, switch horizontal | Arrows
+arrow-right-up-circle |  | Arrows
+arrow-rotate-clockwise | rotate-right | Arrows
+arrow-rotate-counter-clockwise | rotate-left | Arrows
+arrow-rotate-left-right | repeat, refresh | Arrows
+arrow-rotate-right-left | repeat, refresh | Arrows
+arrow-rounded | share, arrow, login | Interface General
+arrow-share-left | back, last, reply | Arrows
+arrow-share-right | next, forward | Arrows
+arrow-split | rules, direction, split | Arrows
+arrow-top-bottom | sort 1, switch vertical | Arrows
+arrow-triangle-bottom |  | Arrows
+arrow-triangle-left |  | Arrows
+arrow-triangle-right |  | Arrows
+arrow-triangle-top |  | Arrows
+arrow-undo-up | back, top | Arrows
+arrow-up | arrow-top | Arrows
+arrow-up-circle | arrow-top | Arrows
+arrow-up-down-left-right | move | Arrows
+arrow-up-left |  | Arrows
+arrow-up-right |  | Arrows
+arrow-wall-2-down | align bottom | Arrows
+arrow-wall-2-left | align left | Arrows
+arrow-wall-2-right | align right | Arrows
+arrow-wall-2-up | align top | Arrows
+arrow-wall-down | align bottom | Arrows
+arrow-wall-left | align left | Arrows
+arrow-wall-right | align right | Arrows
+arrow-wall-up | align top | Arrows
+arrows-all-sides | move, focus | Interface General
+arrows-all-sides-2 | scan, move, focus | Interface General
+arrows-repeat | repost | Arrows
+arrows-repeat-circle | repost | Arrows
+arrows-repeat-right-left | repost | Arrows
+arrows-repeat-right-left-off | repost-off | Arrows
+aspect-ratio-1-1 | square | Photography & Video
+aspect-ratio-16-9 | landscape | Photography & Video
+aspect-ratio-21-9 | wide, landscape | Photography & Video
+aspect-ratio-3-4 | portrait | Photography & Video
+aspect-ratio-4-3 | landscape | Photography & Video
+asterisk | placeholder | Security
+at | handle, @ | Keyboard
+atom |  | Nature & Energy
+audio | music, playlist, musical-note | Sound & Music
+auto-correct | autocheck, text-correction | Typography
+auto-flash |  | Photography & Video
+auto-size | automatic-size, page | Photography & Video
+avocado |  | Food
+back |  | Sound & Music
+back-10s |  | Sound & Music
+backpack | travel | Things
+backward | delete, remove, key | Keyboard
+bag | luggage, buggage | Things
+bag-2 | luggage, buggage | Things
+balloon | birthday | Things
+bank |  | Building
+banknote-1 | money, bill | Shopping & Payment
+banknote-2 | money, bill | Shopping & Payment
+barcode | qr code, scan | Interface General
+bars-three | menu, list, hamburger | Interface General
+bars-three-2 | menu, list, hamburger | Interface General
+bars-three-3 | menu, list, hamburger | Interface General
+bars-two | menu simple, nav simple | Interface General
+bars-two-2 | menu, nav | Interface General
+baseball |  | Sports
+basket-1 | cart, shopping | Shopping & Payment
+basket-2 | shopping-bag | Shopping & Payment
+basketball | nba | Sports
+bath-man-1 | man, male | People
+bath-woman-1 | women, female | People
+battery-empty | power | Devices & Signals
+battery-error | power | Devices & Signals
+battery-full | power | Devices & Signals
+battery-loading | power | Devices & Signals
+battery-low | power | Devices & Signals
+battery-medium | power | Devices & Signals
+baymax | bot, help | Things
+bean | java | Things
+bed |  | Furniture & Household
+bee | fly | Things
+bell | notification, activity, alert | Interface General
+bell-2 | notification, activity, alert | Interface General
+bell-2-snooze | notification, activity, alert | Interface General
+bell-check | notification alarm, activity, alert | Interface General
+bell-off | notification off, activity, alert | Interface General
+beta |  | Typography
+bezier | vector, nodes | Edit
+bezier--edit |  | Edit
+bezier-add | vector, nodes | Edit
+bezier-circle | vector, nodes | Edit
+bezier-curve | bezier, vector, svg | Edit
+bezier-curves | animation, motion, spring | Code
+bezier-pointer |  | Edit
+bezier-remove | vector, nodes | Edit
+bike |  | Things
+birthday-cake |  | Food
+bitcoin |  | Crypto
+black-hole | galaxy, delete-forever, hide | Things
+blackpoint | target | Photography & Video
+blank-page-landscape |  | Folders & Files
+blank-page-portrait |  | Folders & Files
+blip | flick, snip, snap, easy, thanos | Hands
+block | workspace | Building
+blossom | flower, growing | Nature & Energy
+bluetooth |  | Devices & Signals
+blur |  | Photography & Video
+bold |  | Typography
+bomb | boom | Things
+book | guide, info, faq | Communication
+book-simple | guide, info, faq | Communication
+bookmark | banner, flag, tag | Interface General
+bookmark-check | add, check | Interface General
+bookmark-delete | remove, banner, flag, tag, x | Interface General
+bookmark-plus | banner, flag, tag | Interface General
+bookmark-remove | off | Interface General
+books | library | Things
+boolean-group-exclude |  | Edit
+boolean-group-intersect |  | Edit
+boolean-group-intersect-2 |  | Edit
+boolean-group-intersect-3 |  | Edit
+boolean-group-substract |  | Edit
+boolean-group-substract-2 |  | Edit
+boolean-group-union |  | Edit
+boolean-group-union-2 |  | Edit
+bottle |  | Food
+bowling |  | Sports
+box-2 | inbox, archive, tray, shelf | Interface General
+box-2-alt-fill | inbox, archive, tray, shelf | Interface General
+box-sparkle | magic box | AI & Magic
+brackets-1 |  | Code
+brackets-2 |  | Code
+brain-1 | ai, thinking, database, ki | AI & Magic
+brain-2 | ai, thinking, database, ki | AI & Magic
+branch |  | Code
+breakfast | fried-egg | Food
+brightness |  | Photography & Video
+brilliance | yin yang, ballance | Photography & Video
+broken-chain-link-1 | unlink | Interface General
+broken-chain-link-2 | unlink | Interface General
+broken-chain-link-3 | unlink | Interface General
+broken-heart | delete-account | Interface General
+broom | brush, clear, clean | Things
+broom-sparkle | clean, brush | AI & Magic
+brush | color | Edit
+bubble-2 | message, chat | Communication
+bubble-3 | message, chat | Communication
+bubble-4 | message, chat | Communication
+bubble-5 | message, chat | Communication
+bubble-6 | message, chat | Communication
+bubble-alert | comment, feedback | Communication
+bubble-annotation-2 | message, chat | Communication
+bubble-annotation-3 | message, chat | Communication
+bubble-annotation-4 | message, chat | Communication
+bubble-annotation-5 | message, chat | Communication
+bubble-annotation-6 | message, chat | Communication
+bubble-check | comment, feedback | Communication
+bubble-crossed | comment, feedback | Communication
+bubble-dots | comment, feedback | Communication
+bubble-heart | comment, feedback | Communication
+bubble-info | comment, feedback | Communication
+bubble-plus | comment, feedback | Communication
+bubble-question | comment, feedback | Communication
+bubble-quotes |  | Communication
+bubble-sparkle | comment, feedback | Communication
+bubble-text | comment, feedback | Communication
+bubble-text-6 | message, chat | Communication
+bubble-wide | message, chat | Communication
+bubble-wide-annotation | message, chat | Communication
+bubble-wide-notification | badge, message, chat | Communication
+bubbles | messages, chat, communicate | Communication
+bucket | trash, can | Interface General
+bug | issue | Code
+bug-face | issue | Code
+buildings | company, workspace | Building
+bullet-list |  | Typography
+burger | hamburger, sandwich | Food
+bus | school-bus | Things
+cabinet |  | Furniture & Household
+calculator |  | Devices & Signals
+calendar-1 | date | Time & Date
+calendar-2 | date | Time & Date
+calendar-3 | date | Time & Date
+calendar-4 | date | Time & Date
+calendar-add-4 |  | Time & Date
+calendar-check | date-check | Time & Date
+calendar-check-4 |  | Time & Date
+calendar-clock | date-time | Time & Date
+calendar-clock-4 |  | Time & Date
+calendar-days |  | Time & Date
+calendar-edit | date-edit | Time & Date
+calendar-remove-4 |  | Time & Date
+calendar-repeat | date-repeat | Time & Date
+calendar-search | date-search | Time & Date
+calendar-search-4 |  | Time & Date
+calendar-tear-off | date | Time & Date
+calender-5 | date | Time & Date
+calender-add | date-add | Time & Date
+calender-next-week |  | Time & Date
+calender-remove | date-remove | Time & Date
+calender-today |  | Time & Date
+calender-tomorrow |  | Time & Date
+call | phone | Communication
+call-cancel | phone | Communication
+call-incoming | phone | Communication
+call-outgoing | phone | Communication
+camera-1 | picture, image, cam | Photography & Video
+camera-2 | picture, image, cam | Photography & Video
+camera-3 | picture, image, cam | Photography & Video
+camera-4 |  | Photography & Video
+camera-5 | action cam, GoPro | Photography & Video
+camera-auto |  | Photography & Video
+camera-off |  | Photography & Video
+camera-off-1 | cam-off | Photography & Video
+candy |  | Food
+cap | fan | Things
+capture | screen | Photography & Video
+car-1 |  | Things
+car-1-ev |  | Things
+car-10 | truck | Things
+car-10-ev | truck | Things
+car-2 |  | Things
+car-2-ev |  | Things
+car-3 |  | Things
+car-3-ev |  | Things
+car-4 |  | Things
+car-4-ev |  | Things
+car-5 |  | Things
+car-5-ev |  | Things
+car-6 |  | Things
+car-6-ev |  | Things
+car-7 | pickup | Things
+car-7-ev | pickup | Things
+car-8 | mini-van | Things
+car-8-ev | mini-van | Things
+car-9 | van | Things
+car-9-ev | van | Things
+car-front-view |  | Things
+carussel | slides | Layout
+cat | image, animal, cute | Photography & Video
+celebrate | party, confetti | Things
+cereals | wheat | Food
+chain-link-1 | url | Interface General
+chain-link-2 | url | Interface General
+chain-link-3 | url | Interface General
+chain-link-4 |  | Interface General
+chair | seat | Furniture & Household
+chair-modern | seat | Furniture & Household
+charging-station | electric-current, power, e-charge | Nature & Energy
+chart-1 | statistics, flipchart, presentation, graph 2 | Statistics & Charts
+chart-2 | statistics, flipchart, presentation, graph | Statistics & Charts
+chart-3 | statistics, graph, signal | Statistics & Charts
+chart-4 | statistics, graph | Statistics & Charts
+chart-5 | statistics, graph | Statistics & Charts
+chart-6 | statistics, graph | Statistics & Charts
+chart-7 | statistics, graph | Statistics & Charts
+checklist | list | Interface General
+checkmark-1 |  | Interface General
+checkmark-1-small |  | Interface General
+checkmark-2 |  | Interface General
+checkmark-2-small |  | Interface General
+cheeseburger | hamburger, sandwich | Food
+cherry |  | Food
+chevron-bottom |  | Arrows
+chevron-double-left |  | Arrows
+chevron-double-right |  | Arrows
+chevron-down-small |  | Arrows
+chevron-grabber-horizontal |  | Arrows
+chevron-grabber-vertical |  | Arrows
+chevron-large-down | chev down, down | Arrows
+chevron-large-left | chev left, last | Arrows
+chevron-large-right | chev right, next | Arrows
+chevron-large-top | chev top, up | Arrows
+chevron-left |  | Arrows
+chevron-left-small |  | Arrows
+chevron-right |  | Arrows
+chevron-right-small |  | Arrows
+chevron-top |  | Arrows
+chevron-top-small |  | Arrows
+chevron-triangle-down-small | dropdown | Arrows
+chevron-triangle-up-small | dropdown | Arrows
+chip | processor | Devices & Signals
+chip-esim |  | Devices & Signals
+chip-simple | processor | Devices & Signals
+chromecast | cast | Devices & Signals
+circle | line, paint | Edit
+circle-arrow-down | download square, save | Interface General
+circle-ban-sign | circle, block, ads | Interface General
+circle-check | check radio, circle, checkbox, check, checkmark, confirm | Interface General
+circle-dashed |  | Interface General
+circle-dots-center-1 | menu 1, grid, circle | Interface General
+circle-dots-center-2 | menu 1, grid, circle | Interface General
+circle-dotted |  | Interface General
+circle-half-fill | contrast | Accessibility
+circle-info | info circle, tooltip, information | Interface General
+circle-minus | remove | Interface General
+circle-person | accessibility, a11y | Accessibility
+circle-placeholder-off |  | Interface General
+circle-placeholder-on |  | Interface General
+circle-plus | add | Interface General
+circle-questionmark | faq, help, questionaire | Interface General
+circle-record | voicemail, band, tape | Devices & Signals
+circle-x | close, checkbox, remove | Interface General
+circles-three | bubbles | Things
+clapperboard |  | Photography & Video
+clipboard | copy, list | Interface General
+clipboard-2 | copy, list | Interface General
+clock | time, timer | Time & Date
+clock-alert | timer | Time & Date
+clock-snooze | timer, snooze, zz | Time & Date
+clock-square | time, timer | Time & Date
+close-quote-1 | blockquote | Typography
+close-quote-2 | blockquote | Typography
+closed-captioning | cc | Photography & Video
+cloud | clouds | Weather
+cloud- |  | Clouds
+cloud-check | save | Clouds
+cloud-download |  | Clouds
+cloud-off | offline | Clouds
+cloud-off-2 | offline | Clouds
+cloud-simple |  | Clouds
+cloud-simple-disconnected |  | Clouds
+cloud-simple-download |  | Clouds
+cloud-simple-upload |  | Clouds
+cloud-snow |  | Weather
+cloud-sync |  | Clouds
+cloud-upload |  | Clouds
+cloudy | clouds | Weather
+cloudy-sun | clouds | Weather
+cmd | command, apple, key | Keyboard
+cmd-box | command, apple, key | Keyboard
+cocktail | drink | Food
+code |  | Code
+code-analyze | vibe-coding | Code
+code-assistant | vibe-coding | Code
+code-brackets |  | Code
+code-insert |  | Code
+code-lines |  | Code
+coin-1 | credits, money | Crypto
+coin-2 | credits | Crypto
+coin-dollar | currency, money | Shopping & Payment
+coin-euro | currency, money | Shopping & Payment
+coin-lira | currency, money | Shopping & Payment
+coin-pesos | currency, money | Shopping & Payment
+coin-pounds | currency, money | Shopping & Payment
+coin-rand | currency, money | Shopping & Payment
+coin-rupees | currency, money | Shopping & Payment
+coin-won | currency, money | Shopping & Payment
+coin-yen | currency, money | Shopping & Payment
+coins | money, transfer | Crypto
+coins-add | money | Crypto
+color-palette | colours | Edit
+color-picker | color | Edit
+color-roll | paint-roller | Edit
+color-swatch | palette, colours | Edit
+colors | rgb, adjustments | Edit
+column-wide | colums | Layout
+column-wide-add |  | Layout
+column-wide-half |  | Layout
+column-wide-half-add |  | Layout
+column-wide-half-remove |  | Layout
+column-wide-remove |  | Layout
+compass-round | browser, safari, web, internet, navigation | Interface General
+compass-square | browser, safari, web, internet, navigation | Interface General
+components | figma | Edit
+concise | text-shorten, squeeze | Typography
+console | terminal | Code
+console-simple |  | Code
+construction-helmet | work, wip | Things
+contacts | address-book | People
+contrast |  | Photography & Video
+control |  | Keyboard
+cookies |  | Food
+cooking | stirring | Food
+copyright |  | Things
+corner-radius | border-radius | Edit
+court |  | Building
+credit-card-1 | card, payment | Shopping & Payment
+credit-card-2 | card, payment | Shopping & Payment
+credit-card-add | card, payment | Shopping & Payment
+crop |  | Photography & Video
+cross-large | crossed large, close | Interface General
+cross-small | crossed small, delete, remove | Interface General
+crown | vip | Things
+crypto |  | Crypto
+crypto-coin |  | Crypto
+crypto-wallet |  | Crypto
+cryptopunk | nft, pfp, profile, avatar | Crypto
+cup | tea, coffee | Food
+cup-hot | coffee, tea, milk | Food
+currency-dollar | money | Shopping & Payment
+currency-euro | money | Shopping & Payment
+currency-pesos | money | Shopping & Payment
+currency-pounds | money | Shopping & Payment
+currency-rupees | money | Shopping & Payment
+currency-yen | money | Shopping & Payment
+cursor-1 | arrow | Arrows
+cursor-3 | arrow | Arrows
+cursor-click | arrow, clickbait | Arrows
+cursor-list | cursor, list | Arrows
+curtain | showtime, theater | Things
+cute-robot |  | AI & Magic
+dashboard-fast |  | Things
+dashboard-low |  | Things
+dashboard-middle |  | Things
+date-custom |  | Time & Date
+date-daily |  | Time & Date
+date-monthly |  | Time & Date
+date-weekdays |  | Time & Date
+date-weekly |  | Time & Date
+date-yearly | fireworks, new-year | Time & Date
+debugger | debug | Code
+deep-search | deep-research, focus-search | Interface General
+delivery-bike |  | Things
+desk-office |  | Furniture & Household
+desk-office-2 |  | Furniture & Household
+devices | macbook, iphone, phone, connected | Devices & Signals
+diamond | pro, premium | Things
+diamond-shine | pop, polish | Things
+dice-1 | roll | Gaming
+dice-2 | roll | Gaming
+dice-3 | roll | Gaming
+dice-4 | roll | Gaming
+dice-5 | roll | Gaming
+dice-6 | roll | Gaming
+dices | random, roll | Gaming
+direction-1 | route | Location
+direction-2 | route | Location
+director-chair | chair | Things
+dishwasher | clean | Furniture & Household
+divider | add-line | Typography
+donut |  | Food
+donut-glaze |  | Food
+door | login, logout | Building
+door-hanger | sign, do-not-disdurb | Things
+dossier |  | Folders & Files
+dot-grid-1x3-horizontal | menu, drag, grab | Interface General
+dot-grid-1x3-vertical | menu, drag, grab | Interface General
+dot-grid-2x3 | menu, drag, grab | Interface General
+dot-grid-3x3 | menu, drag, grab | Interface General
+downsize | exit-full-screen, scale-down | Photography & Video
+downsize-2 | exit-full-screen, scale-down | Photography & Video
+draft |  | Code
+drawer-1 |  | Furniture & Household
+drawer-2 |  | Furniture & Household
+drawer-3 |  | Furniture & Household
+drawer-4 |  | Furniture & Household
+dresser | drawer | Furniture & Household
+drilling-rig | oil, gas | Nature & Energy
+drink | cup, straw | Food
+drop | water, precipitation, liquid | Weather
+dumbell | fitness, training | Things
+ear | hearing, loud | Accessibility
+earth | globe, world | Location
+edit-big | box, pencil, pen, write, draw | Edit
+edit-small-1 | box, pencil, pen, write, draw | Edit
+edit-small-2 |  | Edit
+electrocardiogram | activity, notification, pulse, heartbeat, beat | Interface General
+email-1 | envelope | Communication
+email-2 | envelope | Communication
+email-3 | envelope | Communication
+email-notification | badge, envelope | Communication
+email-plus | envelope, add, plus | Communication
+email-settings | envelope, gear | Communication
+emoji-add-reaction | reaction | Things
+emoji-alt |  | Things
+emoji-arc |  | Things
+emoji-sad | unhappy | Things
+emoji-sleep | snooze | Things
+emoji-smile |  | Things
+emoji-smiley | face, smile | Things
+emoji-smiling-face | heart-eyes | Things
+eraser | rubber, clean-up | Edit
+eraser-simple | rubber, clean-up | Edit
+esc | power | Keyboard
+ethereum |  | Crypto
+expand | window, layout | Photography & Video
+expand-315 | enlarge | Arrows
+expand-45 | enlarge | Arrows
+expand-simple |  | Arrows
+expand-simple-2 |  | Arrows
+explosion | boom, bang, pop | Things
+exposure-1 | plus-minus | Photography & Video
+exposure-2 | macro, flower | Nature & Energy
+eye-closed | see, hidden | Accessibility
+eye-open | show, see, reveal, look, visible | Accessibility
+eye-slash | hide, eye off, see, look, not visible | Accessibility
+eye-slash-2 | accessibility eye, a11y | Accessibility
+eye-sparkle | magic eyes | AI & Magic
+face-id |  | Security
+fashion | wear, clothes, t-shirt | Things
+fast-delivery | quick-commerce | Shopping & Payment
+fast-forward |  | Sound & Music
+fast-forward-10s |  | Sound & Music
+fast-forward-15s |  | Sound & Music
+fast-forward-30s |  | Sound & Music
+fast-forward-5s |  | Sound & Music
+feather | writing | Edit
+feature | shine | Interface General
+file-bend | document | Folders & Files
+file-chart | document | Folders & Files
+file-cloud | document | Folders & Files
+file-download | document | Folders & Files
+file-edit | document, cloud, sync | Folders & Files
+file-jpg | image, jpeg | Folders & Files
+file-link | hyperlink | Folders & Files
+file-lock | document | Folders & Files
+file-pdf | document | Folders & Files
+file-png | document | Folders & Files
+file-text | document | Folders & Files
+file-zip |  | Folders & Files
+files | documents | Folders & Files
+filter-1 | sort | Filter & Settings
+filter-2 | sort | Filter & Settings
+filter-asc |  | Filter & Settings
+filter-ascending | sort, az | Filter & Settings
+filter-circle | sort | Filter & Settings
+filter-desc |  | Filter & Settings
+filter-descending | sort, za | Filter & Settings
+filter-timeline | sort | Filter & Settings
+finder | files, os | Folders & Files
+finder-face |  | Folders & Files
+finger-print-1 | touch-id | Security
+finger-print-2 | touch-id | Security
+fire-1 | flame, hot, heat | Things
+fire-2 | flame, hot, heat | Things
+fire-3 | flame, hot, heat | Things
+firewall | wall | Security
+fistbump | boom, hands, friends | Hands
+flag-1 | priority | Things
+flag-2 | priority | Things
+floppy-disk-1 | save | Folders & Files
+floppy-disk-2 | save | Folders & Files
+focus-auto |  | Photography & Video
+focus-exposure |  | Photography & Video
+focus-flash |  | Photography & Video
+focus-lock |  | Photography & Video
+focus-macro |  | Photography & Video
+focus-magic |  | Photography & Video
+focus-mode | hearing, headphones, music, do-not-disdurb | People
+focus-remove |  | Photography & Video
+focus-renew |  | Photography & Video
+focus-square |  | Photography & Video
+focus-zoom-in |  | Photography & Video
+focus-zoom-out |  | Photography & Video
+folder-1 |  | Folders & Files
+folder-2 |  | Folders & Files
+folder-add-left |  | Folders & Files
+folder-add-right |  | Folders & Files
+folder-bookmarks |  | Folders & Files
+folder-cloud |  | Folders & Files
+folder-delete |  | Folders & Files
+folder-download |  | Folders & Files
+folder-link | link, attachment | Folders & Files
+folder-link-2 | link, attachment | Folders & Files
+folder-open |  | Folders & Files
+folder-paper |  | Folders & Files
+folder-restricted |  | Folders & Files
+folder-shared |  | Folders & Files
+folder-upload |  | Folders & Files
+folders |  | Folders & Files
+food-bell | serving-bell, glosche, serve | Food
+food-experiences | plate | Food
+footsteps |  | Things
+for-you | for-me, event, address, post | Things
+fork | caple, food, restaurant | Food
+fork-code |  | Code
+fork-knife | cable, restaurant, cutlery | Food
+fork-spoon | cable, restaurant, cutlery | Food
+fortune-teller-ball | future | AI & Magic
+forwards-10s |  | Sound & Music
+fridge |  | Furniture & Household
+frisbee |  | Sports
+frisbee-golf |  | Sports
+full-screen | focus | Photography & Video
+fullscreen |  | Devices & Signals
+galaxy | dark-hole | Things
+gamepad | gaming, joystick | Gaming
+gamepad-controls | joystick | Gaming
+gamepad-controls-down | joystick | Gaming
+gamepad-controls-left | joystick | Gaming
+gamepad-controls-right | joystick | Gaming
+gamepad-controls-round | joystick | Gaming
+gamepad-controls-round-down |  | Gaming
+gamepad-controls-round-left |  | Gaming
+gamepad-controls-round-right |  | Gaming
+gamepad-controls-round-up |  | Gaming
+gamepad-controls-up | joystick | Gaming
+garage |  | Building
+gas |  | Crypto
+gauge | tachometer, performance, speed, scale | Interface General
+gender-female |  | People
+gender-male |  | People
+ghost | hidden, unknown, horror | Security
+gif |  | Photography & Video
+gif-square |  | Photography & Video
+gift-1 | present | Shopping & Payment
+gift-2 | present | Shopping & Payment
+gift-box | present | Shopping & Payment
+giftcard | present | Shopping & Payment
+giro-card |  | Shopping & Payment
+giro-cards |  | Shopping & Payment
+globus | map, earth, globe | Location
+golf-ball |  | Sports
+graduate-cap | study, education, academic, student | Things
+green-power | green-energy | Nature & Energy
+group-1 | users | People
+group-2 | users | People
+group-3 |  | People
+growth | grow, leafs | Nature & Energy
+h1 | heading, headline | Typography
+h2 | heading, headline | Typography
+h3 | heading, headline | Typography
+hammer | craft, build | Code
+hand-4-finger | select | Hands
+hand-5-finger | select | Hands
+hand-bell |  | Interface General
+haptic | waves | Devices & Signals
+hashtag | # | Keyboard
+hat-bunny | surprise, magic hat | AI & Magic
+hat-sparkle | magic hat | AI & Magic
+hd |  | Photography & Video
+head | avatar | People
+headline | heading | Typography
+headphones | support, vibe | Sound & Music
+heart | like, health, life, favorite | Interface General
+heart-2 | like, health, life, fav | Interface General
+heart-beat | heart rate, pulse | Interface General
+highlight | mark, freehand | Edit
+highlights |  | Photography & Video
+history | back, timeline | Time & Date
+home | house | Building
+home-circle |  | Building
+home-door | house | Building
+home-energy | electric current, power | Nature & Energy
+home-energy-2 | electric-current, power | Nature & Energy
+home-line |  | Building
+home-open | house | Building
+home-personal-feed | for-you | Building
+home-roof | house | Building
+home-round-door |  | Building
+horizontal-alignment-bottom |  | Typography
+horizontal-alignment-center |  | Typography
+horizontal-alignment-top |  | Typography
+hot-drink-cup | coffee-mug, dup | Food
+hourglass |  | Time & Date
+human-mashine | high-five, ai, hands | Hands
+ice-hockey |  | Sports
+icebowl | cooling, vibe | Food
+imac | computer | Devices & Signals
+image-alt-text |  | Accessibility
+image-avatar-sparkle | generated avatar, profile ai, magic avatar | AI & Magic
+image-sparkle | midjourney, ai generated, star | AI & Magic
+images-1 | photos, pictures, shot | Photography & Video
+images-2 | photos, pictures, shot | Photography & Video
+images-3 | photos, pictures, shot | Photography & Video
+images-4 | photos, pictures, shot | Photography & Video
+images-5 | photos, pictures, shot | Photography & Video
+images-circle |  | Photography & Video
+import | download, save | Interface General
+import-2 | download, save | Interface General
+inbox-checked | saved | Interface General
+inbox-empty |  | Interface General
+incognito | detective, privacy, anonymous, anonym, hidden | Security
+infinity | loop, boomerang | Things
+initiatives | nav, rooting | Location
+injection |  | Things
+insert-html | code, brackets | Typography
+invite | briefing | Communication
+italic |  | Typography
+judge-gavel | legal, terms, law | Things
+kanban-view | columns | Layout
+key-1 | password | Security
+key-2 | password | Security
+keyboard | midi, keys, piano | Sound & Music
+keyboard-cable |  | Devices & Signals
+keyboard-down |  | Devices & Signals
+keyboard-up |  | Devices & Signals
+keyframe | rhombus | Edit
+keyhole |  | Security
+kickball |  | Sports
+lab |  | Things
+law | legal, terms, imprint, balance | Security
+layers-behind | slides, pages | Layout
+layers-three | stack | Layout
+layers-two | stack | Layout
+layout-align-bottom |  | Layout
+layout-align-left |  | Layout
+layout-align-right |  | Layout
+layout-align-top |  | Layout
+layout-bottom | grid, window | Layout
+layout-column | grid, column | Layout
+layout-dashboard | grid, window | Layout
+layout-grid-1 | grid, window | Layout
+layout-grid-2 | grid | Layout
+layout-half |  | Layout
+layout-left | grid, window | Layout
+layout-right | grid, window | Layout
+layout-sidebar | grid, window | Layout
+layout-third |  | Layout
+layout-top | grid, window | Layout
+layout-topbar | grid, window | Layout
+layout-window | grid, window | Layout
+leaderboard | winner, stats, graph | Statistics & Charts
+library |  | Folders & Files
+life-vest | vest | Things
+lightbulb | idea, light, reasoning, think | Interface General
+lightbulb-glow | idea, reasoning, think | Interface General
+lightbulb-simple | idea, reasoning, thinkl | Interface General
+lightning | zap, flash, thunder | Weather
+limit |  | Things
+line-chart-1 | statistics, graph | Statistics & Charts
+line-chart-2 | statistics, graph | Statistics & Charts
+line-chart-3 | statistics, graph | Statistics & Charts
+line-chart-4 | statistics, graph | Statistics & Charts
+line-height | spacing, eleborate | Typography
+line-thickness | lines, border | Edit
+linebreak | next-line | Typography
+list-bullets |  | Folders & Files
+list-sparkle | ai text, text generation | AI & Magic
+live-activity | fitness | Things
+live-full | signal, podcast | Devices & Signals
+live-no-signal | signal | Devices & Signals
+live-weak | signal | Devices & Signals
+loader | spinner | Interface General
+loading-circle | quarter, spinner | Interface General
+location | explore, compass | Location
+lock | private | Security
+mac-mini |  | Devices & Signals
+macbook | laptop, computer | Devices & Signals
+macbook-air |  | Devices & Signals
+macintosh | mac | Devices & Signals
+magic-book | magician, sparkles | AI & Magic
+magic-edit | magic-writing | AI & Magic
+magic-hands | rainbow-hands | Hands
+magic-wand | magic stick, star | AI & Magic
+magic-wand-2 | magic stick, star | AI & Magic
+magic-wand-3 | magic stick, star | AI & Magic
+magnet | snap-pixel, snap | Edit
+magnifying-glass | search | Interface General
+magnifying-glass-2 | search | Interface General
+maintenance | settings, service | Filter & Settings
+make-it-pop | design | Things
+mall | store, shop, business | Building
+map | paper | Location
+map-pin | location | Location
+map-pin-flat | route | Location
+markdown |  | Edit
+marker | highlight | Edit
+marker-circle | highlight | Edit
+mask | theatre | Things
+math-basic | calc | Interface General
+math-equals | = | Interface General
+math-equals-circle |  | Interface General
+math-greater-than | > | Interface General
+math-greater-than-circle | > | Interface General
+math-less-than | < | Interface General
+math-less-than-circle | < | Interface General
+math-multiplication |  | Interface General
+math-notes | function | Interface General
+math-scientific | function | Interface General
+medal | trophy, badge, winner, win | Things
+medicine-pill |  | Things
+medicine-pill-2 | tablett | Things
+medicine-tablett | pill | Things
+megaphone | loud, speak, promote, feedback | Sound & Music
+microphone | mic, sound, podcast | Sound & Music
+microphone-off |  | Sound & Music
+minimize | window, layout | Photography & Video
+minimize-315 | arrow, shrink | Arrows
+minimize-45 | arrow, shrink | Arrows
+minus-large | remove, delete | Interface General
+minus-small | remove, delete | Interface General
+money-hand | coins, pay | Hands
+moneybag | purse, savings | Shopping & Payment
+moon | dark-mode, night | Weather
+moon-star | night | Weather
+mountain-bike |  | Things
+mouse |  | Devices & Signals
+mouse-scroll-down |  | Devices & Signals
+mouse-scroll-up |  | Devices & Signals
+mouth | kiss | Things
+multi-media | media, image-video | Photography & Video
+mute | sound-off | Sound & Music
+nailed-it |  | Things
+newspaper | News, paper | Communication
+newspaper-1 | guide, info, faq | Communication
+newspaper-2 | guide, info, faq | Communication
+newspaper-3 |  | Communication
+nfc-1 |  | Devices & Signals
+nfc-2 |  | Devices & Signals
+no-flash |  | Photography & Video
+noise-reduction |  | Photography & Video
+note-1 |  | Folders & Files
+note-2 |  | Folders & Files
+note-text |  | Folders & Files
+notebook | cover | Folders & Files
+notepad | notes | Folders & Files
+notes |  | Folders & Files
+nuclear-power-plant | radiation | Nature & Energy
+numbered-list |  | Typography
+oculus |  | Augmented Reality
+offline | disconnect, energy | Devices & Signals
+old-phone |  | Devices & Signals
+omega | special-character | Typography
+ongoing | moving | Arrows
+open-quote-1 | blockquote | Typography
+open-quote-2 | blockquote | Typography
+opt | option, key | Keyboard
+opt-alt | option alt, key | Keyboard
+orange |  | Food
+organisation | organimgram | Things
+package | delivery | Shopping & Payment
+package-add | delivery | Shopping & Payment
+package-block | delivery | Shopping & Payment
+package-ckeck | delivery | Shopping & Payment
+package-delivery |  | Shopping & Payment
+package-delivery-1 | address | Shopping & Payment
+package-delivery-2 | address | Shopping & Payment
+package-edit | delivery | Shopping & Payment
+package-in | delivery | Shopping & Payment
+package-out | return, delivery | Shopping & Payment
+package-remove | delivery | Shopping & Payment
+package-search | delivery | Shopping & Payment
+package-security | delivery | Shopping & Payment
+page-add |  | Folders & Files
+page-attachment |  | Folders & Files
+page-check | signed, document | Folders & Files
+page-cloud |  | Folders & Files
+page-cross | close, x, document, list, file | Folders & Files
+page-cross-text | close, x, document, list, file | Folders & Files
+page-edit | document | Folders & Files
+page-edit-text | document, file | Folders & Files
+page-empty |  | Folders & Files
+page-link |  | Folders & Files
+page-lock |  | Folders & Files
+page-pie-chart |  | Folders & Files
+page-search |  | Folders & Files
+page-search-lines |  | Folders & Files
+page-text |  | Folders & Files
+page-text-add |  | Folders & Files
+page-text-cloud |  | Folders & Files
+page-text-link |  | Folders & Files
+page-text-lock |  | Folders & Files
+page-text-pie-chart |  | Folders & Files
+page-text-search |  | Folders & Files
+pancakes | maple-syrup, breakfast | Food
+panorama-view |  | Augmented Reality
+paper-plane | send | Communication
+paper-plane-top-right | send | Communication
+paperclip-1 | attachment | Interface General
+paperclip-2 | attachment | Interface General
+paperclip-3 | attachment | Interface General
+parachute | airdrop | Things
+paragraph |  | Typography
+parasol | umbrella, vacation | Things
+passkeys | passkey, passwordless | Security
+passport | visa | Security
+password | lock, protection | Security
+pause |  | Sound & Music
+payment | flow, connection | Shopping & Payment
+peace |  | Things
+pencil | edit, write | Edit
+pencil-line |  | Edit
+pencil-sparkle | magic pencil, magic brush | AI & Magic
+pencil-wave |  | Edit
+people | user, person, avatar | People
+people-2 |  | People
+people-add | user-add | People
+people-add-2 | user-add | People
+people-added | user-added | People
+people-circle | user-circle, avatar, profile | People
+people-copy | members | People
+people-edit | edit-user, edit-rights, user-rights | People
+people-like | inner circle | People
+people-remove | user-remove | People
+people-remove-2 | user-remive | People
+people-versus | vs, match, 1v1 | People
+percent | sales | Shopping & Payment
+pets | paw, animal | Things
+phone | iphone, mobile | Devices & Signals
+phone-dynamic-island |  | Devices & Signals
+phone-haptic | vibration | Devices & Signals
+pickelball |  | Sports
+picture-in-picture |  | Photography & Video
+pie-chart-1 | graph, chart, statistics | Statistics & Charts
+pie-chart-2 | graph, chart, statistics | Statistics & Charts
+piggy-bank | save-money | Things
+pillow | sleep, snooze | Things
+pillow-zz | sleep, snooze | Things
+pilone | maintenance | Things
+pin |  | Interface General
+pin-circle | location | Location
+pin-flag | location | Location
+pin-location |  | Location
+pinch |  | Hands
+pizza |  | Food
+placeholder | generate | Layout
+planning | list, checklist | Interface General
+play | go | Sound & Music
+play-circle |  | Sound & Music
+playground | forms, shapes, geo | Things
+playlist |  | Sound & Music
+plugin-1 | power, adapter | Things
+plugin-2 | build | Things
+plus-large | add large | Interface General
+plus-small | add small | Interface General
+podcast-1 | broadcast, mic | Sound & Music
+podcast-2 | broadcast, mic | Sound & Music
+point-chart | dots | Statistics & Charts
+pointer | hand | Hands
+pokeball | catch | Things
+poop | spam | Things
+popcorn | movies, series | Food
+popsicle-1 | ice-cream, sweets | Food
+popsicle-2 | ice-cream, sweets | Food
+postcard-1 | address | Communication
+postcard-2 | address | Communication
+power-plant | coal, gas, factory | Nature & Energy
+printer | print | Devices & Signals
+prompt | scan-text | AI & Magic
+pull-request |  | Code
+pumpjack | oil | Nature & Energy
+push | launch, rocket | Code
+push-the-button | hot, alarm | Things
+puzzle | plugin | Things
+qm3 | room, transform, xyz, 3d | Augmented Reality
+qr-code | barcode, scan | Interface General
+quick-search | quick-menu, command-k | Interface General
+radar | location, search | Location
+rainbow |  | Nature & Energy
+rainy | rain | Weather
+rainy-light |  | Weather
+raising-hand-4-finger | hey, hello | Hands
+raising-hand-5-finger | hey, hello, high-five | Hands
+reading-list | glasses, steve-jobs | Things
+rear | front-back, change-cam, lens | Photography & Video
+rec-keyframe | rhombus | Edit
+rec-keyframe-2 | rhombus | Edit
+receipt-bill | purchase, invoice | Shopping & Payment
+receipt-check | ticket | Shopping & Payment
+receipt-check-2 | ticket | Shopping & Payment
+receipt-storno | close, remove | Shopping & Payment
+receipt-tax | discount | Shopping & Payment
+receiption-bell | concierge | Things
+record |  | Sound & Music
+remove-background |  | Photography & Video
+remove-from-basket |  | Shopping & Payment
+remove-from-basket-2 |  | Shopping & Payment
+remove-keyframe | rhombus | Edit
+remove-textstyle |  | Typography
+reorder |  | Filter & Settings
+repaint | recreate, redo | Edit
+repeat |  | Sound & Music
+request-closed |  | Code
+rescue-ring | swim-boyle, help, support | Things
+review | star-square | Interface General
+rewind |  | Sound & Music
+rewind-10s |  | Sound & Music
+rewind-15s |  | Sound & Music
+rewind-30s |  | Sound & Music
+rewind-5s |  | Sound & Music
+rewrite | re-edit, redo | Edit
+rewrite-1 | resummarize, text-edit | Edit
+rewrite-2 | write-again, text-edit | Edit
+robot |  | AI & Magic
+rocket | startup, launch | Things
+roller | scooter | Things
+rose | flower, romance, love | Nature & Energy
+rotate | rotation, x-axis | Augmented Reality
+roulette-1 | coincidence, gambling | Gaming
+roulette-2 | coincidence, gambling | Gaming
+ruler |  | Edit
+run-shortcut | slash | Code
+safe-simple | save | Security
+sandbox | playground | Code
+satellite-1 | radar, feed | Devices & Signals
+satellite-2 | radar, feed | Devices & Signals
+school | building | Building
+scissors-1 | cut | Things
+scissors-2 | cut | Things
+scratch-card |  | Gaming
+screen-capture | recording | Photography & Video
+script | paper, page, contract, file, document | Folders & Files
+script-2 | paper, page, contract, file, document | Folders & Files
+sd-card | memory-stick | Folders & Files
+search-menu | list-search | Interface General
+secret-phrase | code, private-phrase | Crypto
+send | email, paper-plane, arrow | Location
+server | data, storage | Folders & Files
+server-1 | storage, data, coins, money | Devices & Signals
+server-2 | storage, data, coins, money | Devices & Signals
+settings-gear-1 | preferences | Filter & Settings
+settings-gear-2 | preferences | Filter & Settings
+settings-gear-3 | preferences | Filter & Settings
+settings-knob |  | Filter & Settings
+settings-slider-hor |  | Filter & Settings
+settings-slider-three |  | Filter & Settings
+settings-slider-ver |  | Filter & Settings
+settings-toggle-1 |  | Filter & Settings
+settings-toggle-2 |  | Filter & Settings
+shadows |  | Photography & Video
+shaka-1 | call me, hang-ten | Hands
+shaka-2 | call me, hang-ten | Hands
+shapes-plus-x-square-circle | icon, icons, shapes, games | Interface General
+share-android |  | Interface General
+share-arrow-down | save | Arrows
+share-os |  | Interface General
+share-screen | screen-sharing | Photography & Video
+shield | security, protection | Security
+shield-break | not-secure | Security
+shield-check | security, protection | Security
+shield-check-2 | protect, security, check | Security
+shield-check-3 | check | Security
+shield-crossed | security, protection | Security
+shield-keyhole |  | Security
+shift |  | Keyboard
+ship | changelog | Code
+shopping-bag-1 |  | Shopping & Payment
+shopping-bag-2 |  | Shopping & Payment
+shopping-bag-3 |  | Shopping & Payment
+shopping-bag-4 |  | Shopping & Payment
+shopping-bag-add-2 |  | Shopping & Payment
+shopping-bag-block-2 |  | Shopping & Payment
+shopping-bag-bookmark-2 |  | Shopping & Payment
+shopping-bag-edit-2 |  | Shopping & Payment
+shopping-bag-like-1 |  | Shopping & Payment
+shopping-bag-like-2 |  | Shopping & Payment
+shovel | spade, pick | Things
+shredder | permanently | Interface General
+shuffle | random | Sound & Music
+sidebar | menu, list, window | Interface General
+sidebar-left-arrow |  | Layout
+sidebar-simple-left-square |  | Layout
+sidebar-simple-left-wide |  | Layout
+sidebar-simple-right-square |  | Layout
+sidebar-simple-right-wide |  | Layout
+sidebar-wide-left-arrow |  | Layout
+signal-tower | live, podcast | Devices & Signals
+signature | sign | Edit
+sim-card-1 |  | Folders & Files
+sim-card-2 |  | Folders & Files
+siren | alarm | Security
+sketchbook |  | Folders & Files
+skip | next | Sound & Music
+sleep | snooze, zzz | Time & Date
+slice | knife | Edit
+slide-add |  | Layout
+slide-tall-add |  | Layout
+slide-wide-add |  | Layout
+slides-tall |  | Layout
+slides-tall-add |  | Layout
+slides-wide |  | Layout
+slides-wide-add |  | Layout
+slots | slot-mashine, gambling | Gaming
+smartwatch-1 | clock, time | Devices & Signals
+smartwatch-2 | clock, time | Devices & Signals
+snow-flakes | freeze, frozen | Weather
+soccer | football, mls | Sports
+social | connection | Things
+sofa | couch, chill | Furniture & Household
+solar |  | Nature & Energy
+solar-panel | Photovoltaics, energy, electricity | Nature & Energy
+sort-arrow-up-down |  | Filter & Settings
+sound-fx | sound-effects | Sound & Music
+space | star | Things
+spacer | seperator | Typography
+sparkle | star, ai | AI & Magic
+sparkle-2 | star, magic, ai | AI & Magic
+sparkles-soft |  | AI & Magic
+sparkles-three | ai 3 stars, sparkles, ✨ | AI & Magic
+sparkles-two | ai 2 stars, sparkles, ✨ | AI & Magic
+sparkles-two-2 | ai 2 stars, sparkles, ✨ | AI & Magic
+spatial-capture |  | Augmented Reality
+speach-to-text | voice-to-text | Sound & Music
+speaker | music, sound | Devices & Signals
+split |  | Photography & Video
+square-arrow-bottom-right | resize small, box, arrow | Arrows
+square-arrow-center | resize big, box, arrow | Arrows
+square-arrow-down | download square, save | Interface General
+square-arrow-in-top-left | dock, box, arrow | Arrows
+square-arrow-out-top-left | undock, box, arrow | Arrows
+square-arrow-top-right | open, new, link, open link, box, arrow | Arrows
+square-arrow-top-right-2 | open, new, link, open link, box, arrow | Arrows
+square-behind-square-1 | copy 1, layers, pages | Interface General
+square-behind-square-2 | copy 2, layers, pages | Interface General
+square-behind-square-3 | copy 3, layers, pages | Interface General
+square-behind-square-4 | copy 4, layers, pages | Interface General
+square-behind-square-6 | layers, copy 6, pages | Interface General
+square-check | checkbox, check, checkmark, confirm | Interface General
+square-checklist | checklist box, check, list | Interface General
+square-checklist-bell | checklist box, check, list, search | Interface General
+square-checklist-magnifying-glass | checklist box, check, list, search | Interface General
+square-circle-top-right | notifications, badge | Interface General
+square-cursor | cursor box, arrow | Arrows
+square-doted-behind-square | copy, layers, pages | Interface General
+square-grid-circle | layout, grid, list, category, categories | Interface General
+square-grid-maginfying-glass | layout, grid, list, search, find, magifier | Interface General
+square-info | information, tooltip | Interface General
+square-lines | note, card, text | Interface General
+square-lines-bottom | transcription | Accessibility
+square-minus | remove, delete | Interface General
+square-placeholder |  | Interface General
+square-placeholder-dashed |  | Interface General
+square-plus | add | Interface General
+square-x | close, x, checkbox, remove | Interface General
+squized | centered, aligned | Arrows
+stage | show | Things
+stamps | collection | Things
+star | favorite, award | Interface General
+star-lines | features, favorite, award, to the moon | Interface General
+star-wand | magic | AI & Magic
+steak | t-bone, raw | Food
+steak-steam-lines | t-bone | Food
+steering-wheel | control, navigate, boot | Things
+step-back | undo | Arrows
+step-forwards | continue | Arrows
+steve-jobs | professor, innovation | People
+sticker | badge | Things
+stocks |  | Things
+stop |  | Sound & Music
+stop-circle |  | Sound & Music
+stopwatch | track | Time & Date
+storage | hdd, ssd | Devices & Signals
+store-1 |  | Building
+store-2 |  | Building
+store-3 |  | Building
+store-4 | shop, business | Building
+stores | shops, mall | Building
+strawberry | ai, dessert | Food
+streaming | live, stream | People
+strike-through |  | Typography
+studio-display | thunderbolt | Devices & Signals
+subscript |  | Typography
+subscription-star | verify | Things
+subscription-tick-1 | verify | Things
+subscription-tick-2 | verify | Things
+suitcase | luggage, case | Things
+suitcase-sticker | vacation, travel | Things
+suitcase-work | workspace | Things
+summary | summarize | Edit
+sun | light-mode, day, today | Weather
+sunrise |  | Weather
+sunrise-arrow-up |  | Weather
+sunset |  | Weather
+sunset-arrow-down |  | Weather
+superscript |  | Typography
+support |  | Things
+surfing | wave, vibe | People
+sushi | nigiri, sashime, maki | Food
+sword | action, gaming | Gaming
+table | spreedsheet, chart | Folders & Files
+tactics-1 | game-plan, prototype, play | Things
+tactics-2 | game-plan, prototype, play | Things
+tag | sale | Things
+tapas | canabes | Food
+tape |  | Devices & Signals
+target | focus, do-not-disdurb, darts | Interface General
+target-1 | zoom, crosshair | Interface General
+target-2 | zoom, crosshair | Interface General
+target-arrow | goal, aim, focus, do-not-disdurb | Interface General
+tasks | lists, todos | Interface General
+tea | cafe, coffee, vibe | Food
+teacher |  | People
+teacher-whiteboard |  | People
+teddy-bear | play | Things
+telephone | phone, contact | Communication
+telescope | deep-search, research | Things
+television | tv, monitor, video, screen, display | Devices & Signals
+television-old | tv, monitor, video, screen, display | Devices & Signals
+tennis |  | Sports
+test-tube |  | Things
+testflight | beta | Code
+text-1 |  | Typography
+text-2 |  | Typography
+text-block |  | Typography
+text-color |  | Typography
+text-edit | prompts, comment | Edit
+text-indent-left |  | Typography
+text-indent-right |  | Typography
+text-indicator |  | Typography
+text-motion | text-animation | Typography
+text-select | lollipops | Typography
+text-select-dashed | lollipops | Typography
+text-size |  | Typography
+text-to-image |  | AI & Magic
+text-to-speach |  | Sound & Music
+thermostat | temprature | Weather
+thinking-bubble-1 | thoughts | Things
+thinking-bubble-2 | thoughts | Things
+thread |  | Things
+thumb-down-curved |  | Hands
+thumb-up-curved |  | Hands
+thumbs-down | thumb, hand, no, contra | Hands
+thumbs-up | thumb, hand, yes, pro | Hands
+thumbtack | pin, location, bookmark | Interface General
+thunder | zap, flash | Weather
+ticket | admit, vip | Things
+time-flies | speed | Time & Date
+title-case |  | Typography
+toast | breakfest | Food
+todos | check, things, task | Interface General
+toggle | settings, control | Filter & Settings
+toilet-paper | wipe | Things
+toolbox |  | Edit
+toque | chefs-cap, cook | Food
+touch | tab, click | Hands
+touch-grass | nature, logout | Hands
+trading-view-candles |  | Crypto
+trading-view-line |  | Crypto
+trading-view-steps |  | Crypto
+train-front-view | tram | Things
+translate | language | Typography
+trash-can | delete, remove, garbage, waste | Interface General
+trash-can-simple | delete, remove, garbage, waste | Interface General
+trash-paper |  | Interface General
+trash-permanently | remove | Interface General
+treasure | chest | Things
+tree |  | Nature & Energy
+trending-1 | trends | Statistics & Charts
+trending-2 | trends | Statistics & Charts
+trending-3 | trends | Statistics & Charts
+trending-4 | chart | Statistics & Charts
+trending-5 | chart, analytics | Statistics & Charts
+trending-circle |  | Statistics & Charts
+triangle-exclamation | error, warning, alert | Interface General
+trophy | win, champion | Things
+truck | delivery | Shopping & Payment
+ufo | beam | Things
+umbrella-security |  | Security
+unarchiv | unbox | Interface General
+unblur |  | Photography & Video
+underline |  | Typography
+unicorn | startup, success | Things
+unlocked | unlock, private | Security
+unpin |  | Interface General
+untrash |  | Interface General
+usb | connection, connect, save, data | Devices & Signals
+usb-c | type-c | Devices & Signals
+variables | figma | Edit
+vault | safe | Security
+vector-logo | svg | Edit
+versus-circle | vs | Sports
+vertical-alignment-center |  | Typography
+vertical-alignment-left |  | Typography
+vertical-alignment-right |  | Typography
+vibe-coding-bird | laptop, work | People
+vibe-coding-star | working, home-office | People
+video | camera, movie, play | Photography & Video
+video-clip | film, movie | Photography & Video
+video-off | cam-off | Photography & Video
+video-on | cam-on | Photography & Video
+video-roll | movie | Photography & Video
+video-timeline | edit-video | Photography & Video
+video-trim |  | Photography & Video
+videos | video-playlist | Photography & Video
+vignette |  | Photography & Video
+vision-pro | goggles | Augmented Reality
+vision-pro-app | window | Augmented Reality
+visual-intelligence |  | AI & Magic
+voice-1 | wave | Sound & Music
+voice-2 | siri, wave | Sound & Music
+voice-3 | wave | Sound & Music
+voice-and-video | media | Communication
+voice-record |  | Sound & Music
+volleyball |  | Sports
+volume-down |  | Sound & Music
+volume-full | speaker, loud, sound | Sound & Music
+volume-half | speaker, loud, sound | Sound & Music
+volume-minimum | speaker, loud, sound | Sound & Music
+volume-off | sound-off | Sound & Music
+volume-up |  | Sound & Music
+wallet-1 |  | Shopping & Payment
+wallet-2 |  | Shopping & Payment
+wallet-3 |  | Shopping & Payment
+wallet-4 |  | Shopping & Payment
+wallpaper | os | Photography & Video
+wardrobe |  | Furniture & Household
+warning-sign | attention, coution | Things
+washing-machine | laundry, clean | Furniture & Household
+waste | trash-can | Things
+web3 | crypto-space, nft | Crypto
+webcam | camera, view | Devices & Signals
+wheelchair | bathroom accessible, toilet, wc | People
+whiteboard | sketch, forms | Edit
+whiteboard-1 | artboard | Statistics & Charts
+whiteboard-2 |  | Statistics & Charts
+wifi-full | spot, signal, hot spot | Devices & Signals
+wifi-no-signal | spot, signal, hot spot | Devices & Signals
+wifi-square | spot, signal, hot spot | Devices & Signals
+wifi-weak | spot, signal, hot spot | Devices & Signals
+wind | windy | Weather
+wind-power | electric-current, power, green-energy | Nature & Energy
+window | timeline, feed, posts | Interface General
+window-2 | browser, app, desktop | Interface General
+window-app | browser, app, desktop | Interface General
+window-cursor | visit page, open app | Interface General
+window-sparkle | whisper, api, app, software | AI & Magic
+wip | work, barrier | Things
+wizard-hat | magician, fantasy | AI & Magic
+world | globus, internet, web, globe | Location
+wreath | crown, laurel-leafs | Things
+write | edit-list, list | Typography
+write-1 | fountain-pen | Edit
+write-2 | fountain-pen | Edit
+writing |  | Edit
+zap | lightning, flash, thunder | Photography & Video
+zip | rar, compressed, archive | Folders & Files
+zoom-in | search-plus | Interface General
+zoom-out | search-minus | Interface General

@@ -2,24 +2,25 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, waitFor } from 'storybook/test'
 import { Button } from './Button'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from './Menu'
-import { CalendarIcon, CheckIcon, NoteIcon, PlusIcon, StintIcon } from './stories/placeholder-icons'
+import { Calendar1Icon, PlusLargeIcon, SquareCheckIcon, TextEditIcon } from './icons'
+import { StintMark } from './StintMark'
 
 function CreateMenu({ onCreate }: { readonly onCreate: (type: string) => void }) {
   return (
     <Menu>
       <MenuTrigger asChild>
-        <Button icon={<PlusIcon />} shortcut="C">
+        <Button icon={<PlusLargeIcon />} shortcut="C">
           Create
         </Button>
       </MenuTrigger>
       <MenuContent align="start">
-        <MenuItem icon={<StintIcon />} onSelect={() => onCreate('stint')}>create Stint</MenuItem>
-        <MenuItem icon={<CheckIcon />} onSelect={() => onCreate('task')}>create Task</MenuItem>
-        <MenuItem icon={<NoteIcon />} onSelect={() => onCreate('note')}>create Note</MenuItem>
-        <MenuItem icon={<CalendarIcon />} onSelect={() => onCreate('event')}>create Event</MenuItem>
+        <MenuItem icon={<StintMark />} onSelect={() => onCreate('stint')}>create Stint</MenuItem>
+        <MenuItem icon={<SquareCheckIcon />} onSelect={() => onCreate('task')}>create Task</MenuItem>
+        <MenuItem icon={<TextEditIcon />} onSelect={() => onCreate('note')}>create Note</MenuItem>
+        <MenuItem icon={<Calendar1Icon />} onSelect={() => onCreate('event')}>create Event</MenuItem>
         <MenuSeparator />
-        <MenuItem icon={<CalendarIcon />} shortcut="⌘+P" onSelect={() => onCreate('plan')}>Plan week</MenuItem>
-        <MenuItem icon={<CalendarIcon />} disabled>Import</MenuItem>
+        <MenuItem icon={<Calendar1Icon />} shortcut="⌘+P" onSelect={() => onCreate('plan')}>Plan week</MenuItem>
+        <MenuItem icon={<Calendar1Icon />} disabled>Import</MenuItem>
       </MenuContent>
     </Menu>
   )
@@ -66,5 +67,28 @@ export const ClosesOnEscape: Story = {
     await screen.findByRole('menu')
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+  },
+}
+
+export const TypeaheadJumpsToAnItem: Story = {
+  play: async ({ canvas, userEvent }) => {
+    // covers: AC-8 (typeahead)
+    await userEvent.click(canvas.getByRole('button', { name: /Create/ }))
+    await screen.findByRole('menu')
+    await userEvent.keyboard('p')
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: /Plan week/ })).toHaveAttribute('data-highlighted'))
+  },
+}
+
+export const DisabledItemIsSkipped: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    // covers: AC-8 (disabled item)
+    await userEvent.click(canvas.getByRole('button', { name: /Create/ }))
+    await screen.findByRole('menu')
+    await userEvent.keyboard('{End}')
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: /Plan week/ })).toHaveAttribute('data-highlighted'))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Import' }))
+    await expect(args.onCreate).not.toHaveBeenCalled()
+    await expect(screen.getByRole('menu')).toBeInTheDocument()
   },
 }

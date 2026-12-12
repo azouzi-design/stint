@@ -4,7 +4,7 @@ import { expect, screen, waitFor } from 'storybook/test'
 import { Button } from './Button'
 import { PopupShell } from './PopupShell'
 import { SegmentedControl } from './SegmentedControl'
-import { CalendarIcon, CloseIcon, PlusIcon } from './stories/placeholder-icons'
+import { Calendar1Icon, CrossLargeIcon, PlusLargeIcon } from './icons'
 
 // The spec's happy path: Tab through a Button, a SegmentedControl and a PopupShell.
 function KeyboardTour() {
@@ -12,7 +12,7 @@ function KeyboardTour() {
   const [open, setOpen] = useState(false)
   return (
     <div className="flex items-center gap-8 bg-muted p-12">
-      <Button icon={<PlusIcon />} shortcut="C">Create</Button>
+      <Button icon={<PlusLargeIcon />} shortcut="C">Create</Button>
       <SegmentedControl
         aria-label="View"
         value={view}
@@ -26,9 +26,9 @@ function KeyboardTour() {
         open={open}
         onOpenChange={setOpen}
         trigger={<Button>Open popup</Button>}
-        icon={<CalendarIcon />}
+        icon={<Calendar1Icon />}
         title="Event"
-        closeIcon={<CloseIcon />}
+        closeIcon={<CrossLargeIcon />}
       />
     </div>
   )

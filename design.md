@@ -21,7 +21,7 @@ A quiet, light, neutral calendar. Near white surfaces on a light gray canvas, ne
 - Components in `src/ui/` use **semantic tokens only**: no primitives (`neutral-*`), no raw hex, rgb, oklch or px values, no arbitrary `[...]` classes. This keeps a dark theme a values swap. Check (must find nothing):
   `find src/ui -name '*.ts*' ! -name '*.stories.tsx' -print0 | xargs -0 grep -En '#[0-9a-fA-F]{3,8}\b|rgb\(|oklch\(|[0-9]+px|\[[^]]*\]|neutral-'`
 - Every control is a real `button`, input or Radix part, reachable by Tab, with the focus glow on `:focus-visible`.
-- Icons come in as a `ReactNode` slot until the Central icon set lands (feature 7). Stories use `src/ui/stories/placeholder-icons.tsx`, never shipped code.
+- Icons come in as a `ReactNode` slot, filled with the Central icon components from `src/ui/icons/` (see Icons).
 - Merge classes with `cn()` from `@/lib/utils`; it knows the v2 size, radius and shadow names.
 
 ## Units
@@ -146,7 +146,9 @@ Figma's buttons draw a slightly lighter shadow (`0 1px 1px` at 3%); code uses `s
 
 ## Icons
 
-Icons color with `currentColor`, default `text-icon` (`inverse-foreground` on inverse). Sizes:
+Icons are the Central set (Figma file `facryGE2Xiq81vS46Jptbt`, canvas `7:118`), generated into `src/ui/icons/` as one typed component per icon, for example `<Calendar1Icon size={16} />` (import from `@/ui/icons`). Never draw an SVG by hand and never edit a generated file.
+
+Icons color with `currentColor`, default `text-icon` (`inverse-foreground` on inverse). Allowed sizes (any other number is a type error), default 16:
 
 | Size | Where |
 |---|---|
@@ -155,8 +157,26 @@ Icons color with `currentColor`, default `text-icon` (`inverse-foreground` on in
 | 16 | controls, fields |
 | 18 | popup title |
 | 20 | Stint bar logomark |
+| 24 | Central's native size, large empty states |
 
-Decorative icons are hidden from screen readers. An icon only button always has an `aria-label` (required in `IconButton`'s type).
+**Stroke.** Every icon is drawn in a 24 unit box with a 2 unit stroke, so the stroke scales with the size: `size / 12` px (24 gives 2, 20 gives 1.67, 16 gives 1.33, 12 gives 1). Joins are round. Only the Central style `stroke=2, radius=1, join=round` is used.
+
+**Outline and filled.** Outline is the default. Use `filled` for an on or done state (a pressed heart, a checked box, a done mark), the way the Figma design does. Filled icons are solid shapes with no stroke.
+
+**Accessibility.** An icon with no `aria-label` is hidden from screen readers (`aria-hidden`). Give it an `aria-label` only when it carries meaning on its own. An icon only button always has an `aria-label` (required in `IconButton`'s type).
+
+**The Stint logomark** is not a Central icon. `StintMark` (`src/ui/StintMark.tsx`) is written by hand from the Figma frame `logomark-stint`, takes the same `size`, color and accessibility props as an icon, and is never touched by sync.
+
+### Adding an icon
+
+1. Search the name index, never open it whole: `grep -i clock src/ui/icons/central-index.txt` (lines are `name | aliases | category`).
+2. Add `{ "name": "<name>" }` to `src/ui/icons/icons.manifest.json` (`componentName` only if the name starts with a digit; `was` for the old pixel icon it replaces).
+3. Run `npm run icons:sync`. It needs `FIGMA_TOKEN` (a read only "File content" token) in `.env.local`. Tokens expire; a 403 means make a new one.
+4. Commit the generated files. Add nothing else: no manual edits, no SVG.
+
+A sync run prints a note for any icon whose Figma shape has a square or butt cap; it is drawn round, so look at it once.
+
+**Rule for the AI:** never call Figma metadata or design tools on the Central icon page (it is 5.8 MB). Find icons with `grep` on `central-index.txt` and add them through the manifest and sync only.
 
 ## Components (`src/ui/`)
 
