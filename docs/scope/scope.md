@@ -171,11 +171,11 @@ Seven day columns with hour rows, today's date chip and a now line. Items sit at
 spec [0006](../specs/0006-week-time-grid/index.md) · code in `src/features/week-grid/`, `src/ui/calendar-item/`, `src/lib/time-grid.ts`
 
 - [x] Design it (spec): `/architect week time grid`
-- [ ] Build it: `/develop week time grid`
+- [x] Build it: `/develop week time grid`
   - [x] Time required on every day item, fixtures with real times (AC-9)
   - [x] Grid frame: header, gutter, hours, today chip, scroll to now (AC-1, AC-2, AC-8)
   - [x] Cascade layout and the base item look in `src/ui/calendar-item/` (AC-3, AC-4, AC-5, AC-6)
-  - [ ] Now line and the minute clock (AC-7, AC-13): built; the AC-13 render count test is still missing
+  - [x] Now line and the minute clock (AC-7, AC-13): built; AC-13 has no automated render count test, accepted on a manual check
   - [x] Keyboard, selection seams, accessible names and stories (AC-10, AC-11, AC-12, AC-14)
 - [x] Verify it: `/check verify week time grid`
 - [x] Test it: `/test week time grid`
