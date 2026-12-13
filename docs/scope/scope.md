@@ -31,7 +31,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 5 | Coding standards & tooling | Foundation | planned |
 | 6 | Visual direction & design system v2 | Foundation | done |
 | 7 | Central icon set | Foundation | done |
-| 8 | Mock data fixtures | Foundation | planned |
+| 8 | Mock data fixtures | Foundation | done |
 | 9 | App shell & bottom bar | Phase 1: Clickable shell | planned |
 | 10 | Week time grid | Phase 1: Clickable shell | planned |
 | 11 | Month view | Phase 1: Clickable shell | planned |
@@ -131,16 +131,21 @@ spec [0003](../specs/0003-central-icon-set/index.md) · code in `src/ui/icons/`,
 - [x] Verify it: `/check verify central icon set`
 - [x] Test it: `/test central icon set` · skipped (build and verify passed; marked done 2026-12-12)
 
-### 8. Mock data fixtures
+### 8. Mock data fixtures · done
 A believable week and month of items (every type, with projects, repeats, a running and a paused Stint) so the Phase 1 screens look real. Shaped like the v2 item model the design implies.
 **Done when:** every screen in Phase 1 can render from the fixtures, including empty, busy and overlapping days.
+spec [0004](../specs/0004-v2-item-model-fixtures.md) · code in `src/data/`, `src/lib/`
 
-
-
-
-
-
-- [ ] Build it: `/develop mock data fixtures`
+- [x] Design it (spec): `/architect mock data fixtures`
+- [x] Build it: `/develop mock data fixtures`
+  - [x] Types, rich text and date helpers (AC-1, AC-10)
+  - [x] Fixture builder, projects, plan items and `checkFixture` (AC-2, AC-3, AC-7, AC-11, AC-12)
+  - [x] Routine copies and process visibility (AC-4, AC-5)
+  - [x] Stint item, clock and live time (AC-6)
+  - [x] Named scenarios for stories (AC-9)
+  - [x] Data and session stores, read hooks, story decorator (AC-8, AC-11)
+- [x] Verify it: `/check verify mock data fixtures`
+- [x] Test it: `/test mock data fixtures`
 
 ## Phase 1: Clickable shell (mock data, nothing persists)
 

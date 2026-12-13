@@ -40,6 +40,8 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
+          // Fixed zone with two clock changes a year, so date tests mean the same everywhere (spec 0004).
+          env: { TZ: 'Europe/Paris' },
           include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
         },
       },
