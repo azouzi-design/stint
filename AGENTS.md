@@ -79,6 +79,7 @@ MCP servers: Supabase (recommended, read only), Sentry (recommended), Cloudflare
 ## Context files
 
 - [src/data/AGENTS.md](src/data/AGENTS.md): the v2 item model, fixtures, stores and read hooks (spec 0004)
+- [src/features/week-grid/AGENTS.md](src/features/week-grid/AGENTS.md): the week time grid, its pure helpers and keyboard rules (spec 0006)
 - [scripts/icons/AGENTS.md](scripts/icons/AGENTS.md): the Figma to React icon sync script, its rules and tests
 - [prototype/AGENTS.md](prototype/AGENTS.md): the live MVP sandbox; its own run, data and icon rules, throwaway code bar
 
