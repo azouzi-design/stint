@@ -15,7 +15,7 @@ function stored(ruleDate: string, overrides: Partial<RoutineItem> = {}): Routine
     text: 'Stretch',
     done: true,
     repeat: 'daily',
-    startMin: null,
+    startMin: 0,
     ruleId: 'r1',
     ruleDate,
     ...overrides,

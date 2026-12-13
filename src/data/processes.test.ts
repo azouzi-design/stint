@@ -14,7 +14,7 @@ function process(overrides: Partial<ProcessItem> = {}): ProcessItem {
     doneOn: null,
     pauses: [],
     rank: null,
-    startMin: null,
+    startMin: 0,
     ...overrides,
   }
 }

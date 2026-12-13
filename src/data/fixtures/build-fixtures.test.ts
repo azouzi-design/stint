@@ -132,6 +132,16 @@ describe.each(NOWS.map((now) => [label(now), now] as const))('buildFixtures for 
   })
 })
 
+describe('day items need a time', () => {
+  it('reports a day task with no time', () => {
+    const base = buildFixtures(new Date(2026, 11, 13, 12, 0))
+    const untimed = { type: 'task', id: 'x', order: 1, projectId: null, placement: { kind: 'day', date: '2026-12-14' }, text: 'x', done: false, startMin: null }
+    // A deliberately wrong item, built outside the types, to prove the check still catches it.
+    const broken: Fixture = { ...base, items: [...base.items, untimed as unknown as Item] }
+    expect(checkFixture(broken).some((problem) => problem.includes('needs a time'))).toBe(true)
+  })
+})
+
 describe('stint option', () => {
   const now = new Date(2026, 11, 13, 12, 0)
 

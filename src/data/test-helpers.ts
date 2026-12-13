@@ -18,14 +18,15 @@ export function rule(overrides: Partial<RoutineRule> = {}): RoutineRule {
     projectId: null,
     startDate: '2026-12-01',
     endDate: null,
-    startMin: null,
+    startMin: 0,
     skip: [],
     ...overrides,
   }
 }
 
 /** A task on a day for tests. */
-export function task(id: string, date: string, overrides: Partial<TaskItem> = {}): TaskItem {
+export function task(id: string, date: string, overrides: { readonly startMin?: number } & Partial<Omit<TaskItem, 'placement' | 'startMin'>> = {}): TaskItem {
+  const { startMin = 0, ...rest } = overrides
   return {
     type: 'task',
     id,
@@ -34,8 +35,8 @@ export function task(id: string, date: string, overrides: Partial<TaskItem> = {}
     placement: { kind: 'day', date },
     text: id,
     done: false,
-    startMin: null,
-    ...overrides,
+    startMin,
+    ...rest,
   }
 }
 

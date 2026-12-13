@@ -24,23 +24,14 @@ function process(id: string, start: string, overrides: Partial<ProcessItem> = {}
     doneOn: null,
     pauses: [],
     rank: null,
-    startMin: null,
+    startMin: 0,
     ...overrides,
   }
 }
 
-function note(id: string, placement: NoteItem['placement'], overrides: Partial<NoteItem> = {}): NoteItem {
-  return {
-    type: 'note',
-    id,
-    order: 1000,
-    projectId: null,
-    placement,
-    title: id,
-    body: { type: 'doc' },
-    startMin: null,
-    ...overrides,
-  }
+function note(id: string, placement: NoteItem['placement'], startMin: number | null = null): NoteItem {
+  const base = { type: 'note', id, order: 1000, projectId: null, title: id, body: { type: 'doc' } } as const
+  return placement.kind === 'day' ? { ...base, placement, startMin: startMin ?? 0 } : { ...base, placement, startMin: null }
 }
 
 const state = (items: readonly Item[], rules = [rule({ startDate: '2026-12-20' })]) => ({ items, rules })
@@ -66,19 +57,19 @@ describe('selectItemsInRange', () => {
     expect(shown).toEqual(['2026-12-10', '2026-12-11', '2026-12-12'])
   })
 
-  it('sorts untimed first, then by start minute, then by order and id', () => {
+  it('sorts by start minute, then by order and id', () => {
     const items = [
       task('late', '2026-12-02', { startMin: 900 }),
-      task('untimed-b', '2026-12-02', { order: 2000 }),
+      task('same-b', '2026-12-02', { order: 2000, startMin: 0 }),
       task('early', '2026-12-02', { startMin: 480 }),
-      task('untimed-a', '2026-12-02', { order: 1000 }),
-      task('untimed-a2', '2026-12-02', { order: 1000 }),
+      task('same-a', '2026-12-02', { order: 1000 }),
+      task('same-a2', '2026-12-02', { order: 1000 }),
     ]
     const ids = selectItemsInRange(state(items), '2026-12-02', '2026-12-02', '2026-12-13').get('2026-12-02')?.map((i) => i.id)
-    expect(ids).toEqual(['untimed-a', 'untimed-a2', 'untimed-b', 'early', 'late'])
+    expect(ids).toEqual(['same-a', 'same-a2', 'same-b', 'early', 'late'])
   })
 
-  it('puts ranked processes before unranked, then by start date, after other untimed items', () => {
+  it('puts ranked processes before unranked, then by start date, after other items at the same time', () => {
     const items = [
       process('unranked-new', '2026-12-11'),
       process('unranked-old', '2026-12-09'),
@@ -116,7 +107,7 @@ describe('selectPlanItems', () => {
   it('returns one week or month, goals then notes then backlog', () => {
     const weekPlan = (key: string) => ({ kind: 'plan', scope: 'week', key }) as const
     const items: readonly Item[] = [
-      { ...task('t', 'x'), placement: { ...weekPlan('2026-12-07'), section: 'backlog' } },
+      { ...task('t', 'x'), placement: { ...weekPlan('2026-12-07'), section: 'backlog' }, startMin: null },
       note('n', { ...weekPlan('2026-12-07'), section: 'notes' }),
       {
         type: 'goal',
@@ -140,6 +131,7 @@ describe('selectStintTasks', () => {
       ...task(id, 'x'),
       order,
       placement: { kind: 'stint', stintId },
+      startMin: null,
     })
     const items = [inStint('b', 's1', 2000), inStint('a', 's1', 1000), inStint('c', 's2', 1000)]
     expect(selectStintTasks(state(items), 's1').map((t) => t.id)).toEqual(['a', 'b'])

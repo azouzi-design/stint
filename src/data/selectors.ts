@@ -21,7 +21,7 @@ export interface ItemsState {
 
 const UNRANKED = Number.MAX_SAFE_INTEGER
 
-/** The start minute of any item that has one; null for untimed items and for goals. */
+/** The start minute of any item that has one; null for backlog tasks, a Stint's tasks, Plan notes and goals. */
 export function startMinOf(item: Item): Minutes | null {
   return 'startMin' in item ? item.startMin : null
 }
@@ -31,11 +31,11 @@ function compareText(a: string, b: string): number {
 }
 
 /**
- * Orders one day: by start minute (untimed first), then processes after other items and ranked
+ * Orders one day: by start minute, then processes after other items and ranked
  * before unranked (then by start date), then by `order`, then by `id`.
  */
 export function compareDayItems(a: Item, b: Item): number {
-  const byStart = (startMinOf(a) ?? -1) - (startMinOf(b) ?? -1)
+  const byStart = (startMinOf(a) ?? 0) - (startMinOf(b) ?? 0)
   if (byStart !== 0) return byStart
   const aProcess = a.type === 'process'
   const bProcess = b.type === 'process'

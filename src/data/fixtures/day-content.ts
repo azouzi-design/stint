@@ -28,7 +28,7 @@ export type DaySpec =
   | {
       readonly type: 'task'
       readonly text: string
-      readonly start?: Minutes
+      readonly start: Minutes
       readonly done?: boolean
       readonly project?: string
     }
@@ -36,7 +36,7 @@ export type DaySpec =
       readonly type: 'note'
       readonly title: string
       readonly body: readonly string[]
-      readonly start?: Minutes
+      readonly start: Minutes
       readonly project?: string
     }
   | { readonly type: 'reminder'; readonly text: string; readonly start: Minutes; readonly project?: string }
@@ -81,9 +81,9 @@ export function dayItems(
           notes: null,
         }
       case 'task':
-        return { ...base, type: 'task', text: spec.text, done: spec.done ?? false, startMin: spec.start ?? null }
+        return { ...base, type: 'task', text: spec.text, done: spec.done ?? false, startMin: spec.start }
       case 'note':
-        return { ...base, type: 'note', title: spec.title, body: richText(...spec.body), startMin: spec.start ?? null }
+        return { ...base, type: 'note', title: spec.title, body: richText(...spec.body), startMin: spec.start }
       case 'reminder':
         return { ...base, type: 'reminder', text: spec.text, startMin: spec.start }
       default: {
@@ -108,15 +108,16 @@ export const BUSY_DAY: readonly DaySpec[] = [
     link: 'https://example.com/call/customer',
   },
   { type: 'task', text: 'Send the recap', start: at(15), project: 'proj-product' },
-  { type: 'task', text: 'Book the venue', project: 'proj-home' },
+  { type: 'task', text: 'Book the venue', start: at(11, 30), project: 'proj-home' },
   { type: 'reminder', text: 'Pick up the parcel', start: at(17, 30), project: 'proj-home' },
   {
     type: 'note',
     title: 'Retro notes',
     body: ['What went well: the handoff was calm.', 'To try next time: a shorter agenda.'],
+    start: at(18),
     project: 'proj-product',
   },
-  { type: 'task', text: 'Refill the printer paper' },
+  { type: 'task', text: 'Refill the printer paper', start: at(15, 10) },
 ]
 
 /** A day where four blocks overlap, and an event and a reminder start at the same minute. */
@@ -127,14 +128,14 @@ export const OVERLAP_DAY: readonly DaySpec[] = [
   { type: 'stint', title: 'Deep work', start: at(10, 30), end: at(11, 30), focused: 52, project: 'proj-writing' },
   { type: 'event', title: 'Planning', start: at(14), end: at(15), project: 'proj-product' },
   { type: 'reminder', text: 'Send the agenda', start: at(14), project: 'proj-product' },
-  { type: 'task', text: 'Share the notes afterwards' },
+  { type: 'task', text: 'Share the notes afterwards', start: at(15, 30) },
 ]
 
 /** Five light items for a day that should look full next to the others. */
 export const FILLER_DAY: readonly DaySpec[] = [
   { type: 'event', title: 'Quick sync', start: at(11), end: at(11, 30), project: 'proj-product' },
   { type: 'task', text: 'Clear the inbox', start: at(13, 30) },
-  { type: 'task', text: 'Read one article', project: 'proj-writing' },
+  { type: 'task', text: 'Read one article', start: at(15), project: 'proj-writing' },
   { type: 'reminder', text: 'Stretch break', start: at(16) },
   { type: 'task', text: 'Plan tomorrow', start: at(17, 30), project: 'proj-product' },
 ]
@@ -146,7 +147,7 @@ export function everydaySpecs(weekday: number, dayOfMonth: number): readonly Day
       case 1:
         return [
           { type: 'event', title: 'Planning check in', start: at(10), end: at(10, 45), project: 'proj-product' },
-          { type: 'task', text: 'Review the week plan', project: 'proj-product' },
+          { type: 'task', text: 'Review the week plan', start: at(9), project: 'proj-product' },
         ]
       case 2:
         return [
@@ -169,7 +170,7 @@ export function everydaySpecs(weekday: number, dayOfMonth: number): readonly Day
       case 4:
         return [
           { type: 'event', title: 'Design review', start: at(14), end: at(15, 30), project: 'proj-product' },
-          { type: 'task', text: 'Answer the open comments', project: 'proj-product' },
+          { type: 'task', text: 'Answer the open comments', start: at(11), project: 'proj-product' },
         ]
       case 5:
         return [
@@ -178,7 +179,7 @@ export function everydaySpecs(weekday: number, dayOfMonth: number): readonly Day
         ]
       case 6:
         return [
-          { type: 'task', text: 'Water the plants', project: 'proj-home' },
+          { type: 'task', text: 'Water the plants', start: at(9, 30), project: 'proj-home' },
           { type: 'reminder', text: 'Call a friend', start: at(11), project: 'proj-home' },
         ]
       default:
@@ -192,12 +193,13 @@ export function everydaySpecs(weekday: number, dayOfMonth: number): readonly Day
             type: 'note',
             title: 'An idea worth keeping',
             body: ['Show the week before the month.', 'People plan in weeks, then zoom out.'],
+            start: at(15),
             project: 'proj-writing',
           },
         ] as const)
       : []),
     ...(dayOfMonth === 10
-      ? ([{ type: 'task', text: 'Wrap up the old pilot', project: 'proj-archive' }] as const)
+      ? ([{ type: 'task', text: 'Wrap up the old pilot', start: at(13), project: 'proj-archive' }] as const)
       : []),
   ]
   return [...byWeekday, ...extras]
@@ -283,6 +285,8 @@ export interface ProcessSpec {
   readonly text: string
   readonly progress: number
   readonly start: DateKey
+  /** The time of day the process shows at. */
+  readonly startMin: Minutes
   readonly doneOn?: DateKey
   readonly pauses?: ProcessItem['pauses']
   readonly rank?: number
@@ -302,6 +306,6 @@ export function processItem(spec: ProcessSpec, order: number): ProcessItem {
     doneOn: spec.doneOn ?? null,
     pauses: spec.pauses ?? [],
     rank: spec.rank ?? null,
-    startMin: null,
+    startMin: spec.startMin,
   }
 }

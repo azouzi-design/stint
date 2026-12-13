@@ -39,11 +39,15 @@ function itemProblems(item: Item, fixture: Fixture, rules: ReadonlyMap<string, R
     if (stint === undefined) problems.push(`${label}: stint ${placement.stintId} does not exist`)
   }
 
-  if ('startMin' in item && item.startMin !== null) {
-    if (!Number.isInteger(item.startMin) || item.startMin < 0 || item.startMin > 1439) {
-      problems.push(`${label}: startMin ${item.startMin} is outside 0 to 1439`)
+  if ('startMin' in item) {
+    if (item.startMin === null) {
+      if (placement.kind === 'day') problems.push(`${label}: a day item needs a time`)
+    } else {
+      if (!Number.isInteger(item.startMin) || item.startMin < 0 || item.startMin > 1439) {
+        problems.push(`${label}: startMin ${item.startMin} is outside 0 to 1439`)
+      }
+      if (placement.kind !== 'day') problems.push(`${label}: only day items have a startMin`)
     }
-    if (placement.kind !== 'day') problems.push(`${label}: only day items have a startMin`)
   }
 
   switch (item.type) {

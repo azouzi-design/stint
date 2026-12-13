@@ -65,22 +65,31 @@ export interface StintItem extends BaseItem {
   readonly notes: RichText | null
 }
 
-export interface TaskItem extends BaseItem {
+interface TaskFields extends BaseItem {
   readonly type: 'task'
-  readonly placement: DayPlacement | PlanPlacement<'backlog'> | StintPlacement
   readonly text: string
   readonly done: boolean
-  readonly startMin: Minutes | null
 }
 
-export interface NoteItem extends BaseItem {
+/** A task on a day always has a time; a backlog task or a Stint's task has none. */
+export type TaskItem = TaskFields &
+  (
+    | { readonly placement: DayPlacement; readonly startMin: Minutes }
+    | { readonly placement: PlanPlacement<'backlog'> | StintPlacement; readonly startMin: null }
+  )
+
+interface NoteFields extends BaseItem {
   readonly type: 'note'
-  readonly placement: DayPlacement | PlanPlacement<'notes'>
   readonly title: string
   readonly body: RichText
-  /** Null in the Plan panel. */
-  readonly startMin: Minutes | null
 }
+
+/** A note on a day always has a time; a Plan note has none. */
+export type NoteItem = NoteFields &
+  (
+    | { readonly placement: DayPlacement; readonly startMin: Minutes }
+    | { readonly placement: PlanPlacement<'notes'>; readonly startMin: null }
+  )
 
 export interface RoutineItem extends BaseItem {
   readonly type: 'routine'
@@ -88,7 +97,7 @@ export interface RoutineItem extends BaseItem {
   readonly text: string
   readonly done: boolean
   readonly repeat: RepeatKind
-  readonly startMin: Minutes | null
+  readonly startMin: Minutes
   readonly ruleId: string
   /** The date this copy was scheduled for; stays the same when the copy is moved to another day. */
   readonly ruleDate: DateKey
@@ -111,7 +120,7 @@ export interface ProcessItem extends BaseItem {
   readonly doneOn: DateKey | null
   readonly pauses: readonly PauseRange[]
   readonly rank: number | null
-  readonly startMin: Minutes | null
+  readonly startMin: Minutes
 }
 
 export interface ReminderItem extends BaseItem {
@@ -158,7 +167,7 @@ export interface RoutineRule {
   readonly startDate: DateKey
   /** Inclusive; null repeats forever. */
   readonly endDate: DateKey | null
-  readonly startMin: Minutes | null
+  readonly startMin: Minutes
   readonly skip: readonly DateKey[]
 }
 

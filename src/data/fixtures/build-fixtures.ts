@@ -145,7 +145,7 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
       projectId: null,
       startDate: addDaysToKey(rangeStart, 4),
       endDate: null,
-      startMin: null,
+      startMin: at(8, 15),
       skip: [emptyDay],
     },
     {
@@ -250,12 +250,13 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
     const office = afterEmpty(addDaysToKey(today, -6))
     const trip = afterEmpty(addDaysToKey(today, -7))
     return [
-      { id: 'proc-learn', text: 'Learn the new design tool', progress: 40, start: learn, rank: 1, project: 'proj-product' },
+      { id: 'proc-learn', text: 'Learn the new design tool', progress: 40, start: learn, startMin: at(9), rank: 1, project: 'proj-product' },
       {
         id: 'proc-read',
         text: 'Read the research backlog',
         progress: 20,
         start: read,
+        startMin: at(10, 30),
         pauses: [{ from: addDaysToKey(read, 1), to: addDaysToKey(read, 2) }],
         project: 'proj-research',
       },
@@ -264,6 +265,7 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
         text: 'Set up the home office',
         progress: 100,
         start: office,
+        startMin: at(13),
         doneOn: laterOf(office, afterEmpty(addDaysToKey(today, -3))),
         rank: 2,
         project: 'proj-home',
@@ -273,6 +275,7 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
         text: 'Plan the summer trip',
         progress: 60,
         start: trip,
+        startMin: at(17),
         pauses: [{ from: laterOf(addDaysToKey(trip, 1), addDaysToKey(today, -2)), to: null }],
       },
     ]

@@ -74,3 +74,8 @@ export function useNotes(): readonly NoteItem[] {
 export function useUser(): User | null {
   return useSessionStore((state) => state.user)
 }
+
+/** The current day, moved at midnight by the app's midnight timer. */
+export function useToday(): DateKey {
+  return useSessionStore((state) => state.today)
+}
