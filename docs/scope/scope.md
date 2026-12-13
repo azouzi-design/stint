@@ -33,7 +33,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 7 | Central icon set | Foundation | done |
 | 8 | Mock data fixtures | Foundation | done |
 | 9 | App shell & bottom bar | Phase 1: Clickable shell | done |
-| 10 | Week time grid | Phase 1: Clickable shell | planned |
+| 10 | Week time grid | Phase 1: Clickable shell | in-progress |
 | 11 | Month view | Phase 1: Clickable shell | planned |
 | 12 | View switcher & mini calendar | Phase 1: Clickable shell | planned |
 | 13 | Create menu on the grid | Phase 1: Clickable shell | planned |
@@ -165,16 +165,20 @@ code in `src/app/` (shell, view, shortcuts)
 - [x] Verify it: `/check verify app shell & bottom bar`
 - [x] Test it: `/test app shell & bottom bar`
 
-### 10. Week time grid · needs a decision
+### 10. Week time grid · in-progress
 Seven day columns with hour rows, today's date chip and a now line. Items sit at their time: events and Stints as blocks as tall as their length, short items as compact rows, all handling overlaps.
 **Done when:** a week of fixtures renders like the Figma week view, the grid scrolls to the current hour, and overlapping items stay readable.
+spec [0006](../specs/0006-week-time-grid/index.md) · code in `src/features/week-grid/`, `src/ui/calendar-item/`, `src/lib/time-grid.ts`
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect week time grid`
+- [x] Design it (spec): `/architect week time grid`
+- [ ] Build it: `/develop week time grid`
+  - [x] Time required on every day item, fixtures with real times (AC-9)
+  - [x] Grid frame: header, gutter, hours, today chip, scroll to now (AC-1, AC-2, AC-8)
+  - [x] Cascade layout and the base item look in `src/ui/calendar-item/` (AC-3, AC-4, AC-5, AC-6)
+  - [ ] Now line and the minute clock (AC-7, AC-13): built; the AC-13 render count test is still missing
+  - [x] Keyboard, selection seams, accessible names and stories (AC-10, AC-11, AC-12, AC-14)
+- [ ] Verify it: `/check verify week time grid`
+- [ ] Test it: `/test week time grid`
 
 ### 11. Month view · needs a decision
 Day cards for the month with their first few items, `+N items` for the rest, and greyed days outside the month.

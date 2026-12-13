@@ -310,6 +310,9 @@ export const StrictModeLifecycle: Story = {
 
 export const TabOrder: Story = {
   play: async ({ canvas, userEvent }) => {
+    // The week grid is one Tab stop, so the first Tab lands inside it.
+    await userEvent.tab()
+    await expect(canvas.getByRole('region', { name: /^Week of/ }).contains(document.activeElement)).toBe(true)
     const names = ['Calendar', /Dec 2026/, /Start a Stint/, /^Stats/, /^Plan/, /Account menu/]
     for (const name of names.slice(1)) {
       await userEvent.tab()

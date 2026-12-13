@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-13
 **Status**: Accepted
+**Amended by**: [0006](0006-week-time-grid/index.md): a time (`startMin`) is now required on every item placed on a day; `null` only in the Plan panel or inside a Stint.
 
 ## Summary
 

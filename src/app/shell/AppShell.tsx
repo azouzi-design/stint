@@ -20,7 +20,7 @@ export function AppShell({ calendar, sidePanel, bottomBar, overlay }: AppShellPr
           id={MAIN_ID}
           tabIndex={-1}
           aria-label="Calendar"
-          className="min-w-0 flex-1 overflow-auto rounded-12 bg-background outline-hidden focus-visible:shadow-focus"
+          className="relative min-w-0 flex-1 overflow-auto rounded-12 bg-background outline-hidden focus-visible:shadow-focus"
         >
           {calendar}
         </main>

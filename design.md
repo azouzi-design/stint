@@ -229,6 +229,15 @@ The page frame (spec 0005, Figma `Weekly View` `2614:13653`). Code in `src/app/s
 - **Notes overlay**: a modal dialog on a `inverse` 20% veil, `animate-popup-in`.
 - Below 768 px the desktop shell still renders until the phone day list (feature 21).
 
+## Week grid
+
+The week view (spec 0006) lives in `src/features/week-grid/`; the base item look is `CalendarBlock` and `CalendarRow` in `src/ui/calendar-item/`.
+
+- Sizes in design px at the 14 px root: 88 per hour, 60 gutter, 48 header, rows 20, notes 40, 4 between stacked items, 16 per overlap level (at most 3). Tokens `--grid-hour`, `--grid-gutter`, `--grid-header`, `--grid-row` in `src/index.css`; the same numbers live in `src/lib/time-grid.ts` and a test keeps them equal.
+- An item is a block (events, Stints: as tall as their length, 20 at least), a 20 tall row (tasks, routines, processes, reminders) or a 40 tall note. Fill is the project's `-tint`, `muted` without a project. The top 20 px of a block, and all of a row or note, is its title line, and no later item ever covers it.
+- The now line is a `border` hairline across the week with a `foreground` segment and tick over today's column, drawn under the items. The gutter shows the exact time in bold.
+
+
 ## Known accessibility exceptions
 
 Chosen on purpose to match Figma (spec 0002), and revisited before public cutover (feature 33):

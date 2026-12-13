@@ -1,6 +1,6 @@
 // Story and test helpers: boot the view store from an in memory history, so a story never touches the real address bar.
 import { fixtureLoader } from '@/data/story-fixture'
-import { busyDay } from '@/data/fixtures/scenarios'
+import { busyDay, type Scenario } from '@/data/fixtures/scenarios'
 import { createMemoryHistory } from '../view/history-adapter'
 import { startUrlSync } from '../view/url-sync'
 
@@ -9,10 +9,13 @@ type MemoryHistory = ReturnType<typeof createMemoryHistory>
 const current: { stop: () => void; history: MemoryHistory } = { stop: () => undefined, history: createMemoryHistory() }
 
 /** A Storybook loader: loads the busy fixture (today is Wed 16 Dec 2026), then boots the view from `search`. */
-export const bootShell =
-  (search = '') =>
+export const bootShell = (search = '') => bootScenario(busyDay, search)
+
+/** A Storybook loader: loads one scenario with today fixed at Wed 16 Dec 2026, then boots the view from `search`. */
+export const bootScenario =
+  (scenario: Scenario, search = '') =>
   () => {
-    fixtureLoader(busyDay)()
+    fixtureLoader(scenario)()
     current.stop()
     current.history = createMemoryHistory(search)
     current.stop = startUrlSync(current.history)

@@ -169,6 +169,14 @@ html {
   width: clamp(var(--container-stint-bar-min), calc(100% - calc(472rem / 14)), var(--container-stint-bar));
 }
 
+/* The week grid's sizes (spec 0006). `src/lib/time-grid.ts` holds the same numbers, a unit test keeps them equal. */
+:root {
+  --grid-hour: calc(88rem / 14);
+  --grid-gutter: calc(60rem / 14);
+  --grid-header: calc(48rem / 14);
+  --grid-row: calc(20rem / 14);
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);
