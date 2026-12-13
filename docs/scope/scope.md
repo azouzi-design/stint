@@ -32,7 +32,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 6 | Visual direction & design system v2 | Foundation | done |
 | 7 | Central icon set | Foundation | done |
 | 8 | Mock data fixtures | Foundation | done |
-| 9 | App shell & bottom bar | Phase 1: Clickable shell | planned |
+| 9 | App shell & bottom bar | Phase 1: Clickable shell | done |
 | 10 | Week time grid | Phase 1: Clickable shell | planned |
 | 11 | Month view | Phase 1: Clickable shell | planned |
 | 12 | View switcher & mini calendar | Phase 1: Clickable shell | planned |
@@ -149,16 +149,21 @@ spec [0004](../specs/0004-v2-item-model-fixtures.md) · code in `src/data/`, `sr
 
 ## Phase 1: Clickable shell (mock data, nothing persists)
 
-### 9. App shell & bottom bar · needs a decision
+### 9. App shell & bottom bar · done
 The page frame and the bottom bar: date range button, the Stint bar slot, Stats and Plan buttons with their key hints, the avatar. Owns the app wide keyboard shortcuts.
 **Done when:** the shell renders like the Figma frames, every bottom bar control and shortcut (`C` `K` `S` `P`) responds, and shortcuts never fire while typing in a field.
+spec [0005](../specs/0005-app-shell-bottom-bar/index.md)
+code in `src/app/` (shell, view, shortcuts)
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect app shell & bottom bar`
+- [x] Design it (spec): `/architect app shell & bottom bar`
+- [x] Build it: `/develop app shell & bottom bar`
+  - [x] Frame and bottom bar on screen, with the mock user avatar (AC-1, AC-3, AC-5, AC-13)
+  - [x] View store, URL sync and the date range label (AC-2, AC-6, AC-7)
+  - [x] Side panels, Notes overlay, popover and menu as stubs (AC-2, AC-4, AC-5, AC-7)
+  - [x] Keyboard registry and every Phase 1 binding wired (AC-8, AC-9, AC-10, AC-11)
+  - [x] Narrow widths and the shell docs in `design.md` (AC-12, AC-13)
+- [x] Verify it: `/check verify app shell & bottom bar`
+- [x] Test it: `/test app shell & bottom bar`
 
 ### 10. Week time grid · needs a decision
 Seven day columns with hour rows, today's date chip and a now line. Items sit at their time: events and Stints as blocks as tall as their length, short items as compact rows, all handling overlaps.
@@ -455,6 +460,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Desktop timer**: parked, see `docs/desktop-parked.md` · needs a decision
 - **Launch hardening**: two factor logins, sign in abuse protection, backups, see `docs/later.md`; a Content Security Policy for the main app (from spec 0001)
 - **Offline app loading**: a service worker so the app opens with no connection and can be installed (from spec 0001) · needs a decision
+- **Shortcut cheat sheet**: `?` opens a list of every shortcut, built from the bindings table (from spec 0005)
 - **Linking Stints and tasks automatically**: an open question in the MVP spec · needs a decision
 
 ## Legend

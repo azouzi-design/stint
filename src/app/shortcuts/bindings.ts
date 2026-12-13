@@ -1,0 +1,40 @@
+export type ScopeId = 'app' | 'date-range' | 'account-menu' | 'notes'
+
+export interface BindingDef {
+  readonly id: string
+  /** One key (`C`, `ArrowLeft`, `Escape`) or `Mod+<key>`. */
+  readonly keys: string
+  readonly scope: ScopeId
+  readonly label: string
+  /** Fires even while a text field has focus. */
+  readonly whileTyping?: boolean
+  /** Fires again on key auto repeat. */
+  readonly repeat?: boolean
+}
+
+/** Every shortcut in the app. The one place a key is written: chips and `aria-keyshortcuts` read from here. */
+export const BINDINGS = [
+  { id: 'shell.dateRange', keys: 'C', scope: 'app', label: 'Date range' },
+  { id: 'stint.start', keys: 'K', scope: 'app', label: 'Start a Stint' },
+  { id: 'shell.stats', keys: 'S', scope: 'app', label: 'Stats' },
+  { id: 'shell.plan', keys: 'P', scope: 'app', label: 'Plan' },
+  { id: 'view.week', keys: 'W', scope: 'app', label: 'Weekly' },
+  { id: 'view.month', keys: 'M', scope: 'app', label: 'Monthly' },
+  { id: 'view.today', keys: 'T', scope: 'app', label: 'Today' },
+  { id: 'view.previous', keys: 'ArrowLeft', scope: 'app', label: 'Previous' },
+  { id: 'view.next', keys: 'ArrowRight', scope: 'app', label: 'Next' },
+  { id: 'shell.closePanel', keys: 'Escape', scope: 'app', label: 'Close panel' },
+  { id: 'dateRange.close', keys: 'C', scope: 'date-range', label: 'Close' },
+  { id: 'dateRange.week', keys: 'W', scope: 'date-range', label: 'Weekly' },
+  { id: 'dateRange.month', keys: 'M', scope: 'date-range', label: 'Monthly' },
+  { id: 'dateRange.today', keys: 'T', scope: 'date-range', label: 'Today' },
+] as const satisfies readonly BindingDef[]
+
+export type BindingId = (typeof BINDINGS)[number]['id']
+
+/** The table entry for an id. */
+export function bindingFor(id: BindingId): BindingDef {
+  const found = BINDINGS.find((binding) => binding.id === id)
+  if (found === undefined) throw new Error(`Unknown binding ${id}`)
+  return found
+}

@@ -66,9 +66,10 @@ describe('what the data layer may touch', () => {
     expect(offenders).toEqual([])
   })
 
-  it('uses only invented, generic content: no email addresses and only example.com links', () => {
+  it('uses only invented, generic content: only example.com email addresses and links', () => {
     const text = sources.map((file) => readFileSync(file, 'utf8')).join('\n')
-    expect(text).not.toMatch(/[\w.]+@[\w.]+\.\w+/)
+    const emails = text.match(/[\w.]+@[\w.]+\.\w+/g) ?? []
+    expect(emails.filter((email) => !email.endsWith('@example.com'))).toEqual([])
     const links = text.match(/https?:\/\/[^\s'"`)]+/g) ?? []
     expect(links.filter((link) => !link.startsWith('https://example.com/'))).toEqual([])
   })

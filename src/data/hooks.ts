@@ -10,7 +10,7 @@ import {
   selectStintTasks,
 } from './selectors'
 import { useSessionStore } from './session-store'
-import type { Item, LiveStint, NoteItem, PlanScope, Project, TaskItem } from './types'
+import type { Item, LiveStint, NoteItem, PlanScope, Project, TaskItem, User } from './types'
 
 // Every hook selects stable slices from the stores and builds its answer in `useMemo`, so it returns
 // the same reference until the data it reads changes (a selector that builds a new array inside zustand would loop).
@@ -68,4 +68,9 @@ export function useNotes(): readonly NoteItem[] {
   const items = useDataStore((state) => state.items)
   const rules = useDataStore((state) => state.rules)
   return useMemo(() => selectNotes({ items, rules }), [items, rules])
+}
+
+/** The signed in user (the fixture user in Phase 1), or null when signed out. */
+export function useUser(): User | null {
+  return useSessionStore((state) => state.user)
 }

@@ -123,6 +123,11 @@ html {
   --container-popup-sm: calc(280rem / 14);
   --container-popup-md: calc(360rem / 14);
 
+  /* App shell: side panel width and the Stint bar's widest and narrowest (w-panel, w-stint-bar, min-w-stint-bar-min) */
+  --container-panel: calc(360rem / 14);
+  --container-stint-bar: calc(440rem / 14);
+  --container-stint-bar-min: calc(240rem / 14);
+
   /* Popup and menu motion (none under reduced motion, below) */
   --animate-popup-in: popup-in 120ms ease-out;
   --animate-popup-out: popup-out 80ms ease-in;
@@ -155,6 +160,13 @@ html {
     --animate-popup-in: none;
     --animate-popup-out: none;
   }
+}
+
+/* The Stint bar slot: 440 wide, shrinking to 240 as the window narrows. It leaves 224 for each side zone
+   (the Stats, Plan and avatar group needs about 217) plus two 12 gaps (472 in all), so the zones stay equal
+   and the slot stays on the window's center. */
+@utility w-stint-bar-fit {
+  width: clamp(var(--container-stint-bar-min), calc(100% - calc(472rem / 14)), var(--container-stint-bar));
 }
 
 @layer base {

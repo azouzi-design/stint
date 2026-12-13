@@ -1,12 +1,31 @@
-import Logomark from '@/assets/brand/logomark-stint.svg?react'
+import { useEffect } from 'react'
+import { AppShell } from './shell/AppShell'
+import { AccountMenuStub } from './shell/stubs/AccountMenuStub'
+import { BottomBar } from './shell/BottomBar'
+import { CalendarPlaceholder } from './shell/CalendarPlaceholder'
+import { DateRangeStub } from './shell/stubs/DateRangeStub'
+import { NotesOverlay } from './shell/NotesOverlay'
+import { SidePanel } from './shell/SidePanel'
+import { StintBarStub } from './shell/stubs/StintBarStub'
+import { useAppShortcuts } from './shell/useAppShortcuts'
+import { startKeyListener } from './shortcuts/registry'
 
-// Placeholder root until the app shell (feature 9) replaces it.
+/** The composition root: starts the one key listener, fills every shell slot and attaches the app wide shortcuts. */
 export default function App() {
+  useEffect(() => startKeyListener(), [])
+  useAppShortcuts()
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-12 bg-background text-foreground">
-      <Logomark aria-hidden className="size-32" />
-      <h1 className="text-14 font-semibold">Stint</h1>
-      <p className="text-13 text-foreground-tertiary">The new app is being built here.</p>
-    </main>
+    <AppShell
+      calendar={<CalendarPlaceholder />}
+      sidePanel={<SidePanel />}
+      overlay={<NotesOverlay />}
+      bottomBar={
+        <BottomBar
+          dateRange={(control) => <DateRangeStub {...control} />}
+          stintSlot={<StintBarStub />}
+          account={(control) => <AccountMenuStub {...control} />}
+        />
+      }
+    />
   )
 }

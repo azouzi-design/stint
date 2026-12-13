@@ -234,3 +234,9 @@ export function placementLabel(placement: Placement): string {
     }
   }
 }
+
+/** The signed in person. Phase 1 uses a fixture; feature 26 fills it from the account. */
+export interface User {
+  readonly name: string
+  readonly email: string
+}

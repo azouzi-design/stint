@@ -30,7 +30,8 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({}),
-            instances: [{ browser: 'chromium' }],
+            // A desktop window, so layout stories measure the real shell; a story can resize with page.viewport.
+            instances: [{ browser: 'chromium', viewport: { width: 1440, height: 880 } }],
           },
         },
       },
