@@ -5,18 +5,23 @@ const preview: Preview = {
   parameters: {
     controls: {
       matchers: {
-       color: /(background|color)$/i,
-       date: /Date$/i,
+        color: /(background|color)$/i,
+        date: /Date$/i,
       },
     },
 
     a11y: {
-      // 'todo' - show a11y violations in the test UI only
-      // 'error' - fail CI on a11y violations
-      // 'off' - skip a11y checks entirely
-      test: 'todo'
-    }
+      // Every a11y violation fails the story tests.
+      test: 'error',
+      config: {
+        rules: [
+          // Known exception, chosen to match Figma: gray `icon` text is below 4.5:1.
+          // See "Known accessibility exceptions" in design.md (spec 0002).
+          { id: 'color-contrast', enabled: false },
+        ],
+      },
+    },
   },
-};
+}
 
-export default preview;
+export default preview

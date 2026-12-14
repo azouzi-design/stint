@@ -1,0 +1,188 @@
+{
+  "source": {
+    "fileKey": "facryGE2Xiq81vS46Jptbt",
+    "canvasId": "7:118",
+    "version": "1.25",
+    "variant": {
+      "stroke": 2,
+      "radius": 1,
+      "join": "round"
+    }
+  },
+  "designFrames": [
+    "2614:13652"
+  ],
+  "icons": [
+    {
+      "name": "calendar-1",
+      "was": "calendar"
+    },
+    {
+      "name": "circle-x",
+      "was": "cancel"
+    },
+    {
+      "name": "checkmark-1",
+      "was": "check"
+    },
+    {
+      "name": "square-check",
+      "was": "checkbox"
+    },
+    {
+      "name": "chevron-left",
+      "was": "chevron-left"
+    },
+    {
+      "name": "chevron-right",
+      "was": "chevron-right"
+    },
+    {
+      "name": "clipboard",
+      "was": "clipboard"
+    },
+    {
+      "name": "clock",
+      "was": "clock"
+    },
+    {
+      "name": "cross-large",
+      "was": "close"
+    },
+    {
+      "name": "square-behind-square-1",
+      "was": "copy"
+    },
+    {
+      "name": "scissors-1",
+      "was": "cut"
+    },
+    {
+      "name": "square-arrow-top-right",
+      "was": "external-link"
+    },
+    {
+      "name": "file-text",
+      "was": "file-text"
+    },
+    {
+      "name": "folder-1",
+      "was": "folder"
+    },
+    {
+      "name": "chain-link-1",
+      "was": "link"
+    },
+    {
+      "name": "loader",
+      "was": "loader"
+    },
+    {
+      "name": "lock",
+      "was": "lock"
+    },
+    {
+      "name": "arrow-box-left",
+      "was": "logout"
+    },
+    {
+      "name": "bars-three",
+      "was": "menu"
+    },
+    {
+      "name": "dot-grid-1x3-vertical",
+      "was": "more-vertical"
+    },
+    {
+      "name": "notes",
+      "was": "notes"
+    },
+    {
+      "name": "pencil",
+      "was": "pencil"
+    },
+    {
+      "name": "play",
+      "was": "play"
+    },
+    {
+      "name": "plus-large",
+      "was": "plus"
+    },
+    {
+      "name": "arrows-repeat",
+      "was": "repeat"
+    },
+    {
+      "name": "settings-gear-1",
+      "was": "settings-cog"
+    },
+    {
+      "name": "trash-can",
+      "was": "trash"
+    },
+    {
+      "name": "warning-sign",
+      "was": "warning-diamond"
+    },
+    {
+      "name": "zap",
+      "was": "zap"
+    },
+    {
+      "name": "book",
+      "was": "book-open"
+    },
+    {
+      "name": "map-pin",
+      "was": "map-pin"
+    },
+    {
+      "name": "hourglass"
+    },
+    {
+      "name": "dot-grid-1x3-horizontal",
+      "note": "the more menu in the v2 design"
+    },
+    {
+      "name": "heart-2",
+      "note": "favorite heart in the v2 design"
+    },
+    {
+      "name": "text-edit",
+      "note": "notes in the v2 design"
+    },
+    {
+      "name": "square-placeholder",
+      "note": "empty checkbox slot in the v2 design"
+    },
+    {
+      "name": "circle-check",
+      "note": "done mark in the v2 design"
+    },
+    {
+      "name": "repeat",
+      "note": "repeat in the v2 design"
+    },
+    {
+      "name": "chain-link-4",
+      "note": "link in the v2 design"
+    },
+    {
+      "name": "chevron-bottom",
+      "note": "dropdown arrow in the v2 design"
+    },
+    {
+      "name": "pause",
+      "note": "v2 design"
+    },
+    {
+      "name": "stop",
+      "note": "v2 design"
+    },
+    {
+      "name": "bell-2",
+      "note": "notification in the v2 design"
+    }
+  ]
+}

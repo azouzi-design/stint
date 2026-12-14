@@ -19,4 +19,15 @@ export default defineConfig([globalIgnores(['dist']), {
   languageOptions: {
     globals: globals.browser,
   },
+}, {
+  // Screens and design system parts read data through the hooks in `src/data`, never a store (spec 0004).
+  files: ['src/features/**/*.{ts,tsx}', 'src/ui/**/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-imports': ['error', {
+      patterns: [
+        { group: ['**/data/data-store', '**/data/session-store'], message: 'Read data through the hooks in @/data, not a store.' },
+        { group: ['**/app/view/view-store', '**/app/shortcuts/registry'], message: 'Use the hooks exported from @/app, not the view store or the registry (spec 0005).' },
+      ],
+    }],
+  },
 }, ...storybook.configs["flat/recommended"]])

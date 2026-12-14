@@ -1,0 +1,264 @@
+---
+name: Stint v2
+source: figma
+figma: file XdMqWjEsKmr3gcvzPFwuHX (Stint), section Stint Main (node 2614:13652)
+tokens: src/index.css
+components: src/ui/
+spec: docs/specs/0002-visual-direction-design-system/index.md
+---
+
+# Stint design system (v2)
+
+The written source of truth for how Stint looks. Token **values** live in `src/index.css` (the `@theme static` block). This file says what each token is for and which Figma value it comes from. If this file, the CSS and Figma disagree, Figma wins: update `src/index.css` and this file together, in one commit.
+
+## Character
+
+A quiet, light, neutral calendar. Near white surfaces on a light gray canvas, near black text, gray icons, soft hairlines and very light shadows. Color comes only from project tints on grid items and from the black (inverse) surface of a running Stint. Geist everywhere. Dense but calm: 12 to 14 px type, 36 to 40 px controls, rounded 12 to 16 corners.
+
+## Build mandate
+
+- Build every screen from `src/ui/` parts and v2 tokens. Never invent a value: if a value you need is missing, add a token here and in the CSS first.
+- Components in `src/ui/` use **semantic tokens only**: no primitives (`neutral-*`), no raw hex, rgb, oklch or px values, no arbitrary `[...]` classes. This keeps a dark theme a values swap. Check (must find nothing):
+  `find src/ui -name '*.ts*' ! -name '*.stories.tsx' -print0 | xargs -0 grep -En '#[0-9a-fA-F]{3,8}\b|rgb\(|oklch\(|[0-9]+px|\[[^]]*\]|neutral-'`
+- Every control is a real `button`, input or Radix part, reachable by Tab, with the focus glow on `:focus-visible`.
+- Icons come in as a `ReactNode` slot, filled with the Central icon components from `src/ui/icons/` (see Icons).
+- Merge classes with `cn()` from `@/lib/utils`; it knows the v2 size, radius and shadow names.
+
+## Units
+
+The root font size is 14 px (`html { font-size: 87.5% }`), so the app still follows the browser's font setting. Every size token is **named by its px value** and written in rem (`px / 14`).
+
+## Type
+
+Geist variable only (`--font-sans`, also used for `kbd` and `code`). Three sizes, each with a normal line height:
+
+| Token | Size | Utility |
+|---|---|---|
+| `--text-12` | 12 px | `text-12` |
+| `--text-13` | 13 px | `text-13` |
+| `--text-14` | 14 px | `text-14` |
+
+House pairings (read from Figma; Figma has no named text styles yet):
+
+| Use | Classes |
+|---|---|
+| Popup titles | `text-14 font-semibold` |
+| Control labels and values (buttons, segments) | `text-13 font-medium` |
+| Body, field text, placeholders | `text-13 font-normal` |
+| Key chips, day labels, grid item text and meta chips | `text-12 font-medium` |
+| Menu items | `text-12 font-normal` |
+
+## Color
+
+### Primitives
+
+Feed the roles below and the Foundations page. Never used in components.
+
+| Token | Value |
+|---|---|
+| `neutral-0` | #ffffff |
+| `neutral-5` | #fcfcfc |
+| `neutral-10` | #f6f6f6 |
+| `neutral-20` | #ededed |
+| `neutral-30` | #c6c6c6 |
+| `neutral-40` | #a8a8a8 |
+| `neutral-50` | #8d8d8d |
+| `neutral-60` | #6f6f6f |
+| `neutral-70` | #525252 |
+| `neutral-80` | #393939 |
+| `neutral-90` | #262626 |
+| `neutral-100` | #161616 |
+| `red` / `teal` / `amber` | #da2f35 / #0d8c7d / #ff990a |
+
+### Semantic roles
+
+| Token | Value | Figma variable | Used for |
+|---|---|---|---|
+| `background` | neutral-0 | `backgorund` (typo in Figma) | popups, controls, grid |
+| `subtle` | neutral-5 | `subtle` | link field, read only field |
+| `card` | neutral-5 | `card` | paused Stint bar |
+| `muted` | neutral-10 | `muted` | app canvas, unselected segment, toggled on button, grid item fill, highlighted menu item |
+| `foreground` | neutral-100 | `foreground` | main text |
+| `foreground-secondary` | neutral-80 | `foreground-secondary` | progress fill |
+| `foreground-tertiary` | neutral-60 | `foreground-tertiary` | link text, reminder time |
+| `icon` | neutral-50 | `icon` | icons, key chip text, unselected segment text, placeholders |
+| `muted-foreground` | neutral-30 | `muted-foreground` | disabled, strikethrough done items |
+| `border` / `input` | neutral-20 | `border` / `input` | hairlines, hover fill, key chip fill, progress track |
+| `ring` | neutral-30 | `ring` | focus glow |
+| `inverse` | neutral-100 | `foreground` on the Stint bar | running Stint bar and block, today pill |
+| `inverse-border` | neutral-80 | `foreground-secondary` | inverse hairline, dark key chip, inverse meta chip |
+| `inverse-foreground` | neutral-0 | `backgorund` | text and icons on inverse |
+| `inverse-hover` | neutral-90 | not in Figma | hover and press on inverse |
+| `destructive` / `success` / `warning` | red / teal / amber | not in Figma | invalid fields, status |
+
+`card` and `subtle` share a value on purpose (Figma keeps both names).
+
+### Project colors and tints
+
+Each project has a base dot color and a soft tint fill. Bases follow the MVP rule `oklch(0.7 0.13 <hue>)`. Three tints come from Figma, and five are derived at `oklch(0.95 0.03 <hue>)` to match them. Text on a tint is always `foreground`.
+
+| Project | Hue | Base | Tint | Tint source |
+|---|---|---|---|---|
+| red | 25 | `project-red` | `project-red-tint` #ffe5e5 | Figma `ds/red/300` |
+| orange | 60 | `project-orange` | `project-orange-tint` | derived |
+| yellow | 95 | `project-yellow` | `project-yellow-tint` #fef0cd | Figma `ds/amber/300` |
+| green | 145 | `project-green` | `project-green-tint` | derived |
+| teal | 190 | `project-teal` | `project-teal-tint` | derived |
+| blue | 250 | `project-blue` | `project-blue-tint` #e0f0ff | Figma `ds/blue/300` |
+| violet | 295 | `project-violet` | `project-violet-tint` | derived |
+| pink | 345 | `project-pink` | `project-pink-tint` | derived |
+
+Which project maps to which key belongs to the data model, not here.
+
+## Spacing and sizes
+
+One base, `--spacing: calc(1rem / 14)`: any number N in a spacing or size class means N px (`p-10`, `h-36`, `size-18`, `gap-6`). Figma uses 2, 4, 6, 8, 10, 12 and 16 for gaps and padding.
+
+| Size | Where |
+|---|---|
+| 40 tall (`lg`) | bottom bar buttons and Stint bar |
+| 36 tall (`md`) | controls, fields and popup header inside popups |
+| 24 tall | menu items |
+| 20 tall | meta chips |
+| 16 tall | key chips |
+| `w-popup-sm` 280 px | process, routine and reminder popups |
+| `w-popup-md` 360 px | event popup |
+| `w-panel` 360 px | side panel (Plan, Stats) |
+| `w-stint-bar` 440 px, `min-w-stint-bar-min` 240 px | Stint bar slot, widest and narrowest |
+
+## Radius
+
+| Token | Value | Where |
+|---|---|---|
+| `rounded-4` | 4 | key chips, meta chips, today pill, progress |
+| `rounded-8` | 8 | menu items |
+| `rounded-12` | 12 | buttons, fields, segmented control, Stint bar, grid items |
+| `rounded-16` | 16 | popups, menus, mini calendar surface |
+| `rounded-full` | full | avatar |
+
+## Shadow
+
+| Token | Value | Figma | Where |
+|---|---|---|---|
+| `shadow-sm` | `0 1px 2px 1px` black 3% | `shadow/sm` | outline buttons, fields |
+| `shadow-overlay` | `0 2px 4px 1px` black 6%, `0 3px 8px 0` black 8% | `overlay` | popups, menus |
+| `shadow-focus` | `0 0 3px 1px` `ring` at 80% | v1 | focus glow |
+
+Figma's buttons draw a slightly lighter shadow (`0 1px 1px` at 3%); code uses `shadow-sm` for both, a difference too small to see.
+
+## Icons
+
+Icons are the Central set (Figma file `facryGE2Xiq81vS46Jptbt`, canvas `7:118`), generated into `src/ui/icons/` as one typed component per icon, for example `<Calendar1Icon size={16} />` (import from `@/ui/icons`). Never draw an SVG by hand and never edit a generated file.
+
+Icons color with `currentColor`, default `text-icon` (`inverse-foreground` on inverse). Allowed sizes (any other number is a type error), default 16:
+
+| Size | Where |
+|---|---|
+| 12 | meta chips |
+| 14 | grid item type, menu items |
+| 16 | controls, fields |
+| 18 | popup title |
+| 20 | Stint bar logomark |
+| 24 | Central's native size, large empty states |
+
+**Stroke.** Every icon is drawn in a 24 unit box with a 2 unit stroke, so the stroke scales with the size: `size / 12` px (24 gives 2, 20 gives 1.67, 16 gives 1.33, 12 gives 1). Joins are round. Only the Central style `stroke=2, radius=1, join=round` is used.
+
+**Outline and filled.** Outline is the default. Use `filled` for an on or done state (a pressed heart, a checked box, a done mark), the way the Figma design does. Filled icons are solid shapes with no stroke.
+
+**Accessibility.** An icon with no `aria-label` is hidden from screen readers (`aria-hidden`). Give it an `aria-label` only when it carries meaning on its own. An icon only button always has an `aria-label` (required in `IconButton`'s type).
+
+**The Stint logomark** is not a Central icon. `StintMark` (`src/ui/StintMark.tsx`) is written by hand from the Figma frame `logomark-stint`, takes the same `size`, color and accessibility props as an icon, and is never touched by sync.
+
+### Adding an icon
+
+1. Search the name index, never open it whole: `grep -i clock src/ui/icons/central-index.txt` (lines are `name | aliases | category`).
+2. Add `{ "name": "<name>" }` to `src/ui/icons/icons.manifest.json` (`componentName` only if the name starts with a digit; `was` for the old pixel icon it replaces).
+3. Run `npm run icons:sync`. It needs `FIGMA_TOKEN` (a read only "File content" token) in `.env.local`. Tokens expire; a 403 means make a new one.
+4. Commit the generated files. Add nothing else: no manual edits, no SVG.
+
+A sync run prints a note for any icon whose Figma shape has a square or butt cap; it is drawn round, so look at it once.
+
+**Rule for the AI:** never call Figma metadata or design tools on the Central icon page (it is 5.8 MB). Find icons with `grep` on `central-index.txt` and add them through the manifest and sync only.
+
+## Components (`src/ui/`)
+
+| Part | Notes |
+|---|---|
+| `Button` | variants `outline` (default), `muted`, `ghost`, `inverse`; sizes `md` 36, `lg` 40; radius 12, px 10, gap 8, `text-13 font-medium`; optional leading `icon`, trailing `shortcut` chip, `pressed` toggle, `asChild` |
+| `IconButton` | square 36 or 40, same variants, required `aria-label` |
+| `KeyChip` | 16 tall, min 16 wide, px 4 when longer than one character, radius 4; `light` (`input` fill, `icon` text) or `dark` (`inverse-border` fill, `input` text); hidden from screen readers |
+| `SegmentedControl` | Radix RadioGroup; joined segments overlapping by 1, outer radius 12; selected `background` + `foreground`, others `muted` + `icon` |
+| `MetaChip` | 20 tall, px 4, gap 2, radius 4, 12 icon; `default` or `inverse` |
+| `TextField` / `TextArea` | 36 tall field (px 10, gap 8) and a 64 minimum area (p 10) that grows with its content; radius 12, `border`, `shadow-sm`; invalid uses a `destructive` border, read only uses `subtle` and no shadow |
+| `LinkField` | 36 tall, `subtle` fill, ellipsis `foreground-tertiary` text, trailing "Open link" only for http, https and mailto |
+| `ProgressBar` | 4 tall `input` track, `foreground-secondary` fill, optional 40 wide percent |
+| `PopupShell` | Radix Popover, non modal dialog; p 6, gap 6, radius 16, `shadow-overlay`; header 36 tall, title starts at 10, 18 icon, `text-14 font-semibold`, actions gap 4, close always present |
+| `Menu`, `MenuItem`, `MenuSeparator` | Radix DropdownMenu, non modal; surface p 4, items gap 2, radius 16, minimum 112 wide; item 24 tall, px 6, gap 4, radius 8, 14 icon, `text-12 font-normal`; highlighted item `muted` |
+
+Figma values that differ from spec 0002 (Figma wins, read at build time): meta chips are 20 tall, not 18 (frame `2617:670`). Menu items are 24 tall with a 4 gap and a 2 gap between rows, not 26 and 8 (frame `2617:1697`).
+
+## States
+
+Per button variant:
+
+| Variant | Rest | Hover and press | Toggled on (`pressed`) | Text and icon |
+|---|---|---|---|---|
+| `outline` | `background`, `border` hairline, `shadow-sm` | `border` fill (press drops the shadow) | `muted` fill, no border, no shadow | `foreground`, icon `icon` |
+| `muted` | `muted`, no border, no shadow | `border` fill | same as rest | `foreground`, icon `icon` |
+| `ghost` | transparent | `border` fill | `muted` fill | `foreground`, icon `icon` |
+| `inverse` | `inverse`, `inverse-border` hairline | `inverse-hover` | `inverse-hover` | `inverse-foreground` |
+
+- Hover uses `border`, not `muted`, because `muted` is also the canvas color and would be invisible there.
+- Color changes transition over 100 ms.
+- Disabled: the native `disabled` attribute (leaves the Tab order, never fires), `opacity-50`, `cursor-not-allowed`.
+- Focus: `outline-hidden` plus `shadow-focus` on `:focus-visible` only. `outline-hidden` keeps an outline in Windows High Contrast mode. A focused segment gets `z-10` so neighbors do not clip its glow. Menu items show the `muted` highlight instead of a glow.
+- Radix open and checked states use the `state-open:` and `state-closed:` variants from `src/index.css`, or `aria-checked:` and `data-highlighted:`, never arbitrary selectors.
+
+## Motion
+
+Popups and menus fade and scale from 0.98 to 1 (`animate-popup-in`, 120 ms ease out) and back (`animate-popup-out`, 80 ms ease in), from Radix's transform origin. Under `prefers-reduced-motion: reduce`, both are `none`. No motion package.
+
+## Shell
+
+The page frame (spec 0005, Figma `Weekly View` `2614:13653`). Code in `src/app/shell/`.
+
+- **Canvas**: `muted`, `h-dvh`, never scrolls. Padding 16 on top, left and right, 12 below; gap 12 between the content row and the bottom bar.
+- **Calendar card** (`main`): `background`, radius 12, no border and no shadow (Figma `2614:13654`). Content scrolls inside it.
+- **Bottom bar** (`nav`, 40 tall): three zones with gap 12. The left and right zones are equal width (`flex-1 basis-0`), so the middle zone sits on the window's center. Left: date range button. Middle: Stint bar slot, `w-stint-bar-fit` (440 wide, shrinking to 240 while the two side zones keep 224 each). Right: Stats, Plan (gap 8) and the 36 round avatar.
+- **Side panel** (`aside`): same look as the calendar card, `w-panel`. From 1024 px (`lg`) it sits beside the card and narrows it; below that it lies over the right of the card with `shadow-overlay`.
+- **Notes overlay**: a modal dialog on a `inverse` 20% veil, `animate-popup-in`.
+- Below 768 px the desktop shell still renders until the phone day list (feature 21).
+
+## Week grid
+
+The week view (spec 0006) lives in `src/features/week-grid/`; the base item look is `CalendarBlock` and `CalendarRow` in `src/ui/calendar-item/`.
+
+- Sizes in design px at the 14 px root: 88 per hour, 60 gutter, 48 header, rows 20, notes 40, 4 between stacked items, 16 per overlap level (at most 3). Tokens `--grid-hour`, `--grid-gutter`, `--grid-header`, `--grid-row` in `src/index.css`; the same numbers live in `src/lib/time-grid.ts` and a test keeps them equal.
+- An item is a block (events, Stints: as tall as their length, 20 at least), a 20 tall row (tasks, routines, processes, reminders) or a 40 tall note. Fill is the project's `-tint`, `muted` without a project. The top 20 px of a block, and all of a row or note, is its title line, and no later item ever covers it.
+- The now line is a `border` hairline across the week with a `foreground` segment and tick over today's column, drawn under the items. The gutter shows the exact time in bold.
+
+
+## Month view
+
+The month view (spec 0007) lives in `src/features/month-view/`; items are the same `CalendarRow` as the week grid.
+
+- Sizes in design px: 8 between cards, a 40 tall card header, a 86 minimum card (header, two 20 rows 2 apart, 4 below). Tokens `--month-gap`, `--month-card-header`, `--month-card-min` in `src/index.css`; `geometry.ts` holds the same numbers and a test keeps them equal.
+- The grid sits on a `muted` fill with no padding, so white cards read like Figma's canvas. Cards of the shown month are `background`, cards of other months `subtle` with a `muted-foreground` number and `opacity-60` on their rows. Today's number is an `inverse` chip with `rounded-4`.
+- Rows are 20 tall, 2 apart, 3 in from each side. A card shows `max(2, floor((height - 44 + 2) / 22))` rows; a longer day shows one fewer and `+N items` in the last slot (`muted` fill, `foreground-tertiary` text).
+- Figma draws month rows with a 6 radius and 12 text; the shared `CalendarRow` keeps its 4 radius and 13 text, because the radius scale has no 6.
+
+## Known accessibility exceptions
+
+Chosen on purpose to match Figma (spec 0002), and revisited before public cutover (feature 33):
+
+1. Text in `icon` gray (#8d8d8d) has 2.8 to 3.3:1 contrast on its backgrounds (key chips, unselected segments, placeholders), below WCAG AA's 4.5:1.
+2. The `shadow-focus` glow (`ring` #c6c6c6) is below WCAG's 3:1 for non text. It is still drawn on every focusable part.
+
+Because of these, Storybook's a11y check runs in `error` mode with only the axe `color-contrast` rule disabled (`.storybook/preview.tsx`). All other rules fail the test run, and a new low contrast color elsewhere will not be caught automatically, so check contrast by hand when you add one. The fix, when you choose it, is a token change only: `icon` text to `foreground-tertiary` and a dark 2 px ring.
+
+## Syncing from Figma
+
+1. Read the variables and the frame you changed with the Figma MCP (`get_variable_defs`, `get_metadata` on the node).
+2. Update the token in `src/index.css` and its row here, in the **same commit**.
+3. Run `npm test`: the Foundations story and the unit tests read the real CSS, so a typo or a lost token shows up there.
+4. Open the Foundations story (`Foundations/Tokens` in Storybook) and compare it with Figma by eye.

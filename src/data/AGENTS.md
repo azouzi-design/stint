@@ -1,0 +1,21 @@
+# src/data
+
+The data layer for the main app: the v2 item model, mock fixtures, two small stores and the read hooks screens use. Governing spec: [0004](../../docs/specs/0004-v2-item-model-fixtures.md). Phase 1 runs on fixtures and nothing persists.
+
+## Rules
+
+- Screens and `src/ui/` import only from `@/data` (hooks, types, pure helpers). Never `data-store` or `session-store`; ESLint blocks it in `src/features/` and `src/ui/`.
+- `types.ts` is the item model: a discriminated union on `type`, all fields `readonly`. Switches over `Item['type']` or `Placement['kind']` end in a `never` check.
+- Selection logic is pure (`selectors.ts`, `routines.ts`, `processes.ts`, `stint.ts`). Each hook wraps its selector in `useMemo` over stable store slices; never build a new array inside a Zustand selector.
+- Store updates replace arrays and objects, never mutate. Builders and selectors never mutate their input.
+- A Stint is one `stint` item plus at most one clock in the session store; live focused time is derived with `focusedMinutes`, never stored.
+- The session store also holds the signed in `user` (the fixture user in Phase 1); screens read it with `useUser`.
+
+## Fixtures
+
+- `fixtures/build-fixtures.ts`: `buildFixtures(now, options)` is pure (no clock, no random); ids are deterministic. `boot.ts` is the one place the real clock is read.
+- `fixtures/scenarios.ts`: named scenarios (empty, busy, overlap) for stories. In a story use `loaders: [fixtureLoader(scenario)]` from `story-fixture.ts` (fixed `STORY_NOW`).
+- `fixtures/check-fixture.ts`: `checkFixture` returns a list of invariant problems; the unit tests run it over edge dates.
+- Unit tests run with `TZ=Europe/Paris` (set in `vite.config.ts`) so clock change dates really test something.
+
+_Drafted by /sync from the introducing change, worth a quick human pass._

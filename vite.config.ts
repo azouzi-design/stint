@@ -30,7 +30,8 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({}),
-            instances: [{ browser: 'chromium' }],
+            // A desktop window, so layout stories measure the real shell; a story can resize with page.viewport.
+            instances: [{ browser: 'chromium', viewport: { width: 1440, height: 880 } }],
           },
         },
       },
@@ -40,7 +41,9 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['src/**/*.test.ts'],
+          // Fixed zone with two clock changes a year, so date tests mean the same everywhere (spec 0004).
+          env: { TZ: 'Europe/Paris' },
+          include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
         },
       },
     ],

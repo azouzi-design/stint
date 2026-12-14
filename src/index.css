@@ -1,10 +1,14 @@
-/* Main app styles. Tailwind scans src/ and the root index.html only, never prototype/. */
+/* Main app styles. Tailwind scans src/ and the root index.html only, never prototype/.
+   Every token here is documented, with its Figma source, in the root design.md (spec 0002).
+   Change this file and design.md together, in the same commit. */
 @import "tailwindcss" source("./");
 @source "../index.html";
 
-/* ─── Base font size (design system built on 14px) ───────────────────── */
+/* ─── Base font size ─────────────────────────────────────────────────── */
+/* 14px root that still follows the browser setting. Every size token is
+   named by its px value and written in rem (px / 14). */
 html {
-  font-size: 87.5%; /* 14px — accessible: respects browser settings */
+  font-size: 87.5%;
 }
 
 /* ─── Geist ─────────────────────────────────────────────────────────── */
@@ -15,157 +19,182 @@ html {
   font-display: swap;
 }
 
-/* ─── Primitive color values (raw RGB tuples) ────────────────────────── */
-/* Referenced by semantic colors — not used directly in components       */
-:root {
-  --primitive-red: 218 47 53;
-  --primitive-teal: 13 140 125;
-  --primitive-amber: 255 153 10;
-  --primitive-neutral-0: 255 255 255;
-  --primitive-neutral-5: 252 252 252;
-  --primitive-neutral-10: 246 246 246;
-  --primitive-neutral-20: 237 237 237;
-  --primitive-neutral-30: 198 198 198;
-  --primitive-neutral-40: 168 168 168;
-  --primitive-neutral-50: 141 141 141;
-  --primitive-neutral-60: 111 111 111;
-  --primitive-neutral-70: 82 82 82;
-  --primitive-neutral-80: 57 57 57;
-  --primitive-neutral-90: 38 38 38;
-  --primitive-neutral-100: 22 22 22;
-}
+/* ─── Radix state variants ───────────────────────────────────────────── */
+/* Radix marks open and checked parts with data-state. Named variants keep
+   component classes free of arbitrary selectors (spec 0002, AC-3). */
+@custom-variant state-open (&[data-state="open"]);
+@custom-variant state-closed (&[data-state="closed"]);
 
 /* ─── Tailwind theme ─────────────────────────────────────────────────── */
-@theme {
+/* `static` emits every token even when no class uses it yet, so the
+   Foundations page can read them all. */
+@theme static {
+  /* Resets: only the v2 set below exists (no text-sm, rounded-md, bg-red-500). */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --container-*: initial;
 
-  /* Fonts */
-  --font-geist: 'Geist', sans-serif;
+  /* Font: Geist only, the default everywhere. */
+  --font-sans: 'Geist', sans-serif;
 
-  /* Primitive colors — available as Tailwind utilities (bg-neutral-50 etc.) */
-  --color-red: rgb(var(--primitive-red));
-  --color-teal: rgb(var(--primitive-teal));
-  --color-amber: rgb(var(--primitive-amber));
-  --color-neutral-0: rgb(var(--primitive-neutral-0));
-  --color-neutral-5: rgb(var(--primitive-neutral-5));
-  --color-neutral-10: rgb(var(--primitive-neutral-10));
-  --color-neutral-20: rgb(var(--primitive-neutral-20));
-  --color-neutral-30: rgb(var(--primitive-neutral-30));
-  --color-neutral-40: rgb(var(--primitive-neutral-40));
-  --color-neutral-50: rgb(var(--primitive-neutral-50));
-  --color-neutral-60: rgb(var(--primitive-neutral-60));
-  --color-neutral-70: rgb(var(--primitive-neutral-70));
-  --color-neutral-80: rgb(var(--primitive-neutral-80));
-  --color-neutral-90: rgb(var(--primitive-neutral-90));
-  --color-neutral-100: rgb(var(--primitive-neutral-100));
+  /* Spacing: one base. Any number N means N px in rem (p-10, h-26, size-18). */
+  --spacing: calc(1rem / 14);
 
-  /* Contextual colors — semantic roles, referencing primitives above.
-     No card-foreground/popover-foreground: they're the same value as
-     foreground, so components use text-foreground directly regardless
-     of surface. Same reasoning for skipping primary/secondary and the
-     status -foreground pairs (destructive/success/warning) — compose
-     those at the call site with bg-background/text-background instead. */
-  --color-background: rgb(var(--primitive-neutral-0));
-  --color-card: rgb(var(--primitive-neutral-5));
-  --color-popover: rgb(var(--primitive-neutral-5));
-  --color-muted: rgb(var(--primitive-neutral-10));
+  /* Type sizes. Pair with font-normal, font-medium or font-semibold. */
+  --text-12: calc(12rem / 14);
+  --text-12--line-height: normal;
+  --text-13: calc(13rem / 14);
+  --text-13--line-height: normal;
+  --text-14: calc(14rem / 14);
+  --text-14--line-height: normal;
 
-  --color-foreground: rgb(var(--primitive-neutral-100));
-  --color-foreground-secondary: rgb(var(--primitive-neutral-80));
-  --color-foreground-tertiary: rgb(var(--primitive-neutral-60));
-  --color-icon: rgb(var(--primitive-neutral-50));
-  --color-muted-foreground: rgb(var(--primitive-neutral-30));
+  /* Primitive colors. Feed the semantic roles and the Foundations page only;
+     components never use them. */
+  --color-neutral-0: #ffffff;
+  --color-neutral-5: #fcfcfc;
+  --color-neutral-10: #f6f6f6;
+  --color-neutral-20: #ededed;
+  --color-neutral-30: #c6c6c6;
+  --color-neutral-40: #a8a8a8;
+  --color-neutral-50: #8d8d8d;
+  --color-neutral-60: #6f6f6f;
+  --color-neutral-70: #525252;
+  --color-neutral-80: #393939;
+  --color-neutral-90: #262626;
+  --color-neutral-100: #161616;
+  --color-red: #da2f35;
+  --color-teal: #0d8c7d;
+  --color-amber: #ff990a;
 
-  --color-border: rgb(var(--primitive-neutral-20));
-  --color-input: rgb(var(--primitive-neutral-20));
-  --color-ring: rgb(var(--primitive-neutral-30));
+  /* Semantic roles. Components use only these (a dark theme swaps values here). */
+  --color-background: var(--color-neutral-0);
+  --color-subtle: var(--color-neutral-5);
+  --color-card: var(--color-neutral-5);
+  --color-muted: var(--color-neutral-10);
+  --color-foreground: var(--color-neutral-100);
+  --color-foreground-secondary: var(--color-neutral-80);
+  --color-foreground-tertiary: var(--color-neutral-60);
+  --color-icon: var(--color-neutral-50);
+  --color-muted-foreground: var(--color-neutral-30);
+  --color-border: var(--color-neutral-20);
+  --color-input: var(--color-neutral-20);
+  --color-ring: var(--color-neutral-30);
+  --color-inverse: var(--color-neutral-100);
+  --color-inverse-border: var(--color-neutral-80);
+  --color-inverse-foreground: var(--color-neutral-0);
+  --color-inverse-hover: var(--color-neutral-90);
+  --color-destructive: var(--color-red);
+  --color-success: var(--color-teal);
+  --color-warning: var(--color-amber);
 
-  --color-destructive: rgb(var(--primitive-red));
-  --color-success: rgb(var(--primitive-teal));
-  --color-warning: rgb(var(--primitive-amber));
+  /* Project colors: base dot oklch(0.7 0.13 hue) (MVP rule) and a soft tint fill. */
+  --color-project-red: oklch(0.7 0.13 25);
+  --color-project-red-tint: #ffe5e5;
+  --color-project-orange: oklch(0.7 0.13 60);
+  --color-project-orange-tint: oklch(0.95 0.03 60);
+  --color-project-yellow: oklch(0.7 0.13 95);
+  --color-project-yellow-tint: #fef0cd;
+  --color-project-green: oklch(0.7 0.13 145);
+  --color-project-green-tint: oklch(0.95 0.03 145);
+  --color-project-teal: oklch(0.7 0.13 190);
+  --color-project-teal-tint: oklch(0.95 0.03 190);
+  --color-project-blue: oklch(0.7 0.13 250);
+  --color-project-blue-tint: #e0f0ff;
+  --color-project-violet: oklch(0.7 0.13 295);
+  --color-project-violet-tint: oklch(0.95 0.03 295);
+  --color-project-pink: oklch(0.7 0.13 345);
+  --color-project-pink-tint: oklch(0.95 0.03 345);
 
-  /* Spacing — overrides Tailwind defaults with design system scale */
-  --spacing-0: 0rem;
-  --spacing-2: 0.14285714285714285rem;
-  --spacing-4: 0.2857142857142857rem;
-  --spacing-6: 0.42857142857142855rem;
-  --spacing-8: 0.5714285714285714rem;
-  --spacing-12: 0.8571428571428571rem;
-  --spacing-16: 1.1428571428571428rem;
-  --spacing-20: 1.4285714285714286rem;
-  --spacing-24: 1.7142857142857142rem;
-  --spacing-28: 2rem;
-  --spacing-32: 2.2857142857142856rem;
-  --spacing-36: 2.5714285714285716rem;
-  --spacing-40: 2.857142857142857rem;
-  --spacing-44: 3.142857142857143rem;
-  --spacing-48: 3.4285714285714284rem;
-  --spacing-52: 3.7142857142857144rem;
-  --spacing-56: 4rem;
-  --spacing-60: 4.285714285714286rem;
-  --spacing-64: 4.571428571428571rem;
-  --spacing-68: 4.857142857142857rem;
-  --spacing-72: 5.142857142857143rem;
-  --spacing-76: 5.428571428571429rem;
-  --spacing-80: 5.714285714285714rem;
-  --spacing-84: 6rem;
-  --spacing-88: 6.285714285714286rem;
-  --spacing-92: 6.571428571428571rem;
-  --spacing-96: 6.857142857142857rem;
-  --spacing-100: 7.142857142857143rem;
+  /* Radius */
+  --radius-4: calc(4rem / 14);
+  --radius-8: calc(8rem / 14);
+  --radius-12: calc(12rem / 14);
+  --radius-16: calc(16rem / 14);
+  --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0px 1px 2px 1px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0px 2px 4px 1px rgba(0, 0, 0, 0.06);
-  --shadow-focus: 0px 0px 3px 1px rgb(var(--primitive-neutral-30) / 0.80);
-  --inset-shadow-button: inset 2px 3px 10px 1px rgb(var(--primitive-neutral-0) / 0.40);
+  --shadow-sm: 0 1px 2px 1px rgb(0 0 0 / 0.03);
+  --shadow-overlay: 0 2px 4px 1px rgb(0 0 0 / 0.06), 0 3px 8px 0 rgb(0 0 0 / 0.08);
+  --shadow-focus: 0 0 3px 1px color-mix(in srgb, var(--color-ring) 80%, transparent);
 
-  /* Border radius */
-  --radius-0: 0rem;
-  --radius-2: 0.14285714285714285rem;
-  --radius-4: 0.2857142857142857rem;
-  --radius-6: 0.42857142857142855rem;
-  --radius-8: 0.5714285714285714rem;
-  --radius-12: 0.8571428571428571rem;
-  --radius-16: 1.1428571428571428rem;
-  --radius-20: 1.4285714285714286rem;
-  --radius-24: 1.7142857142857142rem;
-  --radius-full: 9999rem;
+  /* Popup widths (w-popup-sm, w-popup-md) */
+  --container-popup-sm: calc(280rem / 14);
+  --container-popup-md: calc(360rem / 14);
 
+  /* App shell: side panel width and the Stint bar's widest and narrowest (w-panel, w-stint-bar, min-w-stint-bar-min) */
+  --container-panel: calc(360rem / 14);
+  --container-stint-bar: calc(440rem / 14);
+  --container-stint-bar-min: calc(240rem / 14);
+
+  /* Popup and menu motion (none under reduced motion, below) */
+  --animate-popup-in: popup-in 120ms ease-out;
+  --animate-popup-out: popup-out 80ms ease-in;
+
+  @keyframes popup-in {
+    from {
+      opacity: 0;
+      scale: 0.98;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes popup-out {
+    from {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
 }
 
-/* ─── Surface treatments ─────────────────────────────────────────────── */
-/* Multi-stop values that must move together — bundled into one class so
-   usages don't drift out of sync across buttons/screens. */
-
-@utility bg-button-shade {
-  background-image: linear-gradient(
-    to bottom,
-    rgb(var(--primitive-neutral-80) / 0.7),
-    rgb(var(--primitive-neutral-80) / 0.5)
-  );
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-popup-in: none;
+    --animate-popup-out: none;
+  }
 }
 
-/* ─── Text styles ─────────────────────────────────────────────────────── */
-/* Each utility bundles font-family + size + weight + line-height as one
-   Figma text style. Geist only; feature 6 replaces these with the v2 type scale. */
-
-@utility text-body {
-  font-family: var(--font-geist);
-  font-size: 1rem; /* 14px */
-  font-weight: 400;
-  line-height: normal;
+/* The Stint bar slot: 440 wide, shrinking to 240 as the window narrows. It leaves 224 for each side zone
+   (the Stats, Plan and avatar group needs about 217) plus two 12 gaps (472 in all), so the zones stay equal
+   and the slot stays on the window's center. */
+@utility w-stint-bar-fit {
+  width: clamp(var(--container-stint-bar-min), calc(100% - calc(472rem / 14)), var(--container-stint-bar));
 }
 
-@utility text-interactive {
-  font-family: var(--font-geist);
-  font-size: 1rem; /* 14px */
-  font-weight: 500;
-  line-height: normal;
+/* The week grid's sizes (spec 0006). `src/lib/time-grid.ts` holds the same numbers, a unit test keeps them equal. */
+:root {
+  --grid-hour: calc(88rem / 14);
+  --grid-gutter: calc(60rem / 14);
+  --grid-header: calc(48rem / 14);
+  --grid-row: calc(20rem / 14);
 }
 
-@utility text-group-title {
-  font-family: var(--font-geist);
-  font-size: 0.8571428571428571rem; /* 12px */
-  font-weight: 600;
-  line-height: normal;
+/* The month view's sizes (spec 0007). `src/features/month-view/geometry.ts` holds the same numbers, a unit test keeps them equal. */
+:root {
+  --month-gap: calc(8rem / 14);
+  --month-card-header: calc(40rem / 14);
+  --month-card-min: calc(86rem / 14);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+  }
+
+  /* Geist only: key chips and code labels too (preflight would make them monospace). */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-sans);
+  }
 }

@@ -1,0 +1,25 @@
+# Week grid
+
+The week view: seven day columns on a 24 hour grid, 88 px per hour. Spec: [0006](../../../docs/specs/0006-week-time-grid/index.md).
+
+## Files
+
+- `WeekGrid.tsx`: the grid frame (sticky header, hour gutter, scroll area). Stays mounted across week changes so the scroll position is kept (AC-8).
+- `DayColumn.tsx`: one day, wrapped in `React.memo`. It gets plain values for its own column only, so a minute tick renders only the now line, the gutter label and the live Stint column (AC-13).
+- `NowLine.tsx`: the now line and the gutter time label.
+- `layout.ts`: pure cascade layout (`layoutDay`), AC-5 and AC-6.
+- `navigation.ts`: pure keyboard targets (`nextFocus`), AC-10.
+- `labels.ts`: pure day, hour and accessible name labels (AC-7, AC-12).
+- The item map (`calendarItemView`, `tintOf`, `itemAccessibleName`) lives in `src/lib/calendar-item.ts`, shared with the month view (AC-4).
+- `scroll.ts`: pure `initialScrollTop` (AC-8).
+- Sizes and the minute to pixel maps live in `src/lib/time-grid.ts`. The item look and `ItemIcon` live in `src/ui/calendar-item/`.
+
+## Rules
+
+- Selection and focus identity is `(date, id)`, not `id`: a process shows on several days with the same id.
+- The grid is one Tab stop (roving `tabIndex`); `←` and `→` in the grid must never also step the week through the app wide shortcut.
+- Time comes from `useMinuteNow()` (`src/app/clock.tsx`); stories mount `NowProvider` with a fixed `STORY_NOW`.
+- `onOpenItem` and `onEmptyClick` are seams that do nothing until features 14 and 13.
+- Pure files get `*.test.ts`; the grid gets stories with play functions (`WeekGrid.stories.tsx`).
+
+_Drafted by /sync from the introducing change, worth a quick human pass._

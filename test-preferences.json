@@ -1,0 +1,9 @@
+{
+  "tool": "vitest",
+  "gate": null,
+  "additionalTools": ["@storybook/addon-vitest", "@storybook/addon-a11y"],
+  "e2eTool": "none",
+  "testDir": "beside the source",
+  "filePattern": "*.test.ts for pure logic, *.stories.tsx with play functions for components",
+  "packageManager": "npm"
+}

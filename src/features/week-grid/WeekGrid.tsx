@@ -1,0 +1,303 @@
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { step, useMinuteNow, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
+import { liveEndMin, startMinOf, useItemsInRange, useProjects, useStint, useToday, type LiveStint } from '@/data'
+import { eachDateKey, type DateKey } from '@/lib/dates'
+import { DAY_HEIGHT, GRID, rem } from '@/lib/time-grid'
+import { cn } from '@/lib/utils'
+import { COLUMN_ENTRY, DayColumn } from './DayColumn'
+import { dayHeaderLabel } from './labels'
+import { entryPosition, nearestInColumn, nextFocus, type NavColumn, type NavKey, type NavPosition } from './navigation'
+import { HourGutter, InitialScroll, NowLine } from './NowLine'
+
+export type WeekGridProps = {
+  /** Called once when an item is clicked or opened with the keyboard. Does nothing until feature 14. */
+  readonly onOpenItem?: (date: DateKey, id: string) => void
+  /** Called with the 15 minute slot under a click on an empty spot. Does nothing until feature 13. */
+  readonly onEmptyClick?: (date: DateKey, minute: number) => void
+}
+
+const NAV_KEYS: readonly string[] = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
+const COLUMNS_TEMPLATE = `${rem(GRID.gutter)} repeat(7, minmax(0, 1fr))`
+
+const isNavKey = (key: string): key is NavKey => NAV_KEYS.includes(key)
+
+interface WeekMark extends NavPosition {
+  /** The week it belongs to; a mark from another week counts for nothing. */
+  readonly from: DateKey
+}
+
+/** Where focus should land once a new week has rendered. */
+type FocusIntent = { readonly edge: 'first' | 'last'; readonly top: number } | 'entry'
+
+function noop(): void {}
+
+/** The live Stint's column wrapper: the only one that reads the minute clock. */
+function LiveColumn(
+  props: Omit<React.ComponentProps<typeof DayColumn>, 'liveEndMin'> & {
+    readonly live: LiveStint
+  },
+) {
+  const now = useMinuteNow()
+  const { live, ...rest } = props
+  return <DayColumn {...rest} liveEndMin={liveEndMin(live.item, live.clock, now)} />
+}
+
+/** The week view: seven day columns on a 24 hour grid, items at their time, a now line, one Tab stop with arrow keys inside. */
+export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop }: WeekGridProps) {
+  const { from, to } = useVisibleRange()
+  const label = useRangeLabel()
+  const today = useToday()
+  const projects = useProjects()
+  const live = useStint()
+  const overlayOpen = useOverlayOpen()
+  const itemsByDate = useItemsInRange(from, to)
+  const dates = useMemo(() => eachDateKey(from, to), [from, to])
+  const projectMap = useMemo(() => new Map(projects.map((project) => [project.id, project])), [projects])
+
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const [selectedMark, setSelectedMark] = useState<WeekMark | null>(null)
+  const [focusedMark, setFocusedMark] = useState<WeekMark | null>(null)
+  const [maxLevel, setMaxLevel] = useState<number>(GRID.maxLevels)
+  const intent = useRef<FocusIntent | null>(null)
+  const hadFocus = useRef(false)
+
+  const selected = selectedMark?.from === from ? selectedMark : null
+  const lastFocused = focusedMark?.from === from ? focusedMark : null
+
+  // The levels an overlap may shift right: at most 3, or a quarter of the column width.
+  useLayoutEffect(() => {
+    const body = bodyRef.current
+    if (body === null) return undefined
+    const measure = () => {
+      const scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 14
+      const column = (body.clientWidth / scale - GRID.gutter) / 7
+      setMaxLevel(Math.max(0, Math.min(GRID.maxLevels, Math.floor(column / 4 / GRID.indent))))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(body)
+    return () => observer.disconnect()
+  }, [])
+
+  // The Tab stop is derived from what is on screen, so it never points at an item that is gone.
+  const navColumns = useMemo<readonly NavColumn[]>(
+    () =>
+      dates.map((date) => ({
+        date,
+        items: (itemsByDate.get(date) ?? [])
+          .filter((item) => startMinOf(item) !== null)
+          .map((item) => ({ id: item.id, top: 0 })),
+      })),
+    [dates, itemsByDate],
+  )
+  const entry = entryPosition(navColumns, lastFocused, selected, today)
+
+  const find = useCallback((date: DateKey, id: string | null): HTMLElement | null => {
+    const scope = scrollRef.current
+    if (scope === null) return null
+    if (id === null) return scope.querySelector<HTMLElement>(`[data-column="${CSS.escape(date)}"]`)
+    const column = scope.querySelector(`[data-column="${CSS.escape(date)}"]`)
+    return column?.querySelector<HTMLElement>(`[data-item="${CSS.escape(id)}"]`) ?? null
+  }, [])
+
+  /** The items of every day as they stand on screen, with their real tops, for the arrow keys. */
+  const readColumns = useCallback((): readonly NavColumn[] => {
+    const scope = scrollRef.current
+    return dates.map((date) => {
+      const column = scope?.querySelector(`[data-column="${CSS.escape(date)}"]`)
+      const items = Array.from(column?.querySelectorAll<HTMLElement>('[data-item]') ?? []).map((element) => ({
+        id: element.dataset.item ?? '',
+        top: element.parentElement?.offsetTop ?? 0,
+      }))
+      return { date, items }
+    })
+  }, [dates])
+
+  // After a week change: land on the edge item a cross asked for, or on the new entry item when focus was in the grid.
+  useLayoutEffect(() => {
+    const pending = intent.current
+    intent.current = null
+    if (pending === null && !hadFocus.current) return
+    const columns = readColumns()
+    if (pending !== null && pending !== 'entry') {
+      const column = pending.edge === 'first' ? columns[0] : columns[columns.length - 1]
+      const target = nearestInColumn(column, pending.top)
+      find(
+        target.kind === 'item' || target.kind === 'day' ? target.date : column.date,
+        target.kind === 'item' ? target.id : null,
+      )?.focus()
+      return
+    }
+    if (entry !== undefined) find(entry.date, entry.id)?.focus()
+    // Only a change of week moves focus, so the entry item is read at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [from])
+
+  const select = useCallback(
+    (date: DateKey, id: string, button: HTMLButtonElement) => {
+      setSelectedMark({ from, date, id })
+      setFocusedMark({ from, date, id })
+      button.focus()
+      onOpenItem(date, id)
+    },
+    [from, onOpenItem],
+  )
+
+  const handleEmptyClick = useCallback(
+    (date: DateKey, minute: number) => {
+      setSelectedMark(null)
+      onEmptyClick(date, minute)
+    },
+    [onEmptyClick],
+  )
+
+  const handleFocus = useCallback(
+    (event: FocusEvent<HTMLElement>) => {
+      hadFocus.current = true
+      const item = event.target.closest<HTMLElement>('[data-item]')
+      const column = event.target.closest<HTMLElement>('[data-column]')
+      if (item !== null && column !== null) {
+        setFocusedMark({
+          from,
+          date: column.dataset.column ?? '',
+          id: item.dataset.item ?? '',
+        })
+      }
+    },
+    [from],
+  )
+
+  const handleBlur = useCallback((event: FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget
+    if (next instanceof Node ? !event.currentTarget.contains(next) : event.target.isConnected) hadFocus.current = false
+  }, [])
+
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLElement>) => {
+      const target = event.target instanceof Element ? event.target : null
+      const column = target?.closest<HTMLElement>('[data-column]')
+      if (target === null || column === null || column === undefined) return
+      if (event.key === 'Escape') {
+        if (selected !== null && !overlayOpen) {
+          event.preventDefault()
+          setSelectedMark(null)
+        }
+        return
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || !isNavKey(event.key)) return
+      event.preventDefault()
+      const itemElement = target.closest<HTMLElement>('[data-item]')
+      const current: NavPosition = {
+        date: column.dataset.column ?? '',
+        id: itemElement?.dataset.item ?? null,
+      }
+      const result = nextFocus(current, event.key, readColumns(), event.repeat)
+      switch (result.kind) {
+        case 'item':
+          find(result.date, result.id)?.focus()
+          return
+        case 'day':
+          find(result.date, null)?.focus()
+          return
+        case 'cross':
+          intent.current = {
+            edge: result.direction === -1 ? 'last' : 'first',
+            top: result.top,
+          }
+          step(result.direction)
+          return
+        case 'none':
+          return
+        default: {
+          const unreachable: never = result
+          return unreachable
+        }
+      }
+    },
+    [find, overlayOpen, readColumns, selected],
+  )
+
+  const liveDate = live?.item.placement.date ?? null
+  const weekHasToday = dates.includes(today)
+
+  return (
+    <section aria-label={`Week of ${label}`} className="absolute inset-0">
+      <div
+        ref={scrollRef}
+        onKeyDown={handleKeyDown}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        className="h-full overflow-x-hidden overflow-y-auto scroll-pt-48"
+      >
+        <div
+          className="sticky top-0 z-40 grid h-(--grid-header) border-b border-border bg-background"
+          style={{ gridTemplateColumns: COLUMNS_TEMPLATE }}
+        >
+          <div />
+          {dates.map((date) => (
+            <div key={date} className="flex min-w-0 items-center justify-center border-l border-border">
+              <span
+                className={cn(
+                  'rounded-8 px-8 py-4 text-13 leading-14 font-medium',
+                  date === today ? 'bg-inverse text-inverse-foreground' : 'text-foreground-secondary',
+                )}
+              >
+                {dayHeaderLabel(date)}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div ref={bodyRef} className="relative" style={{ paddingBlock: rem(GRID.pad) }}>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0"
+            style={{ top: rem(GRID.pad), height: rem(DAY_HEIGHT) }}
+          >
+            {Array.from({ length: 25 }, (_, hour) => (
+              <div
+                key={hour}
+                className="absolute h-px bg-border"
+                style={{
+                  top: rem(hour * GRID.hour),
+                  left: rem(GRID.gutter),
+                  right: 0,
+                }}
+              />
+            ))}
+          </div>
+          <NowLine dates={dates} today={today} />
+          <div className="relative grid" style={{ gridTemplateColumns: COLUMNS_TEMPLATE }}>
+            <HourGutter weekHasToday={weekHasToday} />
+            {dates.map((date) => {
+              const common = {
+                date,
+                items: itemsByDate.get(date) ?? [],
+                projects: projectMap,
+                liveId: date === liveDate && live !== undefined ? live.item.id : null,
+                liveStatus:
+                  date === liveDate && live !== undefined
+                    ? live.item.status === 'paused'
+                      ? 'paused'
+                      : 'running'
+                    : undefined,
+                selectedId: selected?.date === date ? selected.id : null,
+                entryId: entry?.date === date ? (entry.id ?? COLUMN_ENTRY) : null,
+                maxLevel,
+                onSelect: select,
+                onEmptyClick: handleEmptyClick,
+              } as const
+              return date === liveDate && live !== undefined ? (
+                <LiveColumn key={date} {...common} live={live} />
+              ) : (
+                <DayColumn key={date} {...common} liveEndMin={0} />
+              )
+            })}
+          </div>
+        </div>
+      </div>
+      {/* After the scroll area, so its ref is attached when this layout effect runs. */}
+      <InitialScroll scrollRef={scrollRef} />
+    </section>
+  )
+}
