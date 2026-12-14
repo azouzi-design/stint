@@ -57,6 +57,7 @@ Chosen here, installed by `/develop tooling`: keep ESLint and add type aware `ty
 
 - integration: on
 - branch prefix: feat/
+- one branch per scope feature, `feat/<feature-slug>` (e.g. `feat/view-switcher`), created from the latest finished work before `/develop` writes code; if the current branch is named for another feature or that feature is `done`, stop and ask before building; merge after `/check` and `/test`
 - commit: per-milestone
 
 ## Agent skills
