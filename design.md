@@ -123,6 +123,7 @@ One base, `--spacing: calc(1rem / 14)`: any number N in a spacing or size class 
 | 16 tall | key chips |
 | `w-popup-sm` 280 px | process, routine and reminder popups |
 | `w-popup-md` 360 px | event popup |
+| `w-popup-calendar` 298 px | date range panel (Figma `2615:14324`) |
 | `w-panel` 360 px | side panel (Plan, Stats) |
 | `w-stint-bar` 440 px, `min-w-stint-bar-min` 240 px | Stint bar slot, widest and narrowest |
 
@@ -192,7 +193,7 @@ A sync run prints a note for any icon whose Figma shape has a square or butt cap
 | `TextField` / `TextArea` | 36 tall field (px 10, gap 8) and a 64 minimum area (p 10) that grows with its content; radius 12, `border`, `shadow-sm`; invalid uses a `destructive` border, read only uses `subtle` and no shadow |
 | `LinkField` | 36 tall, `subtle` fill, ellipsis `foreground-tertiary` text, trailing "Open link" only for http, https and mailto |
 | `ProgressBar` | 4 tall `input` track, `foreground-secondary` fill, optional 40 wide percent |
-| `PopupShell` | Radix Popover, non modal dialog; p 6, gap 6, radius 16, `shadow-overlay`; header 36 tall, title starts at 10, 18 icon, `text-14 font-semibold`, actions gap 4, close always present |
+| `PopupShell` | Radix Popover, non modal dialog; p 6, gap 6, radius 16, `shadow-overlay`; header 36 tall, title starts at 10, 18 icon, `text-14 font-semibold`, actions gap 4, close present; `header="hidden"` drops the row (title for screen readers only, no close) for panels Figma draws without one, like the date range panel |
 | `Menu`, `MenuItem`, `MenuSeparator` | Radix DropdownMenu, non modal; surface p 4, items gap 2, radius 16, minimum 112 wide; item 24 tall, px 6, gap 4, radius 8, 14 icon, `text-12 font-normal`; highlighted item `muted` |
 
 Figma values that differ from spec 0002 (Figma wins, read at build time): meta chips are 20 tall, not 18 (frame `2617:670`). Menu items are 24 tall with a 4 gap and a 2 gap between rows, not 26 and 8 (frame `2617:1697`).
@@ -246,6 +247,15 @@ The month view (spec 0007) lives in `src/features/month-view/`; items are the sa
 - The grid sits on a `muted` fill with no padding, so white cards read like Figma's canvas. Cards of the shown month are `background`, cards of other months `subtle` with a `muted-foreground` number and `opacity-60` on their rows. Today's number is an `inverse` chip with `rounded-4`.
 - Rows are 20 tall, 2 apart, 3 in from each side. A card shows `max(2, floor((height - 44 + 2) / 22))` rows; a longer day shows one fewer and `+N items` in the last slot (`muted` fill, `foreground-tertiary` text).
 - Figma draws month rows with a 6 radius and 12 text; the shared `CalendarRow` keeps its 4 radius and 13 text, because the radius scale has no 6.
+
+## Date range panel
+
+The date range button's panel (spec 0008, Assumed, Figma `Interaction Calendar` `2615:14322`) lives in `src/features/date-range/`.
+
+- A header less `PopupShell`, `w-popup-calendar`, above the button, aligned to its start. Inside: the calendar card, then the Weekly / Monthly `SegmentedControl` (192 wide) and an outline `Today` button, 8 apart at least.
+- Calendar card: `background`, `border`, radius 12, `shadow-sm`, p 6. A 36 tall header (month name `text-13 font-medium` from 6 in, two ghost chevron `IconButton`s), a 24 tall weekday row, then always six weeks of 28 tall day buttons, 2 apart, so the height never changes.
+- Days are `text-12 font-medium`, radius 8, `border` on hover. Other months use `foreground-tertiary` (not `muted-foreground`, since they stay clickable). Today is an `inverse` chip. The days the view shows sit on a `muted` band, rounded 8 where it starts and ends on each row.
+- Weekday letters are `foreground-tertiary`; their full names are read by screen readers.
 
 ## Known accessibility exceptions
 

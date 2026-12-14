@@ -200,11 +200,11 @@ The date range button opens a small panel: a month calendar to jump to any date,
 **Done when:** `C` opens it, `W` `M` `T` switch view or jump to today, picking a date moves the view there, and the date range label stays correct.
 spec [0008](../specs/0008-view-switcher-mini-calendar.md) (Assumed, `/architect` to ratify) · code in `src/features/date-range/`
 
-- [ ] Build it: `/develop view switcher & mini calendar`
+- [x] Build it: `/develop view switcher & mini calendar`
   - [x] Pure calendar helpers with tests (AC-3, AC-4, AC-6)
-  - [ ] Panel from Figma: header less popup, switch and Today (AC-1, AC-2, AC-7)
-  - [ ] Mini calendar: weeks, marks, month arrows, picking and keyboard (AC-3, AC-4, AC-5, AC-6, AC-8)
-  - [ ] Wired into the bar, stub removed, stories and `design.md` (AC-1 to AC-8)
+  - [x] Panel from Figma: header less popup, switch and Today (AC-1, AC-2, AC-7)
+  - [x] Mini calendar: weeks, marks, month arrows, picking and keyboard (AC-3, AC-4, AC-5, AC-6, AC-8)
+  - [x] Wired into the bar, stub removed, stories and `design.md` (AC-1 to AC-8)
 - [ ] Verify it: `/check verify view switcher & mini calendar`
 - [ ] Test it: `/test view switcher & mini calendar`
 

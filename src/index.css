@@ -122,6 +122,8 @@ html {
   /* Popup widths (w-popup-sm, w-popup-md) */
   --container-popup-sm: calc(280rem / 14);
   --container-popup-md: calc(360rem / 14);
+  /* The date range panel (w-popup-calendar), Figma 2615:14324 */
+  --container-popup-calendar: calc(298rem / 14);
 
   /* App shell: side panel width and the Stint bar's widest and narrowest (w-panel, w-stint-bar, min-w-stint-bar-min) */
   --container-panel: calc(360rem / 14);
