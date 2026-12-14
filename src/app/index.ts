@@ -8,6 +8,7 @@ export {
   step,
   togglePanel,
   useDate,
+  useNavigationCount,
   usePanel,
   useRangeLabel,
   useView,
@@ -18,4 +19,4 @@ export type { PanelName, ViewName } from './view/types'
 export { useOverlayOpen, useScope, useShortcut, useShortcutLabel } from './shortcuts/hooks'
 export type { BindingId, ScopeId } from './shortcuts/bindings'
 export { NowProvider } from './clock'
-export { useMinuteNow } from './clock-context'
+export { useMinuteNow, useReadNow } from './clock-context'

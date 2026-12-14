@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Item, Project } from '@/data'
 import { richText } from '@/lib/rich-text'
-import { calendarItemView, tintOf } from './item-view'
+import { calendarItemView, tintOf } from './calendar-item'
 
 const DAY = { kind: 'day', date: '2026-12-14' } as const
 const base = { id: 'a', order: 0, projectId: null } as const

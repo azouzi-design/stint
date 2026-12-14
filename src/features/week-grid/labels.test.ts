@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { dayFullLabel, dayHeaderLabel, HOUR_LABELS, nowLabelHides } from './labels'
+import { dayHeaderLabel, HOUR_LABELS, nowLabelHides } from './labels'
 import { initialScrollTop } from './scroll'
 
 describe('labels', () => {
-  it('writes the header and the full date', () => {
+  it('writes the header', () => {
     expect(dayHeaderLabel('2026-12-14')).toBe('Mon 14')
-    expect(dayFullLabel('2026-12-14')).toBe('Monday 14 December')
   })
   it('has 24 hour labels', () => {
     expect(HOUR_LABELS).toHaveLength(24)

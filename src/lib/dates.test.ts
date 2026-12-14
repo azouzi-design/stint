@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDaysToKey,
+  dayFullLabel,
   daysInMonthOf,
   eachDateKey,
   formatMinutes,
   isDateKey,
   minutesOfDay,
   mondayOf,
+  monthGridWeeks,
   msUntilMidnight,
   parseDateKey,
   toDateKey,
@@ -77,5 +79,38 @@ describe('msUntilMidnight', () => {
   it('follows a 23 hour day', () => {
     // Midnight to midnight on 2026-03-29 is 23 hours in Paris.
     expect(msUntilMidnight(new Date(2026, 2, 29, 0, 0))).toBe(23 * 60 * 60_000)
+  })
+})
+
+describe('dayFullLabel', () => {
+  it('writes the weekday, day and month', () => {
+    expect(dayFullLabel('2026-12-14')).toBe('Monday 14 December')
+  })
+})
+
+describe('monthGridWeeks', () => {
+  it('covers December 2026 in 5 weeks, from Monday 30 November to Sunday 3 January', () => {
+    const weeks = monthGridWeeks('2026-12-01')
+    expect(weeks).toHaveLength(5)
+    expect(weeks[0][0]).toBe('2026-11-30')
+    expect(weeks[4][6]).toBe('2027-01-03')
+    expect(weeks.every((week) => week.length === 7)).toBe(true)
+  })
+  it('needs 4 weeks for a February that starts on a Monday', () => {
+    const weeks = monthGridWeeks('2027-02-01')
+    expect(weeks).toHaveLength(4)
+    expect(weeks[0][0]).toBe('2027-02-01')
+    expect(weeks[3][6]).toBe('2027-02-28')
+  })
+  it('needs 6 weeks for August 2026', () => {
+    const weeks = monthGridWeeks('2026-08-01')
+    expect(weeks).toHaveLength(6)
+    expect(weeks[0][0]).toBe('2026-07-27')
+    expect(weeks[5][6]).toBe('2026-09-06')
+  })
+  it('crosses a year edge', () => {
+    const weeks = monthGridWeeks('2027-01-01')
+    expect(weeks[0][0]).toBe('2026-12-28')
+    expect(weeks[0][4]).toBe('2027-01-01')
   })
 })

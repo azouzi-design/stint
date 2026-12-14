@@ -24,6 +24,10 @@ export type PopupShellProps = {
   readonly children?: ReactNode
   readonly side?: 'top' | 'right' | 'bottom' | 'left'
   readonly align?: 'start' | 'center' | 'end'
+  /** A selector for what takes focus on open, when it is not a field (`FIELD_SELECTOR`); falls back to the close button. */
+  readonly initialFocus?: string
+  /** A selector inside the anchor: a press on a match does not dismiss, so that control can toggle the popup itself. */
+  readonly keepOpenOn?: string
 }
 
 /** The v2 popup: a non modal dialog near its trigger or anchor, named by its title. */
@@ -40,6 +44,8 @@ export function PopupShell({
   children,
   side = 'right',
   align = 'start',
+  initialFocus,
+  keepOpenOn,
 }: PopupShellProps) {
   const titleId = useId()
   const contentRef = useRef<HTMLDivElement>(null)
@@ -49,8 +55,16 @@ export function PopupShell({
 
   const focusFirstField = (event: Event) => {
     event.preventDefault()
-    const field = contentRef.current?.querySelector<HTMLElement>(FIELD_SELECTOR)
+    const preferred = initialFocus === undefined ? null : contentRef.current?.querySelector<HTMLElement>(initialFocus)
+    const field = preferred ?? contentRef.current?.querySelector<HTMLElement>(FIELD_SELECTOR)
     ;(field ?? closeRef.current)?.focus()
+  }
+
+  const keepWhenOnToggle = (event: Event) => {
+    const target = event.target instanceof Element ? event.target : null
+    if (keepOpenOn === undefined || target === null) return
+    const control = target.closest(keepOpenOn)
+    if (control !== null && anchorRef.current?.contains(control) === true) event.preventDefault()
   }
 
   const returnFocus = (event: Event) => {
@@ -77,6 +91,8 @@ export function PopupShell({
           collisionPadding={8}
           onOpenAutoFocus={focusFirstField}
           onCloseAutoFocus={returnFocus}
+          onPointerDownOutside={keepWhenOnToggle}
+          onFocusOutside={keepWhenOnToggle}
           className={cn(
             'z-50 flex max-h-(--radix-popover-content-available-height) flex-col gap-6 overflow-hidden',
             'rounded-16 border border-border bg-background p-6 text-foreground shadow-overlay outline-hidden',

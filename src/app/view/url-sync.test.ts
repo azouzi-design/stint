@@ -80,6 +80,36 @@ describe('startUrlSync writes', () => {
   })
 })
 
+describe('startUrlSync history rule (amends 0005 AC-6, covers: 0007 AC-8)', () => {
+  it('replaces for a day move inside the shown month, so arrow keys never fill Back', () => {
+    const history = boot('?view=month')
+    setDate('2026-12-17')
+    setDate('2026-12-18')
+    expect(history.entries()).toEqual({ list: ['?view=month&date=2026-12-18'], index: 0 })
+  })
+  it('replaces for a day move inside the shown week', () => {
+    const history = boot('')
+    setDate('2026-12-17')
+    expect(history.entries().list).toEqual(['?date=2026-12-17'])
+  })
+  it('pushes for a step into another month', () => {
+    const history = boot('?view=month')
+    step(1)
+    expect(history.entries().list).toHaveLength(2)
+  })
+  it('pushes for a view change on the same date (W then M)', () => {
+    const history = boot('')
+    setView('month')
+    setView('week')
+    expect(history.entries().list).toHaveLength(3)
+  })
+  it('writes nothing for the same URL', () => {
+    const history = boot('?view=month')
+    setDate(state().date)
+    expect(history.entries().list).toEqual(['?view=month'])
+  })
+})
+
 describe('startUrlSync back and forward', () => {
   it('returns to the previous view and day and does not write (covers: AC-6)', () => {
     const history = boot('')

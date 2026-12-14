@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
+import { MonthGrid } from '@/features/month-view'
 import { WeekGrid } from '@/features/week-grid'
 import { NowProvider } from './clock'
 import { useView } from './view/hooks'
 import { AppShell } from './shell/AppShell'
 import { AccountMenuStub } from './shell/stubs/AccountMenuStub'
 import { BottomBar } from './shell/BottomBar'
-import { CalendarPlaceholder } from './shell/CalendarPlaceholder'
 import { DateRangeStub } from './shell/stubs/DateRangeStub'
 import { NotesOverlay } from './shell/NotesOverlay'
 import { SidePanel } from './shell/SidePanel'
@@ -21,7 +21,7 @@ export default function App() {
   return (
     <NowProvider>
       <AppShell
-        calendar={view === 'week' ? <WeekGrid /> : <CalendarPlaceholder />}
+        calendar={view === 'week' ? <WeekGrid /> : <MonthGrid />}
         sidePanel={<SidePanel />}
         overlay={<NotesOverlay />}
         bottomBar={

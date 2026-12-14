@@ -34,7 +34,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 8 | Mock data fixtures | Foundation | done |
 | 9 | App shell & bottom bar | Phase 1: Clickable shell | done |
 | 10 | Week time grid | Phase 1: Clickable shell | done |
-| 11 | Month view | Phase 1: Clickable shell | planned |
+| 11 | Month view | Phase 1: Clickable shell | done |
 | 12 | View switcher & mini calendar | Phase 1: Clickable shell | planned |
 | 13 | Create menu on the grid | Phase 1: Clickable shell | planned |
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | planned |
@@ -180,16 +180,20 @@ spec [0006](../specs/0006-week-time-grid/index.md) · code in `src/features/week
 - [x] Verify it: `/check verify week time grid`
 - [x] Test it: `/test week time grid`
 
-### 11. Month view · needs a decision
+### 11. Month view · done
 Day cards for the month with their first few items, `+N items` for the rest, and greyed days outside the month.
 **Done when:** a month of fixtures renders like the Figma month view and `+N items` reveals the rest of the day.
+spec [0007](../specs/0007-month-view/index.md) · code in `src/features/month-view/`
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect month view`
+- [x] Design it (spec): `/architect month view`
+- [x] Build it: `/develop month view`
+  - [x] Shared item helpers, the clock reader and the history replace rule (AC-8, AC-10)
+  - [x] Grid frame: weeks of cards, today chip, greyed days (AC-1, AC-2)
+  - [x] Items and fitting: rows, slots from one measurement, `+N items` (AC-2, AC-3, AC-4)
+  - [x] Selection, seams, day by day keyboard and names (AC-6, AC-7, AC-9, AC-11)
+  - [x] Day popover, then the stories and `design.md` (AC-5, AC-12)
+- [x] Verify it: `/check verify month view`
+- [x] Test it: `/test month view`
 
 ### 12. View switcher & mini calendar
 The date range button opens a small panel: a month calendar to jump to any date, Weekly / Monthly, and Today.

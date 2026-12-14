@@ -10,9 +10,9 @@ The week view: seven day columns on a 24 hour grid, 88 px per hour. Spec: [0006]
 - `layout.ts`: pure cascade layout (`layoutDay`), AC-5 and AC-6.
 - `navigation.ts`: pure keyboard targets (`nextFocus`), AC-10.
 - `labels.ts`: pure day, hour and accessible name labels (AC-7, AC-12).
-- `item-view.ts`: pure map from an item to its icon, title, tint and kind (AC-4).
+- The item map (`calendarItemView`, `tintOf`, `itemAccessibleName`) lives in `src/lib/calendar-item.ts`, shared with the month view (AC-4).
 - `scroll.ts`: pure `initialScrollTop` (AC-8).
-- Sizes and the minute to pixel maps live in `src/lib/time-grid.ts`. The item look lives in `src/ui/calendar-item/`.
+- Sizes and the minute to pixel maps live in `src/lib/time-grid.ts`. The item look and `ItemIcon` live in `src/ui/calendar-item/`.
 
 ## Rules
 

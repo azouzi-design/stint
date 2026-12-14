@@ -177,6 +177,13 @@ html {
   --grid-row: calc(20rem / 14);
 }
 
+/* The month view's sizes (spec 0007). `src/features/month-view/geometry.ts` holds the same numbers, a unit test keeps them equal. */
+:root {
+  --month-gap: calc(8rem / 14);
+  --month-card-header: calc(40rem / 14);
+  --month-card-min: calc(86rem / 14);
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);

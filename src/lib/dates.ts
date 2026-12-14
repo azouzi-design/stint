@@ -79,3 +79,16 @@ export function formatMinutes(minutes: Minutes): string {
 export function msUntilMidnight(now: Date): number {
   return startOfDay(addDays(now, 1)).getTime() - now.getTime()
 }
+
+/** The full date a screen reader hears for a day: `Monday 14 December`. */
+export function dayFullLabel(key: DateKey): string {
+  return format(parseDateKey(key), 'EEEE d MMMM')
+}
+
+/** The weeks that cover a month, Monday to Sunday: the Monday on or before the 1st to the Sunday on or after the last day. */
+export function monthGridWeeks(firstOfMonth: DateKey): readonly (readonly DateKey[])[] {
+  const first = mondayOf(firstOfMonth)
+  const last = addDaysToKey(mondayOf(addDaysToKey(firstOfMonth, daysInMonthOf(firstOfMonth) - 1)), 6)
+  const days = eachDateKey(first, last)
+  return Array.from({ length: days.length / 7 }, (_, week) => days.slice(week * 7, week * 7 + 7))
+}

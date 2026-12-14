@@ -1,45 +1,10 @@
 import { memo, useCallback, useMemo, type MouseEvent } from 'react'
 import type { Item, Project } from '@/data'
-import type { DateKey } from '@/lib/dates'
+import { calendarItemView, itemAccessibleName } from '@/lib/calendar-item'
+import { dayFullLabel, type DateKey } from '@/lib/dates'
 import { GRID, DAY_HEIGHT, rem, snapDown, yToMinute } from '@/lib/time-grid'
-import { CalendarBlock, CalendarRow } from '@/ui/calendar-item'
-import { Bell2Icon } from '@/ui/icons/Bell2Icon'
-import { Calendar1Icon } from '@/ui/icons/Calendar1Icon'
-import { CircleCheckIcon } from '@/ui/icons/CircleCheckIcon'
-import { LoaderIcon } from '@/ui/icons/LoaderIcon'
-import { SquareCheckIcon } from '@/ui/icons/SquareCheckIcon'
-import { SquarePlaceholderIcon } from '@/ui/icons/SquarePlaceholderIcon'
-import { TextEditIcon } from '@/ui/icons/TextEditIcon'
-import { StintMark } from '@/ui/StintMark'
-import { calendarItemView, type ItemIconKey } from './item-view'
-import { itemAccessibleName, dayFullLabel } from './labels'
+import { CalendarBlock, CalendarRow, ItemIcon } from '@/ui/calendar-item'
 import { layoutDay, layoutEntries } from './layout'
-
-function ItemIcon({ icon }: { readonly icon: ItemIconKey }) {
-  switch (icon) {
-    case 'stint':
-      return <StintMark size={14} />
-    case 'event':
-      return <Calendar1Icon size={14} />
-    case 'task-open':
-      return <SquarePlaceholderIcon size={14} />
-    case 'task-done':
-      return <SquareCheckIcon size={14} />
-    case 'process-running':
-      return <LoaderIcon size={14} />
-    case 'process-done':
-    case 'goal':
-      return <CircleCheckIcon size={14} />
-    case 'note':
-      return <TextEditIcon size={14} />
-    case 'reminder':
-      return <Bell2Icon size={14} />
-    default: {
-      const unreachable: never = icon
-      return unreachable
-    }
-  }
-}
 
 export type DayColumnProps = {
   readonly date: DateKey

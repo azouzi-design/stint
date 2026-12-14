@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-13
 **Status**: Accepted
+**Amended by**: [0007](../0007-month-view/index.md): AC-6, a date change that keeps the view and its visible range writes a history replace, not a push.
 
 ## Summary
 

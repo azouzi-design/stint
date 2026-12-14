@@ -238,6 +238,15 @@ The week view (spec 0006) lives in `src/features/week-grid/`; the base item look
 - The now line is a `border` hairline across the week with a `foreground` segment and tick over today's column, drawn under the items. The gutter shows the exact time in bold.
 
 
+## Month view
+
+The month view (spec 0007) lives in `src/features/month-view/`; items are the same `CalendarRow` as the week grid.
+
+- Sizes in design px: 8 between cards, a 40 tall card header, a 86 minimum card (header, two 20 rows 2 apart, 4 below). Tokens `--month-gap`, `--month-card-header`, `--month-card-min` in `src/index.css`; `geometry.ts` holds the same numbers and a test keeps them equal.
+- The grid sits on a `muted` fill with no padding, so white cards read like Figma's canvas. Cards of the shown month are `background`, cards of other months `subtle` with a `muted-foreground` number and `opacity-60` on their rows. Today's number is an `inverse` chip with `rounded-4`.
+- Rows are 20 tall, 2 apart, 3 in from each side. A card shows `max(2, floor((height - 44 + 2) / 22))` rows; a longer day shows one fewer and `+N items` in the last slot (`muted` fill, `foreground-tertiary` text).
+- Figma draws month rows with a 6 radius and 12 text; the shared `CalendarRow` keeps its 4 radius and 13 text, because the radius scale has no 6.
+
 ## Known accessibility exceptions
 
 Chosen on purpose to match Figma (spec 0002), and revisited before public cutover (feature 33):
