@@ -150,6 +150,22 @@ export const TodayAfterBrowsing: Story = {
   },
 }
 
+/** AC-4, AC-8: the arrow that reaches the last month disables itself, and focus moves into the calendar, not the page. */
+export const ArrowAtTheEdge: Story = {
+  loaders: [bootShell('?date=2100-11-15')],
+  play: async ({ userEvent }) => {
+    const dialog = await open(userEvent)
+    const next = screen.getByRole('button', { name: 'Next month' })
+    next.focus()
+    await userEvent.keyboard('{Enter}')
+    await expect(grid('December 2100')).toBeVisible()
+    await expect(next).toBeDisabled()
+    await expect(dialog.contains(document.activeElement)).toBe(true)
+    await expect(document.activeElement).not.toBe(document.body)
+    await close(userEvent)
+  },
+}
+
 /** AC-4, AC-6: the last supported month has no next arrow and keys stop at its end. */
 export const SupportedEdge: Story = {
   loaders: [bootShell('?date=2100-12-31')],

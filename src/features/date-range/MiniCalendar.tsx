@@ -59,6 +59,8 @@ export function MiniCalendar({ date, range, today, todayJumps, onPick }: MiniCal
   const tabStop = shown.includes(browse.focus) ? browse.focus : `${browse.month}-01`
   const previous = shiftMonth(browse.month, -1)
   const next = shiftMonth(browse.month, 1)
+  const atStart = previous === undefined
+  const atEnd = next === undefined
 
   const dayButton = (day: DateKey) => gridRef.current?.querySelector<HTMLButtonElement>(`[data-day="${day}"]`)
 
@@ -74,6 +76,14 @@ export function MiniCalendar({ date, range, today, todayJumps, onPick }: MiniCal
     const active = document.activeElement
     if (active === null || active === document.body) dayButton(date)?.focus()
   }, [date, todayJumps])
+
+  // An arrow that reaches the edge disables itself while it has focus; hand focus to the day grid instead of the page.
+  useEffect(() => {
+    const active = document.activeElement
+    const lost = active === null || active === document.body || (active instanceof HTMLButtonElement && active.disabled)
+    if (lost) dayButton(tabStop)?.focus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when an arrow becomes unavailable
+  }, [atStart, atEnd])
 
   const showMonth = (month: MonthKey | undefined) => {
     if (month !== undefined) setBrowse({ ...browse, month })
@@ -98,14 +108,14 @@ export function MiniCalendar({ date, range, today, todayJumps, onPick }: MiniCal
           variant="ghost"
           aria-label="Previous month"
           icon={<ChevronLeftIcon />}
-          disabled={previous === undefined}
+          disabled={atStart}
           onClick={() => showMonth(previous)}
         />
         <IconButton
           variant="ghost"
           aria-label="Next month"
           icon={<ChevronRightIcon />}
-          disabled={next === undefined}
+          disabled={atEnd}
           onClick={() => showMonth(next)}
         />
       </div>
@@ -153,7 +163,7 @@ export function MiniCalendar({ date, range, today, todayJumps, onPick }: MiniCal
                       'transition-colors duration-100 outline-hidden select-none focus-visible:z-10 focus-visible:shadow-focus',
                       isToday
                         ? 'bg-inverse text-inverse-foreground hover:bg-inverse-hover'
-                        : cn('hover:bg-border disabled:pointer-events-none', inMonth ? 'text-foreground' : 'text-foreground-tertiary'),
+                        : cn('hover:bg-border disabled:pointer-events-none disabled:opacity-40', inMonth ? 'text-foreground' : 'text-foreground-tertiary'),
                     )}
                   >
                     {Number(day.slice(8, 10))}
