@@ -16,6 +16,12 @@ export function eventCopyId(eventId: string, date: DateKey): string {
   return `${eventId}:${date}`
 }
 
+/** The series id in a copy id, or the id itself for a stored one. */
+export function eventSeriesId(id: string): string {
+  const split = id.lastIndexOf(':')
+  return split === -1 ? id : id.slice(0, split)
+}
+
 /** True when the series has a copy on `date`: only days after the event's own date. */
 function hasCopyOn(event: EventItem, date: DateKey): boolean {
   return event.repeat !== null && date > event.placement.date && isRepeatDay(event.repeat, event.placement.date, date)
@@ -36,7 +42,7 @@ export function eventCopies(items: readonly Item[], from: DateKey, to: DateKey):
 /** The stored event behind its own id or behind a scheduled copy id; undefined for anything else. */
 export function findEventSeries(items: readonly Item[], id: string): EventItem | undefined {
   const split = id.lastIndexOf(':')
-  const seriesId = split === -1 ? id : id.slice(0, split)
+  const seriesId = eventSeriesId(id)
   const found = items.find((item): item is EventItem => item.type === 'event' && item.id === seriesId)
   if (found === undefined || split === -1) return found
   const date = id.slice(split + 1)

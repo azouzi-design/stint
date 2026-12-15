@@ -1,8 +1,8 @@
 // What screens import from the data layer: hooks, types and the pure helpers. Never the stores.
-export { createItem, deleteItem, loadFixture, setToday, updateEvent } from './actions'
+export { createItem, deleteItem, findEvent, loadFixture, setToday, updateEvent } from './actions'
 export type { CreatableType } from './create'
-export { findEventSeries, type EventPatch } from './events'
-export { useEventSeries, useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useStint, useStintTasks, useToday, useUser } from './hooks'
+export { eventSeriesId, findEventSeries, type EventPatch } from './events'
+export { useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useStint, useStintTasks, useToday, useUser } from './hooks'
 export { FIXTURE_USER } from './fixtures/user'
 export { isProcessShownOn } from './processes'
 export { compareDayItems, startMinOf } from './selectors'

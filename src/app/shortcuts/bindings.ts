@@ -1,4 +1,4 @@
-export type ScopeId = 'app' | 'date-range' | 'account-menu' | 'notes' | 'day-list' | 'create-menu'
+export type ScopeId = 'app' | 'date-range' | 'account-menu' | 'notes' | 'day-list' | 'create-menu' | 'item-popup'
 
 export interface BindingDef {
   readonly id: string

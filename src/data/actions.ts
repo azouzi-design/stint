@@ -3,7 +3,7 @@ import { buildNewItem, nextOrderOn, type CreatableType } from './create'
 import { useDataStore } from './data-store'
 import { applyEventPatch, findEventSeries, type EventPatch } from './events'
 import { useSessionStore } from './session-store'
-import type { Fixture } from './types'
+import type { EventItem, Fixture } from './types'
 
 /** Replaces all data with a fixture and sets today from `now` (for stories and tests). */
 export function loadFixture(fixture: Fixture, now: Date): void {
@@ -28,6 +28,11 @@ export function createItem(type: CreatableType, date: DateKey, minute: Minutes):
   const item = buildNewItem(type, date, minute, id, nextOrderOn(items, date))
   useDataStore.setState({ items: [...items, item] })
   return id
+}
+
+/** The stored event behind an event id or copy id, read at the moment of a click; undefined for anything else. */
+export function findEvent(id: string): EventItem | undefined {
+  return findEventSeries(useDataStore.getState().items, id)
 }
 
 /** Changes one event (a copy id writes to its series). An unknown id or another type does nothing. */

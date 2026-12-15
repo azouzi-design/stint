@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import type { DateKey } from '@/lib/dates'
 import { useDataStore } from './data-store'
-import { findEventSeries } from './events'
 import {
   selectItem,
   selectItemsInRange,
@@ -11,7 +10,7 @@ import {
   selectStintTasks,
 } from './selectors'
 import { useSessionStore } from './session-store'
-import type { EventItem, Item, LiveStint, NoteItem, PlanScope, Project, TaskItem, User } from './types'
+import type { Item, LiveStint, NoteItem, PlanScope, Project, TaskItem, User } from './types'
 
 // Every hook selects stable slices from the stores and builds its answer in `useMemo`, so it returns
 // the same reference until the data it reads changes (a selector that builds a new array inside zustand would loop).
@@ -29,12 +28,6 @@ export function useItem(id: string): Item | undefined {
   const items = useDataStore((state) => state.items)
   const rules = useDataStore((state) => state.rules)
   return useMemo(() => selectItem({ items, rules }, id), [items, rules, id])
-}
-
-/** The stored event behind an event id or a repeat copy id; undefined for anything else. */
-export function useEventSeries(id: string): EventItem | undefined {
-  const items = useDataStore((state) => state.items)
-  return useMemo(() => findEventSeries(items, id), [items, id])
 }
 
 /** All projects, deleted ones included (flagged). */
