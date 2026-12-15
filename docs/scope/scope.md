@@ -37,7 +37,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 11 | Month view | Phase 1: Clickable shell | done |
 | 12 | View switcher & mini calendar | Phase 1: Clickable shell | done |
 | 13 | Create menu on the grid | Phase 1: Clickable shell | done |
-| 14 | Popup shell & event popup | Phase 1: Clickable shell | planned |
+| 14 | Popup shell & event popup | Phase 1: Clickable shell | in-progress |
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | planned |
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | planned |
 | 17 | Stint bar | Phase 1: Clickable shell | planned |
@@ -222,16 +222,19 @@ spec [0009](../specs/0009-create-menu-grid/index.md) · code in `src/features/cr
 - [x] Verify it: `/check verify create menu on the grid`
 - [x] Test it: `/test create menu on the grid`
 
-### 14. Popup shell & event popup · needs a decision
+### 14. Popup shell & event popup · in-progress
 The shared popup frame (type icon, title, heart, `⋯` menu, close) and the event popup: link with open button, notes, length, repeat, start and end. The spec decides what the heart does.
 **Done when:** the event popup matches Figma, edits save as they change, `Escape` and clicking outside close it, and it stays on screen near edges.
+spec [0010](../specs/0010-popup-shell-event-popup/index.md) · code in `src/features/item-popup/`, `src/ui/`, `src/data/events.ts`, `src/app/App.tsx`
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect popup shell & event popup`
+- [x] Design it (spec): `/architect popup shell & event popup`
+- [ ] Build it: `/develop popup shell & event popup`
+  - [ ] Event data: the `repeat` field, derived copies, `updateEvent` and `deleteItem` (AC-6 to AC-9, AC-11, AC-15)
+  - [ ] Shared popup parts: `PopupShell` anchor getter and close reasons, editable link, `TimeSelect`, lazy `RichTextField` (AC-2 to AC-5, AC-13)
+  - [ ] The item popup feature: host, heart project menu, event body, length, repeat, times and delete (AC-2 to AC-11, AC-13, AC-16)
+  - [ ] Wired in `App` and the grids: anchors, switching, dismiss rules, create flow, flow stories and the `design.md` note (AC-1, AC-12 to AC-14, AC-16)
+- [ ] Verify it: `/check verify popup shell & event popup`
+- [ ] Test it: `/test popup shell & event popup`
 
 ### 15. Stint block & Stint popup · needs a decision
 How a Stint looks on the grid (finished, running in black, paused in grey, with focused time and tasks done) and its popup: name, tasks, notes, focused time, tasks count, time range.
@@ -477,6 +480,8 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Linking Stints and tasks automatically**: an open question in the MVP spec · needs a decision
 - **Keyboard way to open the create menu**: a key or `Enter` on a focused day, closing the WCAG 2.1.1 gap (from spec 0009) · needs a decision
 - **Typed quick add**: `5pm Call Jon` style creation, maybe a command bar (from spec 0009) · needs a decision
+- **Repeating events, this day only**: edit, move or delete one day of a repeating event, and an end date (`skip` and `endDate` on the event) (from spec 0010) · needs a decision
+- **Undo or confirm for deleting an item**: needed before Phase 3 makes data real (from spec 0010) · needs a decision
 
 ## Legend
 
