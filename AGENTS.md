@@ -82,6 +82,7 @@ MCP servers: Supabase (recommended, read only), Sentry (recommended), Cloudflare
 - [src/data/AGENTS.md](src/data/AGENTS.md): the v2 item model, fixtures, stores and read hooks (spec 0004)
 - [src/features/week-grid/AGENTS.md](src/features/week-grid/AGENTS.md): the week time grid, its pure helpers and keyboard rules (spec 0006)
 - [src/features/month-view/AGENTS.md](src/features/month-view/AGENTS.md): the month grid of day cards, slot fitting, day popover and keyboard rules (spec 0007)
+- [src/features/date-range/AGENTS.md](src/features/date-range/AGENTS.md): the date range panel, mini calendar, its pure helpers and keyboard rules (spec 0008)
 - [scripts/icons/AGENTS.md](scripts/icons/AGENTS.md): the Figma to React icon sync script, its rules and tests
 - [prototype/AGENTS.md](prototype/AGENTS.md): the live MVP sandbox; its own run, data and icon rules, throwaway code bar
 
