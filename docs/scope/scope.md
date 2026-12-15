@@ -198,7 +198,7 @@ spec [0007](../specs/0007-month-view/index.md) · code in `src/features/month-vi
 ### 12. View switcher & mini calendar · in-progress · assumed decision (spec 0008)
 The date range button opens a small panel: a month calendar to jump to any date, Weekly / Monthly, and Today.
 **Done when:** `C` opens it, `W` `M` `T` switch view or jump to today, picking a date moves the view there, and the date range label stays correct.
-spec [0008](../specs/0008-view-switcher-mini-calendar.md) (Assumed, `/architect` to ratify) · code in `src/features/date-range/`
+spec [0008](../specs/0008-view-switcher-mini-calendar/index.md) (Assumed, `/architect` to ratify) · code in `src/features/date-range/`
 
 - [x] Build it: `/develop view switcher & mini calendar`
   - [x] Pure calendar helpers with tests (AC-3, AC-4, AC-6)
