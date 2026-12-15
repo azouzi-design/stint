@@ -35,7 +35,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 9 | App shell & bottom bar | Phase 1: Clickable shell | done |
 | 10 | Week time grid | Phase 1: Clickable shell | done |
 | 11 | Month view | Phase 1: Clickable shell | done |
-| 12 | View switcher & mini calendar | Phase 1: Clickable shell | in-progress |
+| 12 | View switcher & mini calendar | Phase 1: Clickable shell | done |
 | 13 | Create menu on the grid | Phase 1: Clickable shell | planned |
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | planned |
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | planned |
@@ -195,7 +195,7 @@ spec [0007](../specs/0007-month-view/index.md) · code in `src/features/month-vi
 - [x] Verify it: `/check verify month view`
 - [x] Test it: `/test month view`
 
-### 12. View switcher & mini calendar · in-progress · assumed decision (spec 0008)
+### 12. View switcher & mini calendar · done · assumed decision (spec 0008)
 The date range button opens a small panel: a month calendar to jump to any date, Weekly / Monthly, and Today.
 **Done when:** `C` opens it, `W` `M` `T` switch view or jump to today, picking a date moves the view there, and the date range label stays correct.
 spec [0008](../specs/0008-view-switcher-mini-calendar/index.md) (Assumed, `/architect` to ratify) · code in `src/features/date-range/`
@@ -205,8 +205,8 @@ spec [0008](../specs/0008-view-switcher-mini-calendar/index.md) (Assumed, `/arch
   - [x] Panel from Figma: header less popup, switch and Today (AC-1, AC-2, AC-7)
   - [x] Mini calendar: weeks, marks, month arrows, picking and keyboard (AC-3, AC-4, AC-5, AC-6, AC-8)
   - [x] Wired into the bar, stub removed, stories and `design.md` (AC-1 to AC-8)
-- [ ] Verify it: `/check verify view switcher & mini calendar`
-- [ ] Test it: `/test view switcher & mini calendar`
+- [x] Verify it: `/check verify view switcher & mini calendar`
+- [x] Test it: `/test view switcher & mini calendar`
 
 ### 13. Create menu on the grid · needs a decision
 Clicking a slot opens a small menu (Stint, Task, Note, Event) and the new item takes the clicked time. "Stint" is hidden while a Stint is running. The new item opens its popup.

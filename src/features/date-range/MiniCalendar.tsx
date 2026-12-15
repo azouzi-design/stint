@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { monthKeyOf, type DateKey } from '@/lib/dates'
 import { cn } from '@/lib/utils'
+import { isSupportedDate } from '@/app'
 import { IconButton } from '@/ui/IconButton'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/ui/icons'
 import {
@@ -30,22 +31,29 @@ export type MiniCalendarProps = {
   /** The days the view shows, drawn as a band. */
   readonly range: { readonly from: DateKey; readonly to: DateKey }
   readonly today: DateKey
+  /** Counts Today presses: each one starts browsing again from the view's date, even when that date did not change. */
+  readonly todayJumps: number
   /** A day was picked by click, Enter or Space. */
   readonly onPick: (day: DateKey) => void
 }
 
-type Browse = { readonly forDate: DateKey; readonly month: MonthKey; readonly focus: DateKey }
+type Browse = {
+  readonly forDate: DateKey
+  readonly forJump: number
+  readonly month: MonthKey
+  readonly focus: DateKey
+}
 
-const browseFrom = (date: DateKey): Browse => ({ forDate: date, month: monthKeyOf(date), focus: date })
+const browseFrom = (date: DateKey, jump: number): Browse => ({ forDate: date, forJump: jump, month: monthKeyOf(date), focus: date })
 
 /** A month of days to jump to. The arrows and keys browse months without moving the view; only a pick does. */
-export function MiniCalendar({ date, range, today, onPick }: MiniCalendarProps) {
+export function MiniCalendar({ date, range, today, todayJumps, onPick }: MiniCalendarProps) {
   const titleId = useId()
   const gridRef = useRef<HTMLDivElement>(null)
   const focusAfterMove = useRef(false)
-  // Browsing state belongs to one view date: when the date changes (T, a pick), it starts again from the new date.
-  const [stored, setBrowse] = useState<Browse>(() => browseFrom(date))
-  const browse = stored.forDate === date ? stored : browseFrom(date)
+  // Browsing state belongs to one view date and one Today press: a new date or a Today press starts it again.
+  const [stored, setBrowse] = useState<Browse>(() => browseFrom(date, todayJumps))
+  const browse = stored.forDate === date && stored.forJump === todayJumps ? stored : browseFrom(date, todayJumps)
   const weeks = calendarWeeks(browse.month)
   const shown = weeks.flat()
   const tabStop = shown.includes(browse.focus) ? browse.focus : `${browse.month}-01`
@@ -65,7 +73,7 @@ export function MiniCalendar({ date, range, today, onPick }: MiniCalendarProps) 
   useEffect(() => {
     const active = document.activeElement
     if (active === null || active === document.body) dayButton(date)?.focus()
-  }, [date])
+  }, [date, todayJumps])
 
   const showMonth = (month: MonthKey | undefined) => {
     if (month !== undefined) setBrowse({ ...browse, month })
@@ -77,7 +85,7 @@ export function MiniCalendar({ date, range, today, onPick }: MiniCalendarProps) 
     const target = moveDay(tabStop, event.key)
     if (target === undefined) return
     focusAfterMove.current = true
-    setBrowse({ forDate: date, month: monthKeyOf(target), focus: target })
+    setBrowse({ forDate: date, forJump: todayJumps, month: monthKeyOf(target), focus: target })
   }
 
   return (
@@ -133,6 +141,7 @@ export function MiniCalendar({ date, range, today, onPick }: MiniCalendarProps) 
                     type="button"
                     data-day={day}
                     tabIndex={day === tabStop ? 0 : -1}
+                    disabled={!isSupportedDate(day)}
                     aria-label={dayButtonLabel(day, today)}
                     aria-current={isToday ? 'date' : undefined}
                     onClick={() => onPick(day)}
@@ -144,7 +153,7 @@ export function MiniCalendar({ date, range, today, onPick }: MiniCalendarProps) 
                       'transition-colors duration-100 outline-hidden select-none focus-visible:z-10 focus-visible:shadow-focus',
                       isToday
                         ? 'bg-inverse text-inverse-foreground hover:bg-inverse-hover'
-                        : cn('hover:bg-border', inMonth ? 'text-foreground' : 'text-foreground-tertiary'),
+                        : cn('hover:bg-border disabled:pointer-events-none', inMonth ? 'text-foreground' : 'text-foreground-tertiary'),
                     )}
                   >
                     {Number(day.slice(8, 10))}

@@ -1,6 +1,6 @@
 # 0008 · View switcher & mini calendar
 
-**Status**: Assumed
+**Status**: Accepted
 **Date**: 2026-12-15
 **Authorized by**: Ahmed Azouzi, during /develop
 

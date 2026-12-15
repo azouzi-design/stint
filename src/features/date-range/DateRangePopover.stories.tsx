@@ -135,6 +135,21 @@ export const SwitchAndToday: Story = {
   },
 }
 
+/** AC-2: Today brings the calendar back to today's month, even when the view is already on today. */
+export const TodayAfterBrowsing: Story = {
+  play: async ({ userEvent }) => {
+    const dialog = await open(userEvent)
+    await userEvent.click(screen.getByRole('button', { name: 'Next month' }))
+    await expect(grid('January 2027')).toBeVisible()
+    await userEvent.click(within(dialog).getByRole('button', { name: /Today/ }))
+    await expect(grid('December 2026')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Next month' }))
+    await userEvent.keyboard('t')
+    await expect(grid('December 2026')).toBeVisible()
+    await close(userEvent)
+  },
+}
+
 /** AC-4, AC-6: the last supported month has no next arrow and keys stop at its end. */
 export const SupportedEdge: Story = {
   loaders: [bootShell('?date=2100-12-31')],
@@ -145,6 +160,8 @@ export const SupportedEdge: Story = {
     await userEvent.keyboard('{ArrowRight}')
     await expect(day('Friday 31 December 2100')).toHaveFocus()
     await expect(grid('December 2100')).toBeVisible()
+    // The greyed days of January 2101 are past the edge, so they can't be picked.
+    await expect(day('Saturday 1 January 2101')).toBeDisabled()
     await close(userEvent)
   },
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useToday } from '@/data'
 import type { DateKey } from '@/lib/dates'
 import { Button } from '@/ui/Button'
@@ -40,7 +41,13 @@ export function DateRangePopover({ open, onOpenChange }: DateRangePopoverProps) 
   useShortcut('dateRange.close', () => onOpenChange(false))
   useShortcut('dateRange.week', () => setView('week'))
   useShortcut('dateRange.month', () => setView('month'))
-  useShortcut('dateRange.today', goToToday)
+  // Today also counts its presses, so the calendar returns to today's month even when the view is already there.
+  const [todayJumps, setTodayJumps] = useState(0)
+  const jumpToToday = () => {
+    goToToday()
+    setTodayJumps((jumps) => jumps + 1)
+  }
+  useShortcut('dateRange.today', jumpToToday)
 
   const pick = (day: DateKey) => {
     setDate(day)
@@ -63,7 +70,7 @@ export function DateRangePopover({ open, onOpenChange }: DateRangePopoverProps) 
         </Button>
       }
     >
-      <MiniCalendar date={date} range={range} today={today} onPick={pick} />
+      <MiniCalendar date={date} range={range} today={today} todayJumps={todayJumps} onPick={pick} />
       <div className="flex items-center justify-between gap-8">
         <SegmentedControl<ViewName>
           aria-label="View"
@@ -75,7 +82,7 @@ export function DateRangePopover({ open, onOpenChange }: DateRangePopoverProps) 
             { value: 'month', label: 'Monthly', shortcut: month.shown },
           ]}
         />
-        <Button shortcut={todayKey.shown} onClick={goToToday}>
+        <Button shortcut={todayKey.shown} onClick={jumpToToday}>
           Today
         </Button>
       </div>
