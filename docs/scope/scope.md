@@ -225,14 +225,14 @@ spec [0009](../specs/0009-create-menu-grid/index.md) · code in `src/features/cr
 ### 14. Popup shell & event popup · in-progress
 The shared popup frame (type icon, title, heart, `⋯` menu, close) and the event popup: link with open button, notes, length, repeat, start and end. The spec decides what the heart does.
 **Done when:** the event popup matches Figma, edits save as they change, `Escape` and clicking outside close it, and it stays on screen near edges.
-spec [0010](../specs/0010-popup-shell-event-popup/index.md) · code in `src/features/item-popup/`, `src/ui/`, `src/data/events.ts`, `src/app/App.tsx`
+spec [0010](../specs/0010-popup-shell-event-popup/index.md) · code in `src/features/item-popup/`, `src/ui/`, `src/data/events.ts`, `src/app/App.tsx`, `src/app/useItemPopup.ts`
 
 - [x] Design it (spec): `/architect popup shell & event popup`
-- [ ] Build it: `/develop popup shell & event popup`
-  - [ ] Event data: the `repeat` field, derived copies, `updateEvent` and `deleteItem` (AC-6 to AC-9, AC-11, AC-15)
-  - [ ] Shared popup parts: `PopupShell` anchor getter and close reasons, editable link, `TimeSelect`, lazy `RichTextField` (AC-2 to AC-5, AC-13)
-  - [ ] The item popup feature: host, heart project menu, event body, length, repeat, times and delete (AC-2 to AC-11, AC-13, AC-16)
-  - [ ] Wired in `App` and the grids: anchors, switching, dismiss rules, create flow, flow stories and the `design.md` note (AC-1, AC-12 to AC-14, AC-16)
+- [x] Build it: `/develop popup shell & event popup`
+  - [x] Event data: the `repeat` field, derived copies, `updateEvent` and `deleteItem` (AC-6 to AC-9, AC-11, AC-15)
+  - [x] Shared popup parts: `PopupShell` anchor getter and close reasons, editable link, `TimeSelect`, lazy `RichTextField` (AC-2 to AC-5, AC-13)
+  - [x] The item popup feature: host, heart project menu, event body, length, repeat, times and delete (AC-2 to AC-11, AC-13, AC-16)
+  - [x] Wired in `App` and the grids: anchors, switching, dismiss rules, create flow, flow stories and the `design.md` note (AC-1, AC-12 to AC-14, AC-16)
 - [ ] Verify it: `/check verify popup shell & event popup`
 - [ ] Test it: `/test popup shell & event popup`
 
