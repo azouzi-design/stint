@@ -29,7 +29,7 @@ export type DayCardProps = {
   readonly liveId: string | null
   readonly liveStatus: LiveState
   readonly onSelect: (date: DateKey, id: string, button: HTMLButtonElement) => void
-  readonly onEmptyClick: (date: DateKey) => void
+  readonly onEmptyClick: (date: DateKey, point: { readonly x: number; readonly y: number }) => void
   readonly onToggleMore: (date: DateKey) => void
   readonly onPopoverClose: () => void
 }
@@ -56,7 +56,7 @@ export const DayCard = memo(function DayCard({
   const handleClick = useCallback(
     (event: MouseEvent<HTMLElement>) => {
       if (event.target instanceof Element && event.target.closest('button') !== null) return
-      onEmptyClick(date)
+      onEmptyClick(date, { x: event.clientX, y: event.clientY })
     },
     [date, onEmptyClick],
   )

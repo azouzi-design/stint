@@ -39,3 +39,15 @@ describe('bindings table scopes', () => {
     expect(bindingFor('shell.closePanel')).toMatchObject({ keys: 'Escape', scope: 'app' })
   })
 })
+
+describe('create menu bindings (spec 0009)', () => {
+  it('puts S, T, N and E in the create menu scope only', () => {
+    const rows = BINDINGS.filter((binding) => binding.scope === 'create-menu').map(({ id, keys }) => [id, keys])
+    expect(rows).toEqual([
+      ['createMenu.stint', 'S'],
+      ['createMenu.task', 'T'],
+      ['createMenu.note', 'N'],
+      ['createMenu.event', 'E'],
+    ])
+  })
+})

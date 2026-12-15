@@ -20,7 +20,7 @@ export type DayColumnProps = {
   readonly entryId: string | null
   readonly maxLevel: number
   readonly onSelect: (date: DateKey, id: string, button: HTMLButtonElement) => void
-  readonly onEmptyClick: (date: DateKey, minute: number) => void
+  readonly onEmptyClick: (date: DateKey, minute: number, point: { readonly x: number; readonly y: number }) => void
 }
 
 /** The entry id of an empty column. */
@@ -56,7 +56,7 @@ export const DayColumn = memo(function DayColumn({
       if (event.target instanceof Element && event.target.closest('button') !== null) return
       const scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 14
       const y = (event.clientY - event.currentTarget.getBoundingClientRect().top) / scale
-      onEmptyClick(date, snapDown(yToMinute(y), 15))
+      onEmptyClick(date, snapDown(yToMinute(y), 15), { x: event.clientX, y: event.clientY })
     },
     [date, onEmptyClick],
   )

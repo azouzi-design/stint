@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, waitFor } from 'storybook/test'
 import { CalendarStoryFrame } from '@/app/shell/CalendarStoryFrame'
 import { bootScenario, setViewport, DESKTOP } from '@/app/shell/story-helpers'
+import { createItem } from '@/data'
 import { busyDay, emptyWeek, noProjects, overlapDay, pausedStint, runningStint } from '@/data/fixtures/scenarios'
 import { WeekGrid } from './WeekGrid'
 
@@ -210,7 +211,26 @@ export const SelectionAndEmptyClick: Story = {
       { keys: '[MouseLeft]', target: column, coords: { clientX: rect.left + 20, clientY: rect.top + 5 * 88 + 30 } },
     ])
     await expect(args.onEmptyClick).toHaveBeenCalled()
-    const [, minute] = (args.onEmptyClick as ReturnType<typeof fn>).mock.calls.at(-1) ?? []
-    await expect((minute as number) % 15).toBe(0)
+    const [request] = (args.onEmptyClick as ReturnType<typeof fn>).mock.calls.at(-1) ?? []
+    await expect(request).toMatchObject({ date: '2026-12-15', minute: 5 * 60 + 15 })
+    await expect((request as { point: { x: number } }).point.x).toBe(rect.left + 20)
+  },
+}
+
+/** Spec 0009 AC-6: a new item handed in as `reveal` is selected, focused and opened once it renders. */
+export const RevealsNewItem: Story = {
+  loaders: [
+    bootScenario(busyDay),
+    () => ({ id: createItem('task', '2026-12-15', 675) }),
+  ],
+  render: (args, { loaded }) => <WeekGrid {...args} reveal={{ date: '2026-12-15', id: (loaded as { id: string }).id }} />,
+  args: { onRevealed: fn() },
+  play: async ({ args, canvas, loaded }) => {
+    const item = await canvas.findByRole('button', { name: 'Task, untitled, 11:15' })
+    await waitFor(() => expect(item).toHaveFocus())
+    await expect(item).toHaveAttribute('aria-current', 'true')
+    await expect(args.onOpenItem).toHaveBeenCalledTimes(1)
+    await expect(args.onOpenItem).toHaveBeenCalledWith('2026-12-15', (loaded as { id: string }).id)
+    await expect(args.onRevealed).toHaveBeenCalledTimes(1)
   },
 }

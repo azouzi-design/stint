@@ -1,4 +1,5 @@
-import { toDateKey, type DateKey } from '@/lib/dates'
+import { toDateKey, type DateKey, type Minutes } from '@/lib/dates'
+import { buildNewItem, nextOrderOn, type CreatableType } from './create'
 import { useDataStore } from './data-store'
 import { useSessionStore } from './session-store'
 import type { Fixture } from './types'
@@ -17,4 +18,13 @@ export function loadFixture(fixture: Fixture, now: Date): void {
 /** Sets today's date (the midnight timer calls this). */
 export function setToday(today: DateKey): void {
   useSessionStore.setState({ today })
+}
+
+/** Adds a new untitled item of `type` on `date` at `minute` (in memory only) and returns its id. */
+export function createItem(type: CreatableType, date: DateKey, minute: Minutes): string {
+  const id = crypto.randomUUID()
+  const { items } = useDataStore.getState()
+  const item = buildNewItem(type, date, minute, id, nextOrderOn(items, date))
+  useDataStore.setState({ items: [...items, item] })
+  return id
 }

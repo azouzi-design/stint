@@ -196,6 +196,8 @@ A sync run prints a note for any icon whose Figma shape has a square or butt cap
 | `PopupShell` | Radix Popover, non modal dialog; p 6, gap 6, radius 16, `shadow-overlay`; header 36 tall, title starts at 10, 18 icon, `text-14 font-semibold`, actions gap 4, close present; `header="hidden"` drops the row (title for screen readers only, no close) for panels Figma draws without one, like the date range panel |
 | `Menu`, `MenuItem`, `MenuSeparator` | Radix DropdownMenu, non modal; surface p 4, items gap 2, radius 16, minimum 112 wide; item 24 tall, px 6, gap 4, radius 8, 14 icon, `text-12 font-normal`; highlighted item `muted` |
 
+The create menu (spec 0009, `src/features/create-menu/`) is the one modal `Menu`: it opens at the pointer on an empty grid click (its top left corner on the pointer, `sideOffset` 0), 120 wide, rows `create Stint`, `create Task`, `create Note`, `create Event` with the Stint logomark, `square-check`, `text-edit` and `calendar-1`. Each row carries a trailing key chip (`S`, `T`, `N`, `E`) through `MenuItem`'s `shortcut` prop, an addition to Figma `Element creation 1/2`. Being modal, a click away only closes it, and the page behind does not scroll.
+
 Figma values that differ from spec 0002 (Figma wins, read at build time): meta chips are 20 tall, not 18 (frame `2617:670`). Menu items are 24 tall with a 4 gap and a 2 gap between rows, not 26 and 8 (frame `2617:1697`).
 
 ## States

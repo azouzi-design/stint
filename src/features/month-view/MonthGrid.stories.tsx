@@ -16,6 +16,7 @@ import {
   noProjects,
   runningStint,
 } from "@/data/fixtures/scenarios";
+import { createItem } from "@/data";
 import { MonthGrid } from "./MonthGrid";
 
 const meta = {
@@ -332,10 +333,10 @@ export const SelectionAndEmptyClick: Story = {
     ).toBeVisible();
     await userEvent.click(cell("2026-12-03").firstElementChild as HTMLElement);
     await expect(args.onEmptyClick).toHaveBeenCalledTimes(1);
-    const [date, minute] = (args.onEmptyClick as ReturnType<typeof fn>).mock
-      .calls[0];
-    await expect(date).toBe("2026-12-03");
-    await expect((minute as number) % 15).toBe(0);
+    const [request] = (args.onEmptyClick as ReturnType<typeof fn>).mock
+      .calls[0] as [{ date: string; minute: number }];
+    await expect(request.date).toBe("2026-12-03");
+    await expect(request.minute % 15).toBe(0);
     await expect(tabStops()[0]).toBe(cell("2026-12-03"));
   },
 };
@@ -447,5 +448,48 @@ export const PageDownStepsAMonth: Story = {
     ).toBeVisible();
     // A month step adds a history entry, so Back returns to the old month (AC-8).
     await expect(storyHistory().entries().list.length).toBeGreaterThan(1);
+  },
+};
+
+const loadedId = (loaded: unknown) => (loaded as { id: string }).id;
+
+/** Spec 0009 AC-6: a new item that fits its card is selected, focused, opened once, and its day is the view's date. */
+export const RevealsNewItem: Story = {
+  loaders: [
+    bootScenario(emptyWeek, "?view=month"),
+    () => ({ id: createItem("event", "2026-12-17", 630) }),
+  ],
+  render: (args, { loaded }) => (
+    <MonthGrid {...args} reveal={{ date: "2026-12-17", id: loadedId(loaded) }} />
+  ),
+  args: { onRevealed: fn() },
+  play: async ({ args, canvas, loaded }) => {
+    const item = await canvas.findByRole("button", {
+      name: "Event, untitled, 10:30 to 11:30",
+    });
+    await waitFor(() => expect(item).toHaveFocus());
+    await expect(item).toHaveAttribute("aria-current", "true");
+    await expect(tabStops()[0]).toBe(cell("2026-12-17"));
+    await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
+    await expect(args.onOpenItem).toHaveBeenCalledWith("2026-12-17", loadedId(loaded));
+    await expect(args.onRevealed).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** Spec 0009 AC-6: a new item past the rows a full card shows is counted in `+N items`; focus goes to the day card. */
+export const RevealsIntoMore: Story = {
+  loaders: [
+    bootScenario(fullMonth, "?view=month"),
+    () => ({ id: createItem("note", "2026-12-10", 1425) }),
+  ],
+  render: (args, { loaded }) => (
+    <MonthGrid {...args} reveal={{ date: "2026-12-10", id: loadedId(loaded) }} />
+  ),
+  args: { onRevealed: fn() },
+  play: async ({ args }) => {
+    await waitFor(() => expect(cell("2026-12-10")).toHaveFocus());
+    await expect(cell("2026-12-10").querySelector("[data-more]")).not.toBeNull();
+    await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
+    await expect(args.onRevealed).toHaveBeenCalledTimes(1);
   },
 };
