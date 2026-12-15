@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { DateRangePopover } from '@/features/date-range'
 import { MonthGrid } from '@/features/month-view'
 import { WeekGrid } from '@/features/week-grid'
 import { NowProvider } from './clock'
@@ -6,7 +7,6 @@ import { useView } from './view/hooks'
 import { AppShell } from './shell/AppShell'
 import { AccountMenuStub } from './shell/stubs/AccountMenuStub'
 import { BottomBar } from './shell/BottomBar'
-import { DateRangeStub } from './shell/stubs/DateRangeStub'
 import { NotesOverlay } from './shell/NotesOverlay'
 import { SidePanel } from './shell/SidePanel'
 import { StintBarStub } from './shell/stubs/StintBarStub'
@@ -26,7 +26,7 @@ export default function App() {
         overlay={<NotesOverlay />}
         bottomBar={
           <BottomBar
-            dateRange={(control) => <DateRangeStub {...control} />}
+            dateRange={(control) => <DateRangePopover {...control} />}
             stintSlot={<StintBarStub />}
             account={(control) => <AccountMenuStub {...control} />}
           />

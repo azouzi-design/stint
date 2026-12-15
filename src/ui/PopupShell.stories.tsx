@@ -180,3 +180,35 @@ export const StaysOnScreenAtTheEdge: Story = {
     })
   },
 }
+
+function HeaderlessPanel() {
+  const [open, setOpen] = useState(false)
+  return (
+    <PopupShell
+      open={open}
+      onOpenChange={setOpen}
+      header="hidden"
+      title="Date range"
+      width="calendar"
+      initialFocus="[data-first]"
+      trigger={<Button>14-20 Dec 2026</Button>}
+    >
+      <Button data-first>Today</Button>
+    </PopupShell>
+  )
+}
+
+/** A panel Figma draws without a header: named for screen readers, no close button, Esc still closes it. */
+export const Headerless: Story = {
+  render: () => <HeaderlessPanel />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '14-20 Dec 2026' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Date range' })
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Today' })).toHaveFocus())
+    await expect(within(dialog).queryByRole('button', { name: 'Close' })).toBeNull()
+    await expect(within(dialog).queryByRole('heading', { name: 'Date range' })).not.toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await expect(canvas.getByRole('button', { name: '14-20 Dec 2026' })).toHaveFocus()
+  },
+}

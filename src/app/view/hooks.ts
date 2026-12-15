@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useSessionStore } from '@/data/session-store'
 import type { DateKey } from '@/lib/dates'
-import { formatRangeLabel, stepDate, visibleRange } from './range'
+import { formatRangeLabel, isSupportedDate, stepDate, visibleRange } from './range'
 import type { PanelName, ViewName } from './types'
 import { useViewStore } from './view-store'
 
@@ -10,9 +10,9 @@ export function setView(view: ViewName): void {
   if (useViewStore.getState().view !== view) useViewStore.setState({ view })
 }
 
-/** Moves the anchor day; the same day changes nothing. */
+/** Moves the anchor day; the same day, or one outside 1970 to 2100, changes nothing. */
 export function setDate(date: DateKey): void {
-  if (useViewStore.getState().date !== date) useViewStore.setState({ date })
+  if (useViewStore.getState().date !== date && isSupportedDate(date)) useViewStore.setState({ date })
 }
 
 /** Jumps to today (from the session store, which moves at midnight). */

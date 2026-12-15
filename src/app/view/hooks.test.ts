@@ -37,6 +37,15 @@ describe('view store actions', () => {
     expect(useViewStore.getState()).toBe(before)
   })
 
+  it('setDate ignores a day outside 1970 to 2100, so a pick never leaves the supported window (covers: AC-6)', () => {
+    setDate('1969-12-29')
+    expect(current().date).toBe('2026-12-16')
+    setDate('2101-01-01')
+    expect(current().date).toBe('2026-12-16')
+    setDate('2100-12-31')
+    expect(current().date).toBe('2100-12-31')
+  })
+
   it('openPanel shows one panel at a time (covers: AC-4)', () => {
     openPanel('plan')
     openPanel('stats')

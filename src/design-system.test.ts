@@ -44,7 +44,7 @@ describe('src/index.css token set', () => {
     expect(namesIn('radius')).toEqual(['radius-4', 'radius-8', 'radius-12', 'radius-16', 'radius-full'])
     expect(namesIn('shadow')).toEqual(['shadow-sm', 'shadow-overlay', 'shadow-focus'])
     expect(namesIn('container')).toEqual([
-      'container-popup-sm', 'container-popup-md', 'container-panel', 'container-stint-bar', 'container-stint-bar-min',
+      'container-popup-sm', 'container-popup-md', 'container-popup-calendar', 'container-panel', 'container-stint-bar', 'container-stint-bar-min',
     ])
   })
 
