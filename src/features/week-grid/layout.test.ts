@@ -105,6 +105,7 @@ describe('layoutEntries', () => {
     endMin,
     link: null,
     notes: null,
+    repeat: null,
   })
   const live: StintItem = {
     type: 'stint',

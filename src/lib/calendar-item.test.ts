@@ -12,7 +12,7 @@ const PROJECTS: ReadonlyMap<string, Project> = new Map([
 ])
 
 const event: Item = {
-  ...base, type: 'event', placement: DAY, title: 'Planning', startMin: 540, endMin: 600, link: null, notes: null,
+  ...base, type: 'event', placement: DAY, title: 'Planning', startMin: 540, endMin: 600, link: null, notes: null, repeat: null,
 }
 const stint: Item = {
   ...base, type: 'stint', placement: DAY, title: null, startMin: 540, endMin: 570, focusedMin: 30, status: 'finished', notes: null,

@@ -21,6 +21,8 @@ function itemProblems(item: Item, fixture: Fixture, rules: ReadonlyMap<string, R
     problems.push(`${label}: projectId ${item.projectId} names no project`)
   }
 
+  if (item.id.includes(':') && item.type !== 'routine') problems.push(`${label}: a stored id holds no ':'`)
+
   const placement = item.placement
   if (placement.kind === 'day' && !isDateKey(placement.date)) problems.push(`${label}: bad date ${placement.date}`)
   if (placement.kind === 'plan') {

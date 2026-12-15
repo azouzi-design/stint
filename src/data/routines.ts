@@ -1,4 +1,5 @@
-import { dayOfMonth, daysInMonthOf, eachDateKey, weekdayOf, type DateKey } from '@/lib/dates'
+import { eachDateKey, type DateKey } from '@/lib/dates'
+import { isRepeatDay } from './repeat'
 import type { Item, RoutineItem, RoutineRule } from './types'
 
 /** Order of a generated routine copy (ties between rules are broken by `ruleId` when sorting). */
@@ -14,19 +15,7 @@ export function isRoutineScheduled(rule: RoutineRule, date: DateKey): boolean {
   if (date < rule.startDate) return false
   if (rule.endDate !== null && date > rule.endDate) return false
   if (rule.skip.includes(date)) return false
-  switch (rule.repeat) {
-    case 'daily':
-      return true
-    case 'weekly':
-      return weekdayOf(date) === weekdayOf(rule.startDate)
-    case 'monthly':
-      // The 31st lands on the last day of shorter months.
-      return dayOfMonth(date) === Math.min(dayOfMonth(rule.startDate), daysInMonthOf(date))
-    default: {
-      const unreachable: never = rule.repeat
-      return unreachable
-    }
-  }
+  return isRepeatDay(rule.repeat, rule.startDate, date)
 }
 
 function generatedCopy(rule: RoutineRule, ruleDate: DateKey): RoutineItem {

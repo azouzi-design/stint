@@ -50,6 +50,7 @@ describe('buildNewItem', () => {
       endMin: 600,
       link: null,
       notes: null,
+      repeat: null,
     })
   })
 

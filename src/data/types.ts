@@ -48,6 +48,8 @@ export interface EventItem extends BaseItem {
   readonly endMin: Minutes
   readonly link: string | null
   readonly notes: RichText | null
+  /** Null means it does not repeat. Copies are derived when reading, never stored (spec 0010). */
+  readonly repeat: RepeatKind | null
 }
 
 export type StintStatus = 'running' | 'paused' | 'finished'

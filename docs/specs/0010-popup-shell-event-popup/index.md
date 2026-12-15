@@ -1,7 +1,7 @@
 # 0010. Item popup host and the event popup
 
 **Date**: 2026-12-16
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

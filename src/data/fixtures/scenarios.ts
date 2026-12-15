@@ -1,10 +1,22 @@
 import { eachDateKey, mondayOf, monthKeyOf, addDaysToKey, toDateKey, type DateKey } from '@/lib/dates'
 import type { Fixture, Item } from '../types'
 import { buildFixtures } from './build-fixtures'
-import { BUSY_DAY, dayItems, FILLER_DAY, OVERLAP_DAY } from './day-content'
+import { at, BUSY_DAY, dayItems, FILLER_DAY, OVERLAP_DAY, type DaySpec } from './day-content'
 
 /** A named set of mock data for a story; stories pass a fixed date so they render the same every time. */
 export type Scenario = (now: Date) => Fixture
+
+/** The repeating meeting of the busy week: Monday of the week of `now`. */
+const WEEKLY_EVENT: DaySpec = {
+  type: 'event',
+  title: 'Everyaisle weekly',
+  start: at(10),
+  end: at(11),
+  project: 'proj-product',
+  link: 'https://example.com/call/everyaisle',
+  notes: ['Walk through the open questions.', 'Agree the next step before we end.'],
+  repeat: 'weekly',
+}
 
 // Orders for scenario extras start high so they never collide with the base items of a day.
 const EXTRA_ORDER = 100_000
@@ -32,7 +44,13 @@ export const emptyWeek: Scenario = (now) => {
 /** Today is a crowded day: nine extra items on top of the usual ones. */
 export const busyDay: Scenario = (now) => {
   const base = buildFixtures(now, { stint: 'none' })
-  return { ...base, items: [...base.items, ...dayItems(toDateKey(now), BUSY_DAY, 'scenario-busy', EXTRA_ORDER)] }
+  const weekly = dayItems(mondayOf(toDateKey(now)), [WEEKLY_EVENT], 'scenario-weekly', EXTRA_ORDER)
+  return {
+    ...base,
+    items: [...base.items, ...dayItems(toDateKey(now), BUSY_DAY, 'scenario-busy', EXTRA_ORDER), ...weekly],
+    // Monday may be the fixture's empty day; with the weekly event on it, it is not empty any more.
+    emptyDays: base.emptyDays.filter((date) => date !== mondayOf(toDateKey(now))),
+  }
 }
 
 /** Today has four blocks that overlap, and an event and a reminder that start at the same minute. */

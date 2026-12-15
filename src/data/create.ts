@@ -20,7 +20,7 @@ export function buildNewItem(type: CreatableType, date: DateKey, minute: Minutes
     case 'note':
       return { ...base, type: 'note', title: '', body: richText('') }
     case 'event':
-      return { ...base, type: 'event', title: '', endMin, link: null, notes: null }
+      return { ...base, type: 'event', title: '', endMin, link: null, notes: null, repeat: null }
     case 'stint':
       return { ...base, type: 'stint', title: null, status: 'finished', endMin, focusedMin: 0, notes: null }
     default: {
