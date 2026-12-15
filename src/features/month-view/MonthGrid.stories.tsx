@@ -200,15 +200,18 @@ export const DayPopoverOpen: Story = {
     rows[1].dispatchEvent(left);
     await expect(left.defaultPrevented).toBe(false);
     await expect(storyHistory().entries().list.length).toBe(1);
-    // An item click selects it, calls the seam once and keeps the popover open.
-    await userEvent.click(rows[1]);
-    await expect(rows[1]).toHaveAttribute("aria-current", "true");
-    await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
-    await expect(screen.getByRole("dialog")).toBeInTheDocument();
     // Letter shortcuts do not fire while it is open.
     await userEvent.keyboard("w");
     await expect(lastEntry()).not.toContain("view=week");
-    // Escape closes it, focus returns to the day card and the selection stays.
+    // An item click selects it, calls the seam once and closes the popover, so the item's popup can sit by the card.
+    await userEvent.click(rows[1]);
+    await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const anchor = (args.onOpenItem as ReturnType<typeof fn>).mock.calls[0][2];
+    await expect(anchor()).toBe(card);
+    // Opened again, Escape closes it, focus returns to the day card and the selection stays.
+    await userEvent.click(more);
+    await screen.findByRole("dialog");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await expect(card).toHaveFocus();
@@ -488,7 +491,11 @@ export const RevealsNewItem: Story = {
     await expect(item).toHaveAttribute("aria-current", "true");
     await expect(tabStops()[0]).toBe(cell("2026-12-17"));
     await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
-    await expect(args.onOpenItem).toHaveBeenCalledWith("2026-12-17", loadedId(loaded));
+    await expect(args.onOpenItem).toHaveBeenCalledWith(
+      "2026-12-17",
+      loadedId(loaded),
+      expect.any(Function),
+    );
     await expect(args.onRevealed).toHaveBeenCalledTimes(1);
   },
 };

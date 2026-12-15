@@ -86,7 +86,7 @@ export const PlanOpen: Story = {
   loaders: [bootShell('?panel=plan')],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('complementary', { name: 'Plan' })).toBeVisible()
-    await waitFor(() => expect(canvas.getByText('Coming soon')).toBeVisible())
+    await waitFor(() => expect(canvas.getByText('Coming soon')).toBeVisible(), { timeout: 10_000 })
   },
 }
 

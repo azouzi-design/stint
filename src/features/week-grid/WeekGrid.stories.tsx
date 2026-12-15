@@ -230,7 +230,7 @@ export const RevealsNewItem: Story = {
     await waitFor(() => expect(item).toHaveFocus())
     await expect(item).toHaveAttribute('aria-current', 'true')
     await expect(args.onOpenItem).toHaveBeenCalledTimes(1)
-    await expect(args.onOpenItem).toHaveBeenCalledWith('2026-12-15', (loaded as { id: string }).id)
+    await expect(args.onOpenItem).toHaveBeenCalledWith('2026-12-15', (loaded as { id: string }).id, expect.any(Function))
     await expect(args.onRevealed).toHaveBeenCalledTimes(1)
   },
 }

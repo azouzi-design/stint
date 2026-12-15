@@ -11,6 +11,7 @@ import {
 } from '@/app'
 import { useItemsInRange, useProjects, useStint, useToday, type Item } from '@/data'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
+import type { AnchorGetter } from '@/lib/item-anchor'
 import { minutesOfDay, monthGridWeeks, monthKeyOf, type DateKey } from '@/lib/dates'
 import { snapDown } from '@/lib/time-grid'
 import { cardHeightOf, cardSlots, fitDay } from './capacity'
@@ -19,8 +20,8 @@ import { toDesignPx } from './geometry'
 import { isDayKey, nextDay } from './navigation'
 
 export type MonthGridProps = {
-  /** Called once when an item is clicked. Does nothing until feature 14. */
-  readonly onOpenItem?: (date: DateKey, id: string) => void
+  /** Called once when an item is clicked, with a way to find the element a popup sits beside. */
+  readonly onOpenItem?: (date: DateKey, id: string, getAnchor: AnchorGetter) => void
   /** Called with the day, the current time rounded down to 15 minutes and the pointer when empty space in a card of the shown month is clicked (the create menu, spec 0009). */
   readonly onEmptyClick?: (request: CreateRequest) => void
   /** A new item to select, focus and open once it is in the grid's items. */
@@ -116,15 +117,32 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
     if (cell !== null && cell !== undefined && !cell.contains(document.activeElement)) cell.focus()
   }, [date])
 
+  // The item's row when its card shows it, else the card. A pick from the day popover always sits beside the card.
+  const anchorFor = useCallback(
+    (day: DateKey, id: string, cardOnly: boolean): AnchorGetter =>
+      (other) => {
+        const card = (date: DateKey) =>
+          areaRef.current?.querySelector<HTMLElement>(`[data-day="${CSS.escape(date)}"]`) ?? null
+        const row = (date: DateKey, item: string) =>
+          card(date)?.querySelector<HTMLElement>(`[data-item="${CSS.escape(item)}"]`) ?? null
+        if (other !== undefined) return row(other.date, other.id) ?? card(day)
+        return (cardOnly ? null : row(day, id)) ?? card(day)
+      },
+    [],
+  )
+
   const select = useCallback(
     (day: DateKey, id: string, button: HTMLButtonElement) => {
       const { from: month, shownMonth: shown } = latest.current
       setSelectionMark({ from: month, date: day, id })
       if (monthKeyOf(day) === shown) setDate(day)
       button.focus()
-      onOpenItem(day, id)
+      // A row outside the grid is in the day popover, which closes so the item's popup can sit beside the card.
+      const fromPopover = areaRef.current?.contains(button) !== true
+      if (fromPopover) setPopoverMark(null)
+      onOpenItem(day, id, anchorFor(day, id, fromPopover))
     },
-    [onOpenItem],
+    [anchorFor, onOpenItem],
   )
 
   const handleEmptyClick = useCallback(
@@ -157,9 +175,9 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
     const target = revealIndex < fitDay(count, slots).shown ? row : card
     target?.focus({ preventScroll: true })
     target?.scrollIntoView({ block: 'nearest' })
-    onOpenItem(reveal.date, reveal.id)
+    onOpenItem(reveal.date, reveal.id, anchorFor(reveal.date, reveal.id, false))
     onRevealed()
-  }, [itemsByDate, onOpenItem, onRevealed, reveal, revealIndex, slots])
+  }, [anchorFor, itemsByDate, onOpenItem, onRevealed, reveal, revealIndex, slots])
 
   const openPopover = useCallback((day: DateKey) => {
     const { from: month, date: current, navigations: count } = latest.current

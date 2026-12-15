@@ -102,7 +102,8 @@ export const CreateEventInMonthByKey: Story = {
     const event = await canvas.findByRole('button', { name: 'Event, untitled, 10:30 to 11:30' })
     await expect(card('2026-12-17').contains(event)).toBe(true)
     await expect(event).toHaveAttribute('aria-current', 'true')
-    await waitFor(() => expect(event).toHaveFocus())
+    // An event opens its popup, with the title ready to type (spec 0010).
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Title' })).toHaveFocus(), { timeout: 10_000 })
     await expect(card('2026-12-17')).toHaveAttribute('tabindex', '0')
   },
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { step, useMinuteNow, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
 import { liveEndMin, startMinOf, useItemsInRange, useProjects, useStint, useToday, type LiveStint } from '@/data'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
+import type { AnchorGetter } from '@/lib/item-anchor'
 import { eachDateKey, type DateKey } from '@/lib/dates'
 import { DAY_HEIGHT, GRID, rem } from '@/lib/time-grid'
 import { cn } from '@/lib/utils'
@@ -11,8 +12,8 @@ import { entryPosition, nearestInColumn, nextFocus, type NavColumn, type NavKey,
 import { HourGutter, InitialScroll, NowLine } from './NowLine'
 
 export type WeekGridProps = {
-  /** Called once when an item is clicked or opened with the keyboard. Does nothing until feature 14. */
-  readonly onOpenItem?: (date: DateKey, id: string) => void
+  /** Called once when an item is clicked or opened with the keyboard, with a way to find the element a popup sits beside. */
+  readonly onOpenItem?: (date: DateKey, id: string, getAnchor: AnchorGetter) => void
   /** Called with the day, the 15 minute slot and the pointer of a click on an empty spot (the create menu, spec 0009). */
   readonly onEmptyClick?: (request: CreateRequest) => void
   /** A new item to select, focus and open once it is in this week's items. */
@@ -106,6 +107,13 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
     return column?.querySelector<HTMLElement>(`[data-item="${CSS.escape(id)}"]`) ?? null
   }, [])
 
+  const anchorFor = useCallback(
+    (date: DateKey, id: string): AnchorGetter =>
+      (other) =>
+        find(other?.date ?? date, other?.id ?? id) ?? find(date, null),
+    [find],
+  )
+
   /** The items of every day as they stand on screen, with their real tops, for the arrow keys. */
   const readColumns = useCallback((): readonly NavColumn[] => {
     const scope = scrollRef.current
@@ -144,9 +152,9 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
       setSelectedMark({ from, date, id })
       setFocusedMark({ from, date, id })
       button.focus()
-      onOpenItem(date, id)
+      onOpenItem(date, id, anchorFor(date, id))
     },
-    [from, onOpenItem],
+    [anchorFor, from, onOpenItem],
   )
 
   const handleEmptyClick = useCallback(
@@ -174,9 +182,9 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
     const button = find(reveal.date, reveal.id)
     button?.focus({ preventScroll: true })
     button?.scrollIntoView({ block: 'nearest' })
-    onOpenItem(reveal.date, reveal.id)
+    onOpenItem(reveal.date, reveal.id, anchorFor(reveal.date, reveal.id))
     onRevealed()
-  }, [find, onOpenItem, onRevealed, reveal, revealReady])
+  }, [anchorFor, find, onOpenItem, onRevealed, reveal, revealReady])
 
   const handleFocus = useCallback(
     (event: FocusEvent<HTMLElement>) => {

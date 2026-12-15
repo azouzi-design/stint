@@ -191,10 +191,12 @@ A sync run prints a note for any icon whose Figma shape has a square or butt cap
 | `SegmentedControl` | Radix RadioGroup; joined segments overlapping by 1, outer radius 12; selected `background` + `foreground`, others `muted` + `icon` |
 | `MetaChip` | 20 tall, px 4, gap 2, radius 4, 12 icon; `default` or `inverse` |
 | `TextField` / `TextArea` | 36 tall field (px 10, gap 8) and a 64 minimum area (p 10) that grows with its content; radius 12, `border`, `shadow-sm`; invalid uses a `destructive` border, read only uses `subtle` and no shadow |
-| `LinkField` | 36 tall, `subtle` fill, ellipsis `foreground-tertiary` text, trailing "Open link" only for http, https and mailto |
+| `LinkField` | 36 tall, `subtle` fill, an editable input in `foreground-tertiary` text, trailing "Open link" only for http, https and mailto |
+| `TimeSelect` | Radix Select; an outline button (`clock`, the time, `chevron-bottom`) over a list in the menu surface, 240 tall at most, rows 24 tall, the selected one checked and in view |
+| `RichTextField` | TipTap, loaded lazily; the text area surface, 64 to 160 tall then scrolls; web links only, no toolbar |
 | `ProgressBar` | 4 tall `input` track, `foreground-secondary` fill, optional 40 wide percent |
 | `PopupShell` | Radix Popover, non modal dialog; p 6, gap 6, radius 16, `shadow-overlay`; header 36 tall, title starts at 10, 18 icon, `text-14 font-semibold`, actions gap 4, close present; `header="hidden"` drops the row (title for screen readers only, no close) for panels Figma draws without one, like the date range panel |
-| `Menu`, `MenuItem`, `MenuSeparator` | Radix DropdownMenu, non modal; surface p 4, items gap 2, radius 16, minimum 112 wide; item 24 tall, px 6, gap 4, radius 8, 14 icon, `text-12 font-normal`; highlighted item `muted` |
+| `Menu`, `MenuItem`, `MenuRadioItem`, `MenuSeparator` | Radix DropdownMenu, non modal; surface p 4, items gap 2, radius 16, minimum 112 wide; item 24 tall, px 6, gap 4, radius 8, 14 icon, `text-12 font-normal`; highlighted item `muted` |
 
 The create menu (spec 0009, `src/features/create-menu/`) is the one modal `Menu`: it opens at the pointer on an empty grid click (its top left corner on the pointer, `sideOffset` 0), at least 120 wide (it grows so every label shows in full), rows `create Stint`, `create Task`, `create Note`, `create Event` with the Stint logomark, `square-check`, `text-edit` and `calendar-1`. Each row carries a trailing key chip (`S`, `T`, `N`, `E`) through `MenuItem`'s `shortcut` prop, an addition to Figma `Element creation 1/2`. Being modal, a click away only closes it, and the page behind does not scroll.
 
@@ -258,6 +260,14 @@ The date range button's panel (spec 0008, Assumed, Figma `Interaction Calendar` 
 - Calendar card: `background`, `border`, radius 12, `shadow-sm`, p 6. A 36 tall header (month name `text-13 font-medium` from 6 in, two ghost chevron `IconButton`s), a 24 tall weekday row, then always six weeks of 28 tall day buttons, 2 apart, so the height never changes.
 - Days are `text-12 font-medium`, radius 8, `border` on hover. Other months use `foreground-tertiary` (not `muted-foreground`, since they stay clickable). Today is an `inverse` chip. The days the view shows sit on a `muted` band, rounded 8 where it starts and ends on each row.
 - Weekday letters are `foreground-tertiary`; their full names are read by screen readers.
+
+## Event popup
+
+The popup of an event (spec 0010, Figma `overlay-event` `2618:2660`) lives in `src/features/item-popup/`.
+
+- `PopupShell` at `w-popup-md`, beside its grid item (`side="right"`, tops aligned). The title is edited in the header; then the heart, `⋯` and close.
+- The heart picks the project: a `muted` button with the outline heart without one, the filled heart in the project's base color with one, `muted-foreground` on a deleted project.
+- Body: `LinkField`, `RichTextField`, then one row with length, repeat (`D` `W` `M`, the icon alone when off), start and end. The two time controls share the space left.
 
 ## Known accessibility exceptions
 
