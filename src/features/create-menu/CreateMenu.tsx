@@ -132,7 +132,7 @@ export function CreateMenu({ request, open, onCreated, onClose, onClosed }: Crea
         side="bottom"
         align="start"
         sideOffset={0}
-        className="w-120"
+        className="min-w-120"
         onCloseAutoFocus={handleCloseAutoFocus}
         onPointerDownOutside={swallowNextClick}
       >

@@ -19,7 +19,7 @@ The week view: seven day columns on a 24 hour grid, 88 px per hour. Spec: [0006]
 - Selection and focus identity is `(date, id)`, not `id`: a process shows on several days with the same id.
 - The grid is one Tab stop (roving `tabIndex`); `←` and `→` in the grid must never also step the week through the app wide shortcut.
 - Time comes from `useMinuteNow()` (`src/app/clock.tsx`); stories mount `NowProvider` with a fixed `STORY_NOW`.
-- `onOpenItem` and `onEmptyClick` are seams that do nothing until features 14 and 13.
+- `onEmptyClick(request)` opens the create menu (`src/features/create-menu/`), and a new item comes back as the `reveal` prop (types in `src/lib/create-request.ts`). `onOpenItem` does nothing until feature 14.
 - Pure files get `*.test.ts`; the grid gets stories with play functions (`WeekGrid.stories.tsx`).
 
 _Drafted by /sync from the introducing change, worth a quick human pass._

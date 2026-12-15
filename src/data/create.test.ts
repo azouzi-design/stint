@@ -4,6 +4,7 @@ import { buildNewItem, nextOrderOn } from './create'
 import { useDataStore } from './data-store'
 import { buildFixtures } from './fixtures/build-fixtures'
 import { checkFixture } from './fixtures/check-fixture'
+import { compareDayItems } from './selectors'
 import { deepFreeze, task } from './test-helpers'
 import type { Item, ProcessItem, RoutineItem } from './types'
 
@@ -121,6 +122,52 @@ describe('nextOrderOn', () => {
 
   it('leaves out processes and routine copies', () => {
     expect(nextOrderOn([task('a', DAY, { order: 1 }), routine, process], DAY)).toBe(2)
+  })
+})
+
+describe('where a new item sorts among others at the same minute (covers: AC-4)', () => {
+  const stored = (order: number) => task('stored', DAY, { startMin: 450, order })
+  const copy: RoutineItem = {
+    type: 'routine',
+    id: 'copy',
+    order: 1000,
+    projectId: null,
+    placement: { kind: 'day', date: DAY },
+    text: 'Stretch',
+    done: false,
+    repeat: 'daily',
+    startMin: 450,
+    ruleId: 'rule',
+    ruleDate: DAY,
+  }
+  const ongoing: ProcessItem = {
+    type: 'process',
+    id: 'ongoing',
+    order: 0,
+    projectId: null,
+    placement: { kind: 'day', date: DAY },
+    text: 'Write',
+    progress: 0,
+    doneOn: null,
+    pauses: [],
+    rank: null,
+    startMin: 450,
+  }
+  const sortedIds = (items: readonly Item[]) => {
+    const created = buildNewItem('task', DAY, 450, 'new', nextOrderOn(items, DAY))
+    return [...items, created].sort(compareDayItems).map((item) => item.id)
+  }
+
+  it('goes after stored items and before processes', () => {
+    expect(sortedIds([ongoing, stored(2)])).toEqual(['stored', 'new', 'ongoing'])
+  })
+
+  it('goes before a routine copy while the stored orders are under 1000', () => {
+    expect(sortedIds([copy, stored(2)])).toEqual(['stored', 'new', 'copy'])
+  })
+
+  it('goes after a routine copy once the stored orders reach 1000', () => {
+    expect(sortedIds([copy, stored(2000)])).toEqual(['copy', 'stored', 'new'])
   })
 })
 

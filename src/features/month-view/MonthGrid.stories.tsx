@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Profiler, useState, type ReactNode } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
+import { setDate } from "@/app";
 import { NowProvider } from "@/app/clock";
 import { STORY_NOW } from "@/data/story-fixture";
 import { CalendarStoryFrame } from "@/app/shell/CalendarStoryFrame";
@@ -427,6 +428,22 @@ export const OutsideClickClosesThenActs: Story = {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await expect(other).toHaveAttribute("aria-current", "true");
     await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** AC-5: a popover closed by a change of day stays closed when the view comes back to its date. */
+export const ClosedPopoverStaysClosed: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.click(busyCard().querySelector("[data-more]") as HTMLElement);
+    await screen.findByRole("dialog");
+    // The date moves with no outside press to close the popover first, as happens when a real click lands before
+    // Radix reports the press.
+    setDate("2026-12-22");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    setDate("2026-12-16");
+    await waitFor(() => expect(cell("2026-12-16")).toHaveAttribute("tabindex", "0"));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(screen.queryByRole("dialog")).toBeNull();
   },
 };
 

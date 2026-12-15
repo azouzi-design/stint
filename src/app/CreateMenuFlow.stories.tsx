@@ -122,6 +122,27 @@ export const CreateOnFullMonthCard: Story = {
   },
 }
 
+/** AC-2, AC-7: an empty card clicked while the day popover is open closes it, and the menu's first row keeps focus. */
+export const CreateAfterDayPopover: Story = {
+  loaders: [bootScenario(busyDay, '?view=month')],
+  play: async ({ userEvent }) => {
+    await userEvent.click(card('2026-12-16').querySelector('[data-more]') as HTMLElement)
+    await body().findByRole('dialog')
+    await clickCard(userEvent, '2026-12-22')
+    await openMenu()
+    await waitFor(() => expect(body().queryByRole('dialog')).toBeNull())
+    // The closing popover would take focus back a moment later, so wait before looking.
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await expect(body().getAllByRole('menuitem')[0]).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect(body().getAllByRole('menuitem')[1]).toHaveFocus()
+    await expect(card('2026-12-22')).toHaveAttribute('tabindex', '0')
+    await userEvent.keyboard('{Escape}')
+    await noMenu()
+    await waitFor(() => expect(card('2026-12-22')).toHaveFocus())
+  },
+}
+
 /** AC-3, AC-5: with no live Stint, `create Stint` on a future slot makes a finished block; the Stint bar is unchanged. */
 export const CreateStintOnFutureSlot: Story = {
   play: async ({ canvas, userEvent }) => {
@@ -193,6 +214,8 @@ async function clickAwayCreatesNothing(userEvent: Pointer) {
   await openMenu()
   pressSlotThrough('2026-12-15', 14 * 60)
   await noMenu()
+  // Focus goes back to the column the press focused.
+  await waitFor(() => expect(column('2026-12-15')).toHaveFocus())
   // The click that closed it opened no second menu, even a moment later.
   await new Promise((resolve) => setTimeout(resolve, 300))
   await expect(document.querySelector('[role="menu"]')).toBeNull()
@@ -240,5 +263,100 @@ export const BackClosesMenu: Story = {
     await noMenu()
     await expect(canvas.getByRole('button', { name: /Dec 2026/ })).toHaveTextContent('21-27 Dec 2026')
     await expect(itemCount()).toBe(count)
+  },
+}
+
+/** AC-1: a right click opens nothing, and a late minute rounds down to its quarter hour. */
+export const RightClickAndQuarterRounding: Story = {
+  play: async ({ userEvent }) => {
+    const target = column('2026-12-15')
+    const rect = target.getBoundingClientRect()
+    const coords = { clientX: rect.left + 20, clientY: rect.top + 9 * 88 }
+    await userEvent.pointer([{ target, coords }, { keys: '[MouseRight]', target, coords }])
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await expect(document.querySelector('[role="menu"]')).toBeNull()
+    await clickSlot(userEvent, '2026-12-15', 9 * 60 + 59)
+    await expect(await openMenu()).toHaveAccessibleName('Create on Tuesday 15 December at 09:45')
+    await userEvent.keyboard('{Escape}')
+    await noMenu()
+  },
+}
+
+/** AC-2: a past day still takes the time of day now; a greyed day of another month opens nothing. */
+export const MonthPastAndGreyedDays: Story = {
+  loaders: [bootScenario(emptyWeek, '?view=month')],
+  play: async ({ userEvent }) => {
+    await clickCard(userEvent, '2026-11-30')
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await expect(document.querySelector('[role="menu"]')).toBeNull()
+    await clickCard(userEvent, '2026-12-08')
+    await expect(await openMenu()).toHaveAccessibleName('Create on Tuesday 8 December at 10:30')
+    await userEvent.keyboard('{Escape}')
+    await noMenu()
+  },
+}
+
+/** AC-7: Enter and Space pick the highlighted row. */
+export const EnterAndSpacePick: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await clickSlot(userEvent, '2026-12-15', 9 * 60)
+    await openMenu()
+    await waitFor(() => expect(body().getAllByRole('menuitem')[0]).toHaveFocus())
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() => expect(body().getAllByRole('menuitem')[1]).toHaveFocus())
+    await userEvent.keyboard('{Enter}')
+    await noMenu()
+    await expect(await canvas.findByRole('button', { name: 'Task, untitled, 09:00' })).toHaveAttribute('aria-current', 'true')
+
+    await clickSlot(userEvent, '2026-12-15', 14 * 60)
+    await openMenu()
+    await waitFor(() => expect(body().getAllByRole('menuitem')[0]).toHaveFocus())
+    await userEvent.keyboard(' ')
+    await noMenu()
+    await expect(await canvas.findByRole('button', { name: 'Stint, untitled, 14:00 to 15:00' })).toBeVisible()
+  },
+}
+
+/** AC-7, AC-8: app keys and arrows do nothing behind the open menu, and the page does not scroll. */
+export const PageHoldsStillWhileOpen: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await clickSlot(userEvent, '2026-12-15', 9 * 60)
+    await openMenu()
+    await waitFor(() => expect(body().getAllByRole('menuitem')[0]).toHaveFocus())
+    // S, T, N and E are left out: they are the menu's own row keys.
+    await userEvent.keyboard('wmckp{ArrowLeft}{ArrowRight}')
+    await expect(body().getByRole('menu')).toBeVisible()
+    await expect(document.querySelector('[role="dialog"]')).toBeNull()
+    await expect(storyHistory().read()).toBe('')
+    // A wheel over the grid is swallowed (`fireEvent` returns false for a prevented event).
+    await expect(fireEvent.wheel(column('2026-12-15'), { deltaY: 200 })).toBe(false)
+    await userEvent.keyboard('{Escape}')
+    await noMenu()
+    await expect(canvas.getByRole('region', { name: /^Week of/ })).toBeVisible()
+    await expect(fireEvent.wheel(column('2026-12-15'), { deltaY: 200 })).toBe(true)
+  },
+}
+
+/** AC-6: an item made just under the header is scrolled clear of it. */
+export const NewItemScrollsClearOfHeader: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const target = column('2026-12-15')
+    const scroller = target.closest('.overflow-y-auto') as HTMLElement
+    const header = scroller.querySelector('.sticky') as HTMLElement
+    // 09:00 sits just above the header's lower edge, so its slot starts out partly covered.
+    scroller.scrollTop = 9 * 88 + 10
+    const coords = { clientX: target.getBoundingClientRect().left + 20, clientY: header.getBoundingClientRect().bottom + 2 }
+    await userEvent.pointer([{ target, coords }, { keys: '[MouseLeft]', target, coords }])
+    await openMenu()
+    await waitFor(() => expect(body().getAllByRole('menuitem')[0]).toHaveFocus())
+    await userEvent.keyboard('t')
+    await noMenu()
+    const task = await canvas.findByRole('button', { name: 'Task, untitled, 09:00' })
+    await waitFor(() => expect(task).toHaveFocus())
+    await waitFor(() =>
+      expect(Math.round(task.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
+        Math.round(header.getBoundingClientRect().bottom),
+      ),
+    )
   },
 }

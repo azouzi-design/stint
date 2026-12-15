@@ -1,7 +1,7 @@
 # 0009. Create menu on the grid
 
 **Date**: 2026-12-15
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
@@ -42,7 +42,7 @@ The grids stay in charge of their own selection; the menu feature owns the menu;
 - **Focus rules.** On open, `onOpenAutoFocus` focuses the first row (a pointer open in Radix focuses the content box, not a row). At open time `App` stores `document.activeElement`. On a pick, `onCloseAutoFocus` calls `preventDefault` so focus stays with the revealed item; on `Escape` or a click away it restores the stored element. `App` keeps the last request mounted with `open` false until the exit animation ends, so the animation and the focus return still run. `onClose` is safe to call twice (Radix `onOpenChange(false)` follows an item's `onSelect`).
 - **Default length is 60 minutes** for events and Stints, the `1h` chip in Figma `Element creation 2/2` (`2618:1895`). The popups (features 14 and 15) hold the start and end pickers where you set the real times. Runner up: 30 minutes, the MVP's typed event default.
 - **Ids come from `crypto.randomUUID()` in the store action**, the one impure edge; the builder takes the id as input and stays pure. Runner up: a counter in the store (ids would collide with fixture ids across stories).
-- **`order` is the highest `order` among stored items placed on that day that are not processes, plus 1** (0 when none). A new item then sorts after stored items at the same minute, but still before routine copies (generated with `order` 1000) and processes (always last at a minute, `compareDayItems`). Runner up: 0 (would sort before existing items at the same minute).
+- **`order` is the highest `order` among stored items placed on that day that are not processes, plus 1** (0 when none). A new item then sorts after stored items at the same minute, and before processes (always last at a minute, `compareDayItems`). Against a routine copy (generated with `order` 1000) it sorts after when the day's stored orders reach 1000, and before otherwise. Runner up: 0 (would sort before existing items at the same minute).
 - **A finished Stint with 0 focus is now valid**: it means a planned or not yet logged block. Update the `focusedMin` doc comment in `types.ts` and the finished Stint rule in `checkFixture` (today `1` to length) to `0` to length. Stats (feature 23) treats 0 as nothing. Runner up: a new `planned` status (a model change for a Phase 1 feature).
 - **The Stint row is left out, not disabled**, while a Stint is live (matches the scope: "hidden while a Stint is running"). Runner up: a disabled row with a hint (adds a row that does nothing).
 - **Row keys are app bindings.** `createMenu.stint` `S`, `createMenu.task` `T`, `createMenu.note` `N`, `createMenu.event` `E` go in `BINDINGS` under a new `create-menu` scope, so the chips read from the one table (spec 0005). The registry matches only the top scope, so these letters never reach the app scope, and `Escape` is Radix's own (no binding). The four handlers register with `useShortcut` only while the menu is open; `createMenu.stint` passes `enabled = !stintLive`. Each row is a small `CreateMenuRow` component that reads its chip text with `useShortcutLabel(id)` (a hook cannot run in a loop). Radix typeahead does not `preventDefault`, so the window listener sees the letters; add no `onKeyDown` of your own that prevents them first. Opening sets `useOverlayOpen()` true, so the grids' `Escape` deselect stays off while it is open. Runner up: Radix typeahead alone (every label starts with `create`, so it cannot tell the rows apart).
@@ -55,7 +55,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 
 ## Feature design
 
-**Layout** (from Figma `Element creation 1/2`, `2617:1697`, menu `2618:2045`): a 120 wide menu, 4 padding, 24 tall rows 2 apart, 14 icons, `text-12` labels, the `Menu` and `MenuItem` parts unchanged (spec 0002, `design.md`). The key chips are an addition to Figma, made with the `shortcut` prop `MenuItem` already has. The menu's top left corner sits at the pointer; near the right or bottom edge Radix flips or shifts it to stay on screen (8 collision padding). No slot preview is drawn under the menu.
+**Layout** (from Figma `Element creation 1/2`, `2617:1697`, menu `2618:2045`): a menu at least 120 wide (it grows so every label shows in full), 4 padding, 24 tall rows 2 apart, 14 icons, `text-12` labels, the `Menu` and `MenuItem` parts unchanged (spec 0002, `design.md`). The key chips are an addition to Figma, made with the `shortcut` prop `MenuItem` already has. The menu's top left corner sits at the pointer; near the right or bottom edge Radix flips or shifts it to stay on screen (8 collision padding). No slot preview is drawn under the menu.
 
 **Data model sketch** (no new entity; four existing item types from spec 0004, built new):
 

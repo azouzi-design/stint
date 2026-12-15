@@ -86,6 +86,8 @@ export function PopupShell(props: PopupShellProps) {
   const returnFocus = (event: Event) => {
     if (trigger !== undefined) return
     event.preventDefault()
+    // A menu opened by the same press that closed this popup already holds focus: leave it there.
+    if (document.activeElement?.closest('[role="menu"]')) return
     anchorRef.current?.focus()
   }
 

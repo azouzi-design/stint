@@ -46,6 +46,12 @@ export const AllRows: Story = {
     await expect(rows().map((row) => row.textContent)).toEqual(['create StintS', 'create TaskT', 'create NoteN', 'create EventE'])
     await expect(rows().map((row) => row.getAttribute('aria-keyshortcuts'))).toEqual(['S', 'T', 'N', 'E'])
     await waitFor(() => expect(rows()[0]).toHaveFocus())
+    // Every label shows in full: nothing is cut off with an ellipsis.
+    const clipped = rows().filter((row) => {
+      const label = row.querySelector('.truncate') as HTMLElement
+      return label.scrollWidth > label.clientWidth
+    })
+    await expect(clipped.map((row) => row.textContent)).toEqual([])
     await userEvent.keyboard('{ArrowDown}')
     await expect(rows()[1]).toHaveFocus()
     // The corner sits on the pointer.

@@ -83,6 +83,9 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
     (date === popoverMark.date || date === popoverMark.day)
       ? popoverMark.day
       : null
+  // Forget a popover once it stops applying, or coming back to its date would open it again. `onOpenChange` cannot be
+  // relied on: a press outside can change the date before Radix reports it, and a closed popover reports nothing.
+  if (popoverMark !== null && openDay === null) setPopoverMark(null)
   useScope('day-list', openDay !== null)
 
   // Callbacks read the latest values here, so their identity never changes and a focus move renders only two cards.
