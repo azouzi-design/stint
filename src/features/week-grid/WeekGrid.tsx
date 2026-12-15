@@ -1,6 +1,7 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { step, useMinuteNow, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
 import { liveEndMin, startMinOf, useItemsInRange, useProjects, useStint, useToday, type LiveStint } from '@/data'
+import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import { eachDateKey, type DateKey } from '@/lib/dates'
 import { DAY_HEIGHT, GRID, rem } from '@/lib/time-grid'
 import { cn } from '@/lib/utils'
@@ -12,8 +13,12 @@ import { HourGutter, InitialScroll, NowLine } from './NowLine'
 export type WeekGridProps = {
   /** Called once when an item is clicked or opened with the keyboard. Does nothing until feature 14. */
   readonly onOpenItem?: (date: DateKey, id: string) => void
-  /** Called with the 15 minute slot under a click on an empty spot. Does nothing until feature 13. */
-  readonly onEmptyClick?: (date: DateKey, minute: number) => void
+  /** Called with the day, the 15 minute slot and the pointer of a click on an empty spot (the create menu, spec 0009). */
+  readonly onEmptyClick?: (request: CreateRequest) => void
+  /** A new item to select, focus and open once it is in this week's items. */
+  readonly reveal?: RevealTarget
+  /** Called once `reveal` has been acted on, so the owner can clear it. */
+  readonly onRevealed?: () => void
 }
 
 const NAV_KEYS: readonly string[] = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
@@ -43,7 +48,7 @@ function LiveColumn(
 }
 
 /** The week view: seven day columns on a 24 hour grid, items at their time, a now line, one Tab stop with arrow keys inside. */
-export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop }: WeekGridProps) {
+export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRevealed = noop }: WeekGridProps) {
   const { from, to } = useVisibleRange()
   const label = useRangeLabel()
   const today = useToday()
@@ -145,12 +150,33 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop }: WeekGridPro
   )
 
   const handleEmptyClick = useCallback(
-    (date: DateKey, minute: number) => {
+    (date: DateKey, minute: number, point: CreateRequest['point']) => {
       setSelectedMark(null)
-      onEmptyClick(date, minute)
+      onEmptyClick({ date, minute, point })
     },
     [onEmptyClick],
   )
+
+  // A new item from the create menu: once it is in this week's items, select it (here, while rendering), then focus it,
+  // scroll it clear of the header and open it (in the effect). A passive effect, not a layout one: by then a closing
+  // modal menu has dropped its focus trap, so focus stays here.
+  const revealReady = reveal !== undefined && (itemsByDate.get(reveal.date) ?? []).some((item) => item.id === reveal.id)
+  const [selectedReveal, setSelectedReveal] = useState<RevealTarget | undefined>(undefined)
+  if (revealReady && selectedReveal !== reveal) {
+    setSelectedReveal(reveal)
+    setSelectedMark({ from, date: reveal.date, id: reveal.id })
+    setFocusedMark({ from, date: reveal.date, id: reveal.id })
+  }
+  const openedReveal = useRef<RevealTarget | null>(null)
+  useEffect(() => {
+    if (!revealReady || openedReveal.current === reveal) return
+    openedReveal.current = reveal
+    const button = find(reveal.date, reveal.id)
+    button?.focus({ preventScroll: true })
+    button?.scrollIntoView({ block: 'nearest' })
+    onOpenItem(reveal.date, reveal.id)
+    onRevealed()
+  }, [find, onOpenItem, onRevealed, reveal, revealReady])
 
   const handleFocus = useCallback(
     (event: FocusEvent<HTMLElement>) => {

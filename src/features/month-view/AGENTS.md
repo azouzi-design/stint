@@ -19,7 +19,8 @@ The month view: rows of seven day cards (Monday to Sunday), the items that fit i
 - The grid is one Tab stop; items and `+N items` are `tabIndex={-1}`. Keyboard users reach items through the day popover.
 - Clicks on a greyed day (other month) never change the view's date or month.
 - The time for an empty click is read with `useReadNow()`, never subscribed to, so a minute tick renders nothing (AC-11).
-- `onOpenItem` and `onEmptyClick` are seams that do nothing until features 14 and 13.
+- `onEmptyClick(request)` opens the create menu (`src/features/create-menu/`), and a new item comes back as the `reveal` prop (types in `src/lib/create-request.ts`). `onOpenItem` does nothing until feature 14.
+- A popover that stops applying is forgotten during render. Do not rely on `onOpenChange` for that: a real click can change the date before Radix reports the outside press, and a closed popover reports nothing. Scripted story clicks do not show this timing.
 - Pure files get `*.test.ts`; the grid gets stories with play functions (`MonthGrid.stories.tsx`).
 
 _Drafted by /sync from the introducing change, worth a quick human pass._

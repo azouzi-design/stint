@@ -37,3 +37,18 @@ export async function setViewport(width: number, height: number): Promise<boolea
 
 /** The window size the shell stories are written for. */
 export const DESKTOP = { width: 1440, height: 880 } as const
+
+/** Turns `prefers-reduced-motion: reduce` on or off in the test browser. Returns false outside the Vitest browser run. */
+export async function setReducedMotion(on: boolean): Promise<boolean> {
+  try {
+    const { cdp } = await import('vitest/browser')
+    // The Playwright provider adds `send` to the session type; this project does not load those types here.
+    const session = cdp() as unknown as { send: (method: string, params: unknown) => Promise<unknown> }
+    await session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: on ? 'reduce' : 'no-preference' }],
+    })
+    return true
+  } catch {
+    return false
+  }
+}

@@ -10,9 +10,10 @@ import {
   useVisibleRange,
 } from '@/app'
 import { useItemsInRange, useProjects, useStint, useToday, type Item } from '@/data'
+import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import { minutesOfDay, monthGridWeeks, monthKeyOf, type DateKey } from '@/lib/dates'
 import { snapDown } from '@/lib/time-grid'
-import { cardHeightOf, cardSlots } from './capacity'
+import { cardHeightOf, cardSlots, fitDay } from './capacity'
 import { DayCard } from './DayCard'
 import { toDesignPx } from './geometry'
 import { isDayKey, nextDay } from './navigation'
@@ -20,8 +21,12 @@ import { isDayKey, nextDay } from './navigation'
 export type MonthGridProps = {
   /** Called once when an item is clicked. Does nothing until feature 14. */
   readonly onOpenItem?: (date: DateKey, id: string) => void
-  /** Called with the day and the current time rounded down to 15 minutes when empty space in a card is clicked. Does nothing until feature 13. */
-  readonly onEmptyClick?: (date: DateKey, minute: number) => void
+  /** Called with the day, the current time rounded down to 15 minutes and the pointer when empty space in a card of the shown month is clicked (the create menu, spec 0009). */
+  readonly onEmptyClick?: (request: CreateRequest) => void
+  /** A new item to select, focus and open once it is in the grid's items. */
+  readonly reveal?: RevealTarget
+  /** Called once `reveal` has been acted on, so the owner can clear it. */
+  readonly onRevealed?: () => void
 }
 
 /** Days without a list share this one array, so a memoized card does not render again for a new `[]`. */
@@ -45,7 +50,7 @@ interface PopoverMark {
 function noop(): void {}
 
 /** The month view: rows of seven day cards, the items that fit in each, `+N items` for the rest and a day popover. */
-export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop }: MonthGridProps) {
+export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRevealed = noop }: MonthGridProps) {
   const { from } = useVisibleRange()
   const label = useRangeLabel()
   const date = useDate()
@@ -78,6 +83,9 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop }: MonthGridP
     (date === popoverMark.date || date === popoverMark.day)
       ? popoverMark.day
       : null
+  // Forget a popover once it stops applying, or coming back to its date would open it again. `onOpenChange` cannot be
+  // relied on: a press outside can change the date before Radix reports it, and a closed popover reports nothing.
+  if (popoverMark !== null && openDay === null) setPopoverMark(null)
   useScope('day-list', openDay !== null)
 
   // Callbacks read the latest values here, so their identity never changes and a focus move renders only two cards.
@@ -120,14 +128,38 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop }: MonthGridP
   )
 
   const handleEmptyClick = useCallback(
-    (day: DateKey) => {
+    (day: DateKey, point: CreateRequest['point']) => {
       if (monthKeyOf(day) !== latest.current.shownMonth) return
       setSelectionMark(null)
       setDate(day)
-      onEmptyClick(day, snapDown(minutesOfDay(readNow()), 15))
+      onEmptyClick({ date: day, minute: snapDown(minutesOfDay(readNow()), 15), point })
     },
     [onEmptyClick, readNow],
   )
+
+  // A new item from the create menu: once it is in the grid's items, select it (here, while rendering), then make its
+  // day the view's date and open it (in the effect). Focus goes to its row when the card shows it, else to the day card
+  // (it is counted in `+N items`). A passive effect, so a closing modal menu has dropped its focus trap by then.
+  const revealIndex = reveal === undefined ? -1 : (itemsByDate.get(reveal.date) ?? NO_ITEMS).findIndex((item) => item.id === reveal.id)
+  const [selectedReveal, setSelectedReveal] = useState<RevealTarget | undefined>(undefined)
+  if (reveal !== undefined && revealIndex !== -1 && selectedReveal !== reveal) {
+    setSelectedReveal(reveal)
+    setSelectionMark({ from, date: reveal.date, id: reveal.id })
+  }
+  const openedReveal = useRef<RevealTarget | null>(null)
+  useEffect(() => {
+    if (reveal === undefined || revealIndex === -1 || openedReveal.current === reveal) return
+    openedReveal.current = reveal
+    if (monthKeyOf(reveal.date) === latest.current.shownMonth) setDate(reveal.date)
+    const count = (itemsByDate.get(reveal.date) ?? NO_ITEMS).length
+    const card = areaRef.current?.querySelector<HTMLElement>(`[data-day="${CSS.escape(reveal.date)}"]`) ?? null
+    const row = card?.querySelector<HTMLElement>(`[data-item="${CSS.escape(reveal.id)}"]`) ?? null
+    const target = revealIndex < fitDay(count, slots).shown ? row : card
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'nearest' })
+    onOpenItem(reveal.date, reveal.id)
+    onRevealed()
+  }, [itemsByDate, onOpenItem, onRevealed, reveal, revealIndex, slots])
 
   const openPopover = useCallback((day: DateKey) => {
     const { from: month, date: current, navigations: count } = latest.current

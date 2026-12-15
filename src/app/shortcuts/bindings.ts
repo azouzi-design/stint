@@ -1,4 +1,4 @@
-export type ScopeId = 'app' | 'date-range' | 'account-menu' | 'notes' | 'day-list'
+export type ScopeId = 'app' | 'date-range' | 'account-menu' | 'notes' | 'day-list' | 'create-menu'
 
 export interface BindingDef {
   readonly id: string
@@ -28,6 +28,10 @@ export const BINDINGS = [
   { id: 'dateRange.week', keys: 'W', scope: 'date-range', label: 'Weekly' },
   { id: 'dateRange.month', keys: 'M', scope: 'date-range', label: 'Monthly' },
   { id: 'dateRange.today', keys: 'T', scope: 'date-range', label: 'Today' },
+  { id: 'createMenu.stint', keys: 'S', scope: 'create-menu', label: 'create Stint' },
+  { id: 'createMenu.task', keys: 'T', scope: 'create-menu', label: 'create Task' },
+  { id: 'createMenu.note', keys: 'N', scope: 'create-menu', label: 'create Note' },
+  { id: 'createMenu.event', keys: 'E', scope: 'create-menu', label: 'create Event' },
 ] as const satisfies readonly BindingDef[]
 
 export type BindingId = (typeof BINDINGS)[number]['id']

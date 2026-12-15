@@ -59,7 +59,10 @@ export interface StintItem extends BaseItem {
   readonly startMin: Minutes
   /** Null while running or paused, set once finished. */
   readonly endMin: Minutes | null
-  /** Only means something once finished; a running or paused Stint stores 0 (the clock holds the live time). */
+  /**
+   * Only means something once finished; a running or paused Stint stores 0 (the clock holds the live time).
+   * A finished Stint with 0 is a planned or not yet logged block (made from the grid, spec 0009).
+   */
   readonly focusedMin: number
   readonly status: StintStatus
   readonly notes: RichText | null

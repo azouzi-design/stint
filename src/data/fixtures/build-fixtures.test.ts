@@ -259,9 +259,14 @@ describe('checkFixture, more broken fixtures', () => {
     expect(problems(fixture)).toContain('outside 0 to 100')
   })
 
-  it('reports a finished Stint with no focused time', () => {
+  it('accepts a finished Stint with 0 focused time (a planned block, spec 0009)', () => {
     const fixture = change((item) => item.type === 'stint' && item.status === 'finished', { focusedMin: 0 })
-    expect(problems(fixture)).toContain('focusedMin 0 is outside')
+    expect(problems(fixture)).not.toContain('focusedMin')
+  })
+
+  it('reports a finished Stint with negative focused time', () => {
+    const fixture = change((item) => item.type === 'stint' && item.status === 'finished', { focusedMin: -1 })
+    expect(problems(fixture)).toContain('focusedMin -1 is outside')
   })
 
   it('reports an empty day that still has stored items', () => {

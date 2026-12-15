@@ -96,9 +96,9 @@ function stintProblems(item: StintItem, label: string): readonly string[] {
     const length = item.endMin - item.startMin
     return [
       ...endProblems(label, item.startMin, item.endMin),
-      ...(item.focusedMin >= 1 && item.focusedMin <= length
+      ...(Number.isInteger(item.focusedMin) && item.focusedMin >= 0 && item.focusedMin <= length
         ? []
-        : [`${label}: focusedMin ${item.focusedMin} is outside 1 to ${length}`]),
+        : [`${label}: focusedMin ${item.focusedMin} is outside 0 to ${length}`]),
     ]
   }
   return [

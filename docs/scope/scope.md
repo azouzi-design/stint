@@ -36,7 +36,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 10 | Week time grid | Phase 1: Clickable shell | done |
 | 11 | Month view | Phase 1: Clickable shell | done |
 | 12 | View switcher & mini calendar | Phase 1: Clickable shell | done |
-| 13 | Create menu on the grid | Phase 1: Clickable shell | planned |
+| 13 | Create menu on the grid | Phase 1: Clickable shell | done |
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | planned |
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | planned |
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | planned |
@@ -208,16 +208,19 @@ spec [0008](../specs/0008-view-switcher-mini-calendar/index.md) (Assumed, `/arch
 - [x] Verify it: `/check verify view switcher & mini calendar`
 - [x] Test it: `/test view switcher & mini calendar`
 
-### 13. Create menu on the grid · needs a decision
+### 13. Create menu on the grid · done
 Clicking a slot opens a small menu (Stint, Task, Note, Event) and the new item takes the clicked time. "Stint" is hidden while a Stint is running. The new item opens its popup.
 **Done when:** each type can be created from any slot at that slot's time, and the menu works by mouse and keyboard. The spec decides what happens to typed shortcuts like `5pm Call Jon`.
+spec [0009](../specs/0009-create-menu-grid/index.md) · code in `src/features/create-menu/`, `src/data/create.ts`, `src/app/App.tsx`
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect create menu on the grid`
+- [x] Design it (spec): `/architect create menu on the grid`
+- [x] Build it: `/develop create menu on the grid`
+  - [x] Build and add new items: pure builder, order rule, `createItem`, 0 focus Stint rule (AC-4, AC-5, AC-9)
+  - [x] Grid seam with the pointer and the `reveal` prop in week and month (AC-1, AC-2, AC-6)
+  - [x] The modal create menu: rows, `S` `T` `N` `E` chips, Stint rule, scope and focus (AC-1, AC-3, AC-7, AC-8)
+  - [x] Wired in `App`, the full flow stories and the `design.md` note (AC-2, AC-5 to AC-8, AC-10)
+- [x] Verify it: `/check verify create menu on the grid`
+- [x] Test it: `/test create menu on the grid`
 
 ### 14. Popup shell & event popup · needs a decision
 The shared popup frame (type icon, title, heart, `⋯` menu, close) and the event popup: link with open button, notes, length, repeat, start and end. The spec decides what the heart does.
@@ -472,6 +475,8 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Offline app loading**: a service worker so the app opens with no connection and can be installed (from spec 0001) · needs a decision
 - **Shortcut cheat sheet**: `?` opens a list of every shortcut, built from the bindings table (from spec 0005)
 - **Linking Stints and tasks automatically**: an open question in the MVP spec · needs a decision
+- **Keyboard way to open the create menu**: a key or `Enter` on a focused day, closing the WCAG 2.1.1 gap (from spec 0009) · needs a decision
+- **Typed quick add**: `5pm Call Jon` style creation, maybe a command bar (from spec 0009) · needs a decision
 
 ## Legend
 

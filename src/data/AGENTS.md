@@ -8,6 +8,7 @@ The data layer for the main app: the v2 item model, mock fixtures, two small sto
 - `types.ts` is the item model: a discriminated union on `type`, all fields `readonly`. Switches over `Item['type']` or `Placement['kind']` end in a `never` check.
 - Selection logic is pure (`selectors.ts`, `routines.ts`, `processes.ts`, `stint.ts`). Each hook wraps its selector in `useMemo` over stable store slices; never build a new array inside a Zustand selector.
 - Store updates replace arrays and objects, never mutate. Builders and selectors never mutate their input.
+- Writes are actions in `actions.ts`. `createItem` adds one item in memory (builder and order rule are pure, in `create.ts`, spec [0009](../../docs/specs/0009-create-menu-grid/index.md)). A finished Stint with 0 focused minutes is valid: planned or not yet logged.
 - A Stint is one `stint` item plus at most one clock in the session store; live focused time is derived with `focusedMinutes`, never stored.
 - The session store also holds the signed in `user` (the fixture user in Phase 1); screens read it with `useUser`.
 
