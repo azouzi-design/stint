@@ -15,6 +15,8 @@ export default defineConfig({
   // React Compiler runs in dev, the production build and Storybook alike (spec 0001).
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss(), svgr()],
   resolve: { alias },
+  // The notes editor loads lazily; bundling it up front stops a reload in the middle of a browser test run.
+  optimizeDeps: { include: ['@tiptap/react', '@tiptap/starter-kit'] },
   test: {
     projects: [
       {

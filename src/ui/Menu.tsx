@@ -34,6 +34,11 @@ export function MenuContent({ className, sideOffset = 4, collisionPadding = 8, .
   )
 }
 
+const rowClass = [
+  'flex h-24 cursor-default items-center gap-4 rounded-8 px-6 text-12 font-normal outline-hidden select-none',
+  'data-highlighted:bg-muted data-disabled:opacity-50',
+]
+
 export type MenuItemProps = Omit<ComponentProps<typeof DropdownMenu.Item>, 'children'> & {
   /** 14 px icon. */
   readonly icon?: ReactNode
@@ -47,11 +52,7 @@ export function MenuItem({ icon, children, shortcut, className, ...props }: Menu
   return (
     <DropdownMenu.Item
       aria-keyshortcuts={shortcut === undefined ? undefined : toAriaKeyshortcuts(shortcut)}
-      className={cn(
-        'flex h-24 cursor-default items-center gap-4 rounded-8 px-6 text-12 font-normal outline-hidden select-none',
-        'data-highlighted:bg-muted data-disabled:opacity-50',
-        className,
-      )}
+      className={cn(rowClass, className)}
       {...props}
     >
       {icon !== undefined && (
@@ -62,6 +63,37 @@ export function MenuItem({ icon, children, shortcut, className, ...props }: Menu
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {shortcut !== undefined && <KeyChip keys={shortcut} className="ml-8" />}
     </DropdownMenu.Item>
+  )
+}
+
+/** Rows where exactly one is checked. */
+export function MenuRadioGroup(props: ComponentProps<typeof DropdownMenu.RadioGroup>) {
+  return <DropdownMenu.RadioGroup {...props} />
+}
+
+export type MenuRadioItemProps = ComponentProps<typeof DropdownMenu.RadioItem> & {
+  /** 14 px leading mark, such as a project color dot. */
+  readonly icon?: ReactNode
+  /** The 14 px check, shown on the checked row. */
+  readonly checkIcon: ReactNode
+}
+
+/** A menu row that can be checked, inside a `MenuRadioGroup`. */
+export function MenuRadioItem({ icon, checkIcon, children, className, ...props }: MenuRadioItemProps) {
+  return (
+    <DropdownMenu.RadioItem className={cn(rowClass, className)} {...props}>
+      {icon !== undefined && (
+        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-icon *:size-full">
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span aria-hidden className="ml-8 flex size-14 shrink-0 items-center justify-center text-icon">
+        <DropdownMenu.ItemIndicator className="flex size-full items-center justify-center *:size-full">
+          {checkIcon}
+        </DropdownMenu.ItemIndicator>
+      </span>
+    </DropdownMenu.RadioItem>
   )
 }
 

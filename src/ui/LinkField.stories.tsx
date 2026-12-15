@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import { LinkField } from './LinkField'
 import { ChainLink4Icon, SquareArrowTopRightIcon } from './icons'
 
 const meta = {
   title: 'UI/LinkField',
   component: LinkField,
-  args: { href: 'https://luma.com/mwyikykq', icon: <ChainLink4Icon />, openIcon: <SquareArrowTopRightIcon /> },
+  args: { value: 'https://luma.com/mwyikykq', 'aria-label': 'Link', placeholder: 'Add a link', onChange: fn(), icon: <ChainLink4Icon />, openIcon: <SquareArrowTopRightIcon /> },
   decorators: [
     (Story) => (
       <div className="w-popup-md">
@@ -26,18 +26,31 @@ export const Default: Story = {
     await expect(link).toHaveAttribute('target', '_blank')
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     await userEvent.tab()
+    await expect(canvas.getByRole('textbox', { name: 'Link' })).toHaveFocus()
+    await userEvent.tab()
     await expect(link).toHaveFocus()
   },
 }
 
 export const LongUrl: Story = {
-  args: { href: 'https://luma.com/mwyikykq?tk=h9L8Zo&utm_source=calendar&utm_medium=invite&utm_campaign=weekly' },
+  args: { value: 'https://luma.com/mwyikykq?tk=h9L8Zo&utm_source=calendar&utm_medium=invite&utm_campaign=weekly' },
 }
 
 export const UnsafeUrl: Story = {
-  args: { href: 'javascript:alert(1)' },
+  args: { value: 'javascript:alert(1)' },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('javascript:alert(1)')).toBeVisible()
+    await expect(canvas.getByRole('textbox', { name: 'Link' })).toHaveValue('javascript:alert(1)')
+    await expect(canvas.queryByRole('link')).toBeNull()
+  },
+}
+
+export const Typing: Story = {
+  args: { value: '' },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'Link' })
+    await userEvent.type(input, 'hi ')
+    await expect(input).toHaveValue('hi ')
+    await expect(args.onChange).toHaveBeenLastCalledWith('hi ')
     await expect(canvas.queryByRole('link')).toBeNull()
   },
 }

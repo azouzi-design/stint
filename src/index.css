@@ -200,3 +200,20 @@ html {
     font-family: var(--font-sans);
   }
 }
+
+/* Text the notes editor makes (spec 0010): preflight strips list markers and link underlines, so put them back. */
+@layer components {
+  .rich-text a {
+    text-decoration: underline;
+  }
+
+  .rich-text ul {
+    list-style: disc;
+    padding-left: calc(var(--spacing) * 16);
+  }
+
+  .rich-text ol {
+    list-style: decimal;
+    padding-left: calc(var(--spacing) * 16);
+  }
+}
