@@ -135,6 +135,24 @@ export const LongNotes: Story = {
   },
 }
 
+/** AC-2: both times read in full, however wide the length and repeat controls get. */
+const timesFit: Story['play'] = async () => {
+  await document.fonts.ready
+  for (const name of ['Start', 'End']) {
+    const time = (await control('combobox', name)).querySelector<HTMLElement>('.truncate')!
+    await expect(time.scrollWidth).toBeLessThanOrEqual(time.clientWidth)
+  }
+}
+
+export const WeeklyRow: Story = { loaders: [withEvent({ repeat: 'weekly' })], play: timesFit }
+
+export const HalfHourRow: Story = { loaders: [withEvent({ repeat: 'daily', endMin: 760 })], play: timesFit }
+
+export const WidestRow: Story = {
+  loaders: [withEvent({ repeat: 'monthly', startMin: 0, endMin: 1425 })],
+  play: timesFit,
+}
+
 /** AC-6 to AC-9: length, repeat, start and end. */
 export const Repeating: Story = {
   loaders: [withEvent({ repeat: 'weekly' })],

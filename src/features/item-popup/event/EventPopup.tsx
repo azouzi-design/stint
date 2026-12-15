@@ -48,6 +48,9 @@ const REPEATS: readonly { readonly value: RepeatValue; readonly label: string }[
 
 const LETTERS: Record<RepeatKind, string> = { daily: 'D', weekly: 'W', monthly: 'M' }
 
+// Tighter than a plain button (px 10, gap 8), so both times stay whole beside the longest length (`23h45m`).
+const ROW_CONTROL = 'gap-4 px-8'
+
 /** The event popup (Figma `overlay-event`): every control saves as it changes. */
 export function EventPopup({
   event,
@@ -140,7 +143,7 @@ export function EventPopup({
       <div className="flex shrink-0 gap-6">
         <Menu>
           <MenuTrigger asChild>
-            <Button icon={<HourglassIcon />} aria-label={`Length: ${formatLength(length)}`} className="shrink-0">
+            <Button icon={<HourglassIcon />} aria-label={`Length: ${formatLength(length)}`} className={cn(ROW_CONTROL, 'shrink-0')}>
               {formatLength(length)}
             </Button>
           </MenuTrigger>
@@ -167,7 +170,7 @@ export function EventPopup({
             <Button
               icon={<RepeatIcon />}
               aria-label={`Repeat: ${repeat ?? 'off'}`}
-              className={cn('shrink-0', repeat === null && 'gap-0')}
+              className={cn(ROW_CONTROL, 'shrink-0', repeat === null && 'gap-0')}
             >
               {repeat === null ? '' : LETTERS[repeat]}
             </Button>
@@ -187,7 +190,7 @@ export function EventPopup({
         </Menu>
         <TimeSelect
           aria-label="Start"
-          className="flex-1"
+          className={cn(ROW_CONTROL, 'flex-1')}
           value={event.startMin}
           options={startOptions(event.startMin)}
           // The length stays; an end past midnight stops at midnight.
@@ -198,7 +201,7 @@ export function EventPopup({
         />
         <TimeSelect
           aria-label="End"
-          className="flex-1"
+          className={cn(ROW_CONTROL, 'flex-1')}
           value={event.endMin}
           options={endOptions(event.startMin, event.endMin)}
           onChange={(endMin) => save({ endMin })}
