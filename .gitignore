@@ -28,3 +28,6 @@ dist-ssr
 *storybook.log
 storybook-static
 dist-prototype
+
+# Autopilot run state and logs
+.autopilot
