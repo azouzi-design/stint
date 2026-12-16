@@ -1,18 +1,20 @@
 # Item popup
 
-The popup that opens beside a grid item. Only events have a body so far. Spec: [0010](../../../docs/specs/0010-popup-shell-event-popup/index.md).
+The popup that opens beside a grid item. Events and Stints have a body so far. Specs: [0010](../../../docs/specs/0010-popup-shell-event-popup/index.md) (shell and event), [0011](../../../docs/specs/0011-stint-block-stint-popup/index.md) (Stint).
 
 ## Files
 
 - `ItemPopup.tsx`: the one host. It switches on the item type (with a `never` check), pushes the `item-popup` shortcut scope, and closes or retargets when the opened item stops existing.
 - `ProjectHeart.tsx`: the project picker behind the heart.
 - `event/EventPopup.tsx`: the event body. `event/times.ts`: pure start, end and length options.
-- The wiring (which item is open, close reasons, focus return, the click away flag) is `useItemPopup` in `src/app/useItemPopup.ts`. The shared parts are `PopupShell`, `LinkField`, `RichTextField` and `TimeSelect` in `src/ui/`.
+- `stint/StintPopup.tsx`: the Stint body, with `StintTaskList.tsx` and the read only `StintFactsRow.tsx`. `stint/labels.ts`: pure popup labels.
+- The wiring (which item is open, close reasons, focus return, the click away flag) is `useItemPopup` in `src/app/useItemPopup.ts`. The shared parts are `PopupShell`, `LinkField`, `RichTextField`, `TimeSelect` and `TaskCheckbox` in `src/ui/`.
 
 ## Rules
 
-- A new item type adds its body to the switch in `ItemPopup`. The host and `useItemPopup` handle only events today (`findEvent`, and `eventSeriesId` on any id with a `:`), so widen both: a routine copy id is `<ruleId>:<date>` too.
-- Every control saves as it changes (`updateEvent`); there is no save button.
+- A new item type adds its body to the switch in `ItemPopup` and to `findPopupItem` (`src/data/actions.ts`), which `useItemPopup` asks before opening. Both read any id with a `:` as an event copy (`eventSeriesId`), so widen that for routines: a routine copy id is `<ruleId>:<date>` too.
+- Every control saves as it changes (`updateEvent`, `updateStint`, `updateTask`); there is no save button.
+- Stint block, row and popup labels come from `stintFacts` (`src/lib/calendar-item.ts`). Only `LiveStintFacts` reads the minute clock.
 - The position comes from an `AnchorGetter` (`src/lib/item-anchor.ts`) that looks the element up at call time. Never keep a DOM element.
 - Every close has a reason, and the reason decides where focus goes. A new reason goes in the `returnFocus` switch.
 - A click outside only closes the popup: the empty grid click that follows is swallowed.
