@@ -296,6 +296,7 @@ spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-vi
   - [x] Delete from the Notes view and `Open in Notes` from the note popup (AC-7, AC-10)
   - [x] Stories with play functions and the `design.md` note (AC-14)
 - [x] Verify it: `/check verify notes view`
+- [x] Review it: `/check review notes view`
 - [ ] Test it: `/test notes view`
 
 ### 19. Projects in the new style
