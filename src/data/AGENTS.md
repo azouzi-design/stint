@@ -17,7 +17,7 @@ The data layer for the main app: the v2 item model, mock fixtures, two small sto
 ## Fixtures
 
 - `fixtures/build-fixtures.ts`: `buildFixtures(now, options)` is pure (no clock, no random); ids are deterministic. `boot.ts` is the one place the real clock is read.
-- `fixtures/scenarios.ts`: named scenarios (empty, busy, overlap) for stories. In a story use `loaders: [fixtureLoader(scenario)]` from `story-fixture.ts` (fixed `STORY_NOW`).
+- `fixtures/scenarios.ts`: named scenarios (empty, busy, overlap, `notesArchive` and more) for stories. In a story use `loaders: [fixtureLoader(scenario)]` from `story-fixture.ts` (fixed `STORY_NOW`).
 - `fixtures/check-fixture.ts`: `checkFixture` returns a list of invariant problems; the unit tests run it over edge dates.
 - Unit tests run with `TZ=Europe/Paris` (set in `vite.config.ts`) so clock change dates really test something.
 

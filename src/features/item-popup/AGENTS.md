@@ -8,8 +8,8 @@ The popup that opens beside a grid item. Every day item but a goal has a body. S
 - `ProjectHeart.tsx`: the project picker behind the heart.
 - `event/EventPopup.tsx`: the event body. `event/times.ts`: pure start, end and length options.
 - `stint/StintPopup.tsx`: the Stint body, with `StintTaskList.tsx` and the read only `StintFactsRow.tsx`. `stint/labels.ts`: pure popup labels.
-- `task/`, `routine/`, `process/`, `reminder/`, `note/`: one body per type. Shared by bodies: `popup-props.ts`, `TitleInput.tsx`, `MoreMenu.tsx` (the `⋯` menu), `useFollowAnchor.ts` (scrolls to an item that a new time moved), `useRefocusTitle.ts`, and `shared.ts` (`TEXT_MAX`, `ROW_CHECK`).
-- The wiring (which item is open, close reasons, focus return, the click away flag) is `useItemPopup` in `src/app/useItemPopup.ts`. The shared parts are `PopupShell`, `LinkField`, `RichTextField`, `TimeSelect`, `TaskCheckbox` and `Slider` in `src/ui/`.
+- `task/`, `routine/`, `process/`, `reminder/`, `note/`: one body per type. Shared by bodies: `popup-props.ts`, `TitleInput.tsx`, `useFollowAnchor.ts` (scrolls to an item that a new time moved), `useRefocusTitle.ts`, and `shared.ts` (`TEXT_MAX`, `ROW_CHECK`).
+- The wiring (which item is open, close reasons, focus return, the click away flag) is `useItemPopup` in `src/app/useItemPopup.ts`. The shared parts are `PopupShell`, `LinkField`, `RichTextField`, `TimeSelect`, `TaskCheckbox`, `Slider` and `MoreMenu` (the `⋯` menu) in `src/ui/`.
 
 ## Rules
 
