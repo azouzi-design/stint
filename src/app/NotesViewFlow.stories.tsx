@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, screen, waitFor, within } from 'storybook/test'
+import { expect, fireEvent, screen, waitFor, within } from 'storybook/test'
 import { compactItems, notesArchive, type Scenario } from '@/data/fixtures/scenarios'
 import { STORY_NOW } from '@/data/story-fixture'
 import App from './App'
@@ -208,6 +208,32 @@ export const OpenFromMonthAndHistory: Story = {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Note, Launch ideas' })).toBeNull())
     await expect(history.read()).toBe('?view=month&panel=notes&note=compact-note')
     await expect(history.entries().list.length).toBe(1)
+  },
+}
+
+/** AC-7: with the Notes body already loaded, the closing menu does not take focus back from the note's row. */
+export const OpenFromPopupAgain: Story = {
+  loaders: [bootScenario(compactItems)],
+  play: async ({ userEvent }) => {
+    const item = within(column('2026-12-16')).getByRole('button', { name: /Launch ideas/ })
+    const chooseOpenInNotes = async () => {
+      await userEvent.click(item)
+      const popup = await screen.findByRole('dialog', { name: 'Note, Launch ideas' }, LOADING)
+      await userEvent.click(within(popup).getByRole('button', { name: 'More actions' }))
+      const choice = await screen.findByRole('menuitem', { name: 'Open in Notes' })
+      await userEvent.click(choice)
+      return choice
+    }
+    await chooseOpenInNotes()
+    await userEvent.click(within(await notesDialog()).getByRole('button', { name: 'Close Notes' }))
+    await dialogCount(0)
+    const choice = await chooseOpenInNotes()
+    await rowFocused(() => row('compact-note'))
+    // A real mouse leaves the menu row as Notes appears, while the menu is still fading out.
+    await expect(choice).toBeInTheDocument()
+    await fireEvent.pointerOut(choice, { pointerType: 'mouse', relatedTarget: document.body })
+    await waitFor(() => expect(choice).not.toBeInTheDocument())
+    await expect(row('compact-note')).toHaveFocus()
   },
 }
 

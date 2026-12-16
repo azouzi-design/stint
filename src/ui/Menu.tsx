@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, PointerEvent, ReactNode } from 'react'
 import { DropdownMenu } from 'radix-ui'
 import { toAriaKeyshortcuts } from '@/lib/keyshortcuts'
 import { cn } from '@/lib/utils'
@@ -47,12 +47,22 @@ export type MenuItemProps = Omit<ComponentProps<typeof DropdownMenu.Item>, 'chil
   readonly shortcut?: string
 }
 
+/**
+ * Radix moves focus on pointer move and leave, even in a menu that is fading out. That would take focus from
+ * whatever the chosen row just opened, so a closing menu's rows skip it.
+ */
+function ignoreWhileClosing(event: PointerEvent<HTMLElement>): void {
+  if (event.currentTarget.closest('[role="menu"]')?.getAttribute('data-state') === 'closed') event.preventDefault()
+}
+
 /** A menu row, 24 tall; highlighted on hover or arrow keys. */
 export function MenuItem({ icon, children, shortcut, className, ...props }: MenuItemProps) {
   return (
     <DropdownMenu.Item
       aria-keyshortcuts={shortcut === undefined ? undefined : toAriaKeyshortcuts(shortcut)}
       className={cn(rowClass, className)}
+      onPointerMove={ignoreWhileClosing}
+      onPointerLeave={ignoreWhileClosing}
       {...props}
     >
       {icon !== undefined && (
@@ -81,7 +91,12 @@ export type MenuRadioItemProps = ComponentProps<typeof DropdownMenu.RadioItem> &
 /** A menu row that can be checked, inside a `MenuRadioGroup`. */
 export function MenuRadioItem({ icon, checkIcon, children, className, ...props }: MenuRadioItemProps) {
   return (
-    <DropdownMenu.RadioItem className={cn(rowClass, className)} {...props}>
+    <DropdownMenu.RadioItem
+      className={cn(rowClass, className)}
+      onPointerMove={ignoreWhileClosing}
+      onPointerLeave={ignoreWhileClosing}
+      {...props}
+    >
       {icon !== undefined && (
         <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-icon *:size-full">
           {icon}
@@ -107,7 +122,12 @@ export type MenuCheckboxItemProps = ComponentProps<typeof DropdownMenu.CheckboxI
 /** A menu row that turns something on and off. */
 export function MenuCheckboxItem({ icon, checkIcon, children, className, ...props }: MenuCheckboxItemProps) {
   return (
-    <DropdownMenu.CheckboxItem className={cn(rowClass, className)} {...props}>
+    <DropdownMenu.CheckboxItem
+      className={cn(rowClass, className)}
+      onPointerMove={ignoreWhileClosing}
+      onPointerLeave={ignoreWhileClosing}
+      {...props}
+    >
       {icon !== undefined && (
         <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-icon *:size-full">
           {icon}
