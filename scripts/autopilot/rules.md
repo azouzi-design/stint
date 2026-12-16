@@ -6,6 +6,11 @@ You are running unattended, started by `scripts/autopilot/run.sh`. No human is w
 - **Offers to branch or commit: accept.** Stay on the current git branch: the script made it for this feature. Never switch branches, never push, never open a PR, never merge, never touch `main`.
 - **Run only the skill you were given.** The script runs the next step itself. Do not start `/develop`, `/check`, `/test` or `/sync` on your own unless your prompt says so.
 - **Background processes** (dev server, Storybook): start them in the background and stop them before you finish.
+- **Keep the context lean.** Every token you pull in is paid again on every later turn of this session.
+  - Read files in the parts you need (offset and limit, or `grep` first). Don't read a whole long file like `docs/scope/scope.md` or `prototype/MVP-SPECS.md` for one section.
+  - In the browser, prefer reading the page as text or the accessibility tree, and `find`, over screenshots. Take a screenshot only when the criterion is about how something looks, one per criterion at most.
+  - Never `Read` a large image file (a 2x or 4x export, a full page capture). For a Figma comparison, use one Figma screenshot of the exact frame you need.
+  - Pipe long command output through `tail` or `grep` (test runs, builds, lint).
 - **Commit before you finish.** Commit everything your step changed, in the project's commit style (AGENTS.md, Commits: a plain sentence with an `Area:` prefix, not conventional commits).
 - **End your final message with exactly one status line**, as its last line:
   - `AUTOPILOT: OK` when the step finished and the next step can run.
