@@ -137,6 +137,14 @@ export const TaskDone: Story = {
   },
 }
 
+export const TaskBlank: Story = {
+  beforeEach: withItems(task('t', 0, '  ')),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('checkbox', { name: 'Done: untitled' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Task, untitled, 00:00' })).toBeVisible()
+  },
+}
+
 export const RoutineDaily: Story = {
   beforeEach: withItems(routine('r', 'daily', 0)),
   play: async ({ canvas }) => {

@@ -39,7 +39,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 13 | Create menu on the grid | Phase 1: Clickable shell | done |
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | done |
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | done |
-| 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | in-progress |
+| 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | done |
 | 17 | Stint bar | Phase 1: Clickable shell | planned |
 | 18 | Notes view | Phase 1: Clickable shell | planned |
 | 19 | Projects in the new style | Phase 1: Clickable shell | planned |
@@ -254,7 +254,7 @@ spec [0011](../specs/0011-stint-block-stint-popup/index.md) · code in `src/feat
 - [x] Verify it: `/check verify stint block & stint popup`
 - [x] Test it: `/test stint block & stint popup`
 
-### 16. Tasks, routines, processes & reminders · in-progress
+### 16. Tasks, routines, processes & reminders · done
 The compact items: task with checkbox, repeat chip (`D` `W` `M`) for routines, process with percentage and its progress popup, the routine repeat popup, and the new Reminder item (message + time). Includes notes as short grid items.
 **Done when:** each type renders and checks off like Figma, and the process, routine and reminder popups edit their values on fixtures.
 spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md) · code in `src/data/`, `src/lib/calendar-item.ts`, `src/ui/calendar-item/`, `src/features/item-popup/`
@@ -266,7 +266,7 @@ spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md) · code i
   - [x] The five popup bodies: task, routine, process, reminder and note, with `Slider` and the checkbox menu item (AC-9 to AC-16, AC-18, AC-20)
   - [x] Wired in the popup host and `useItemPopup`, `create Reminder` on `R`, flow stories and the `design.md` note (AC-8, AC-17, AC-18, AC-20)
 - [x] Verify it: `/check verify tasks, routines, processes & reminders`
-- [ ] Test it: `/test tasks, routines, processes & reminders`
+- [x] Test it: `/test tasks, routines, processes & reminders`
 
 ### 17. Stint bar · needs a decision
 The bar's three states: empty ("Start a Stint…"), running (black, live time) and paused. Starting from the bar starts a Stint now. Time's up is not designed yet, so the spec carries the MVP time's up flow into the new style.

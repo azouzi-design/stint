@@ -233,3 +233,17 @@ const inside = async () => {
 export const NearRightEdge: Story = { args: { id: 'compact-reminder', place: 'right' }, play: inside }
 
 export const NearBottomEdge: Story = { args: { id: 'compact-note', place: 'bottom' }, play: inside }
+
+/** AC-15: a time off the 15 minute steps is still in the list, in its place. */
+export const ReminderOffGridTime: Story = {
+  args: { id: 'compact-reminder' },
+  loaders: [load(() => updateReminder('compact-reminder', { startMin: 877 }))],
+  play: async ({ userEvent }) => {
+    const time = await control('combobox', 'Time')
+    await expect(time).toHaveTextContent('14:37')
+    await userEvent.click(time)
+    const options = (await screen.findAllByRole('option')).map((option) => option.textContent)
+    await expect(options.slice(options.indexOf('14:30'), options.indexOf('14:30') + 3)).toEqual(['14:30', '14:37', '14:45'])
+    await userEvent.keyboard('{Escape}')
+  },
+}

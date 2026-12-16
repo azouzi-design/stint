@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   createItem,
+  findPopupItem,
   loadFixture,
   removeRoutineDay,
   setRoutineDone,
@@ -58,5 +59,70 @@ describe('compact item actions (covers: AC-19)', () => {
     setRoutineDone('rule-weekly-review:2026-12-16', true)
     updateRoutine('nope:2026-12-16', { text: 'x' })
     expect(useDataStore.getState().items).toBe(before)
+  })
+})
+
+describe('findPopupItem (spec 0012 AC-8)', () => {
+  beforeEach(() => loadFixture(compactItems(NOW), NOW))
+
+  it('finds each compact item, and a routine copy that was never stored', () => {
+    expect(findPopupItem('compact-task')?.type).toBe('task')
+    expect(findPopupItem('compact-reminder')?.type).toBe('reminder')
+    expect(findPopupItem('compact-note')?.type).toBe('note')
+    expect(findPopupItem('proc-learn')?.type).toBe('process')
+    expect(findPopupItem('rule-stretch:2026-12-18')).toMatchObject({ type: 'routine', ruleDate: '2026-12-18' })
+  })
+
+  it('has no popup for a goal, an unknown id or a day the routine does not schedule', () => {
+    const goal = useDataStore.getState().items.find((item) => item.type === 'goal')
+    expect(goal).toBeDefined()
+    expect(findPopupItem(goal?.id ?? '')).toBeUndefined()
+    expect(findPopupItem('nope')).toBeUndefined()
+    expect(findPopupItem('rule-weekly-review:2026-12-16')).toBeUndefined()
+  })
+})
+
+describe('writes aimed at the wrong thing (spec 0012 AC-19)', () => {
+  beforeEach(() => loadFixture(compactItems(NOW), NOW))
+
+  it('change nothing for another type or an unknown id', () => {
+    const { items, rules } = useDataStore.getState()
+    updateProcess('compact-task', { progress: 50 })
+    updateReminder('compact-note', { text: 'x' })
+    updateNote('compact-reminder', { title: 'x' })
+    updateProcess('nope', { progress: 50 })
+    stopRoutineAfter('nope:2026-12-16')
+    removeRoutineDay('compact-task')
+    expect(useDataStore.getState().items).toBe(items)
+    expect(useDataStore.getState().rules).toBe(rules)
+  })
+
+  it('never brings back a removed day, even by checking it', () => {
+    removeRoutineDay('rule-stretch:2026-12-18')
+    setRoutineDone('rule-stretch:2026-12-18', true)
+    expect(findPopupItem('rule-stretch:2026-12-18')).toBeUndefined()
+    expect(checkFixture(current())).toEqual([])
+  })
+})
+
+describe('checkFixture on compact items (spec 0012 AC-19)', () => {
+  const base = compactItems(NOW)
+  const problems = (change: Partial<Fixture>) => checkFixture({ ...base, emptyDays: [], ...change })
+
+  it('reports a stored routine copy that no longer matches its rule', () => {
+    const items = base.items.map((item) => (item.type === 'routine' ? { ...item, remind: !item.remind } : item))
+    expect(problems({ items }).some((problem) => problem.includes('does not match'))).toBe(true)
+  })
+
+  it('reports an anchor date after the start date', () => {
+    const rules = base.rules.map((each) => (each.id === 'rule-bills' ? { ...each, anchorDate: '2027-01-31' } : each))
+    expect(problems({ rules })).toContain('rule rule-bills: anchorDate is not on or before startDate')
+  })
+
+  it('reports a process finished before it started', () => {
+    const items = base.items.map((item) =>
+      item.id === 'compact-process' && item.type === 'process' ? { ...item, doneOn: '2026-01-01' } : item,
+    )
+    expect(problems({ items }).some((problem) => problem.includes('done before it started'))).toBe(true)
   })
 })

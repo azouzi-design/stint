@@ -12,6 +12,18 @@ const DAY = '2026-12-16'
 const NOW = new Date(2026, 11, 16, 10, 30)
 
 describe('buildNewItem', () => {
+  it('builds a reminder with an empty message and no project (spec 0012 AC-17)', () => {
+    expect(buildNewItem('reminder', DAY, 870, 'n1', 2)).toEqual({
+      type: 'reminder',
+      id: 'n1',
+      order: 2,
+      projectId: null,
+      placement: { kind: 'day', date: DAY },
+      startMin: 870,
+      text: '',
+    })
+  })
+
   it('builds an untitled task at the minute, with no project', () => {
     expect(buildNewItem('task', DAY, 675, 'n1', 3)).toEqual({
       type: 'task',

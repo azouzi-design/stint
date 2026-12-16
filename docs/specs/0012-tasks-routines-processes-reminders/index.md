@@ -1,7 +1,7 @@
 # 0012. Task, routine, process and reminder rows, and their popups
 
 **Date**: 2026-12-16
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

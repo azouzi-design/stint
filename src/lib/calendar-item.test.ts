@@ -118,6 +118,17 @@ describe('rowFacts (spec 0012 AC-1 to AC-5)', () => {
     expect(rowFacts({ ...process, progress: 100 } as Item)).toMatchObject({ done: true, spoken: ['100%', 'done'] })
   })
 
+  it('gives events, Stints and notes no checkbox, chips or time', () => {
+    for (const item of [event, stint, note]) {
+      expect(rowFacts(item)).toEqual({ check: undefined, done: false, chips: [], timeLabel: undefined, spoken: [] })
+    }
+  })
+
+  it('gives a task no bell and a process its bell after the percentage (AC-4)', () => {
+    expect(rowFacts(task).chips).toEqual([])
+    expect(rowFacts({ ...process, remind: true } as Item).chips.map((chip) => chip.kind)).toEqual(['percent', 'bell'])
+  })
+
   it('gives a reminder its time', () => {
     expect(rowFacts(reminder)).toMatchObject({ timeLabel: '10:00', chips: [] })
   })
@@ -132,6 +143,9 @@ describe('row names (spec 0012 AC-7)', () => {
       'Process, Learn, 09:00, 62%, reminder on',
     )
     expect(itemAccessibleName({ ...reminder, text: '  ' } as Item, undefined)).toBe('Reminder, 10:00')
+    expect(itemAccessibleName(reminder, 'Home')).toBe('Reminder, Call, 10:00, Home')
+    expect(itemAccessibleName({ ...task, done: true } as Item, 'Home')).toBe('Task, Send recap, 10:00, done, Home')
+    expect(itemAccessibleName({ ...process, progress: 100 } as Item, undefined)).toBe('Process, Learn, 09:00, 100%, done')
     expect(calendarItemView({ ...reminder, text: '' } as Item, PROJECTS)).toMatchObject({ title: 'Reminder', isUntitled: true })
   })
 })

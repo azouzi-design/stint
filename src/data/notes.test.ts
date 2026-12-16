@@ -29,3 +29,15 @@ describe('applyNotePatch', () => {
     expect(applyNotePatch(note, { title: 'Retro' })).toBe(note)
   })
 })
+
+describe('applyNotePatch bodies (spec 0012 AC-16)', () => {
+  it('saves a body with text as given', () => {
+    const body = richText('Next steps')
+    expect(applyNotePatch(note, { body }).body).toBe(body)
+  })
+
+  it('keeps the same note when an already empty body stays empty', () => {
+    const empty = deepFreeze({ ...note, body: richText('') })
+    expect(applyNotePatch(empty, { body: richText('  ') })).toBe(empty)
+  })
+})

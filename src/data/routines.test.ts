@@ -231,3 +231,48 @@ describe('removeRoutineDay', () => {
     expect(next.items).toEqual([items[1]])
   })
 })
+
+describe('splitRoutineRule edges (spec 0012 AC-11)', () => {
+  const copyOn = (of: RoutineRule, date: string) => findRoutineCopy([of], [], `${of.id}:${date}`)!
+  const monthly = rule({ repeat: 'monthly', startDate: '2026-10-31' })
+
+  it('keeps the original anchor through a second split', () => {
+    const first = splitRoutineRule([monthly], [], copyOn(monthly, '2026-11-30'), { text: 'Bills' })
+    const later = first.rules[1]
+    const second = splitRoutineRule(first.rules, first.items, copyOn(later, '2026-12-31'), { remind: true })
+    expect(second.rules.at(-1)).toMatchObject({ startDate: '2026-12-31', anchorDate: '2026-10-31', remind: true })
+    expect(second.rules).toHaveLength(3)
+  })
+
+  it('restarts on the clamped day when the repeat changes from it', () => {
+    const daily = splitRoutineRule([monthly], [], copyOn(monthly, '2026-11-30'), { repeat: 'daily' })
+    const again = splitRoutineRule(daily.rules, daily.items, copyOn(daily.rules[1], '2026-11-30'), { repeat: 'monthly' })
+    const later = again.rules.find((each) => each.id === 'r1')!
+    expect(dates(routineCopies(later, [], '2026-12-01', '2026-12-31'))).toEqual(['2026-12-30'])
+  })
+
+  it('clears the anchor on a repeat change from the first copy', () => {
+    const anchored = rule({ repeat: 'monthly', startDate: '2026-11-30', anchorDate: '2026-10-31' })
+    const next = splitRoutineRule([anchored], [], copyOn(anchored, '2026-11-30'), { repeat: 'weekly' })
+    expect(next.rules).toEqual([{ ...anchored, repeat: 'weekly', anchorDate: null }])
+  })
+
+  it('keeps a later copy checked through a text edit', () => {
+    const items = deepFreeze([stored('2026-12-11')])
+    const next = splitRoutineRule([rule()], items, copyOn(rule(), '2026-12-10'), { text: 'Run' })
+    expect(next.items).toEqual([{ ...items[0], text: 'Run' }])
+  })
+
+  it('does nothing for a copy whose rule is gone', () => {
+    const rules = [rule({ id: 'other' })]
+    const copy = stored('2026-12-04')
+    expect(splitRoutineRule(rules, [], copy, { text: 'x' }).rules).toBe(rules)
+    expect(stopRoutineAfter(rules, [], copy).rules).toBe(rules)
+    expect(removeRoutineDay(rules, [], copy).rules).toBe(rules)
+  })
+
+  it('removes a day once', () => {
+    const rules = [rule({ skip: ['2026-12-04'] })]
+    expect(removeRoutineDay(rules, [], stored('2026-12-04')).rules).toBe(rules)
+  })
+})

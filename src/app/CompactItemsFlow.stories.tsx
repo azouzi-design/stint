@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, screen, waitFor, within } from 'storybook/test'
-import { compactItems } from '@/data/fixtures/scenarios'
+import { compactItems, type Scenario } from '@/data/fixtures/scenarios'
 import { STORY_NOW } from '@/data/story-fixture'
 import App from './App'
 import { bootScenario, DESKTOP, setViewport } from './shell/story-helpers'
@@ -164,6 +164,11 @@ export const RoutineSplit: Story = {
     await noRow('2026-12-17', STRETCH)
     await expect(screen.getByRole('dialog')).toBeVisible()
 
+    await userEvent.click(await control('button', 'More actions'))
+    await expect(await screen.findByRole('menuitem', { name: 'Stop repeating' })).toHaveAttribute('aria-disabled', 'true')
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+
     await menuAction(userEvent, 'Remove this day')
     await noDialog()
     await noRow(TODAY, STRETCH)
@@ -257,5 +262,58 @@ export const MonthViewOpens: Story = {
     const list = await screen.findByRole('dialog')
     await userEvent.click(within(list).getByRole('button', { name: /^Task, Water the plants/ }))
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Task' })).toHaveFocus(), LOADING)
+  },
+}
+
+/** The sample process started on Monday, so it shows on several days. */
+const startedMonday: Scenario = (now) => {
+  const base = compactItems(now)
+  return {
+    ...base,
+    items: base.items.map((item) =>
+      item.id === 'proc-learn' && item.type === 'process'
+        ? { ...item, placement: { kind: 'day', date: '2026-12-14' } }
+        : item,
+    ),
+    emptyDays: base.emptyDays.filter((date) => date !== '2026-12-14'),
+  }
+}
+
+/** AC-8: a process shows on several days; its popup belongs to the row you clicked. */
+export const ProcessOpensFromTheClickedDay: Story = {
+  loaders: [bootScenario(startedMonday)],
+  play: async ({ userEvent }) => {
+    const learn = /^Process, Learn the new design tool/
+    await userEvent.click(row('2026-12-14', learn))
+    await focused('textbox', 'Process')
+    await userEvent.keyboard('{Escape}')
+    await noDialog()
+    await expect(row('2026-12-14', learn)).toHaveFocus()
+  },
+}
+
+/** AC-10: clearing a routine's title keeps the routine, unlike a task. */
+export const RoutineClearedStays: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.click(row(TODAY, STRETCH))
+    await focused('textbox', 'Routine')
+    await userEvent.keyboard('{Control>}a{/Control}{Backspace}{Escape}')
+    await noDialog()
+    await expect(row(TODAY, /^Routine, untitled, 07:30/)).toHaveFocus()
+  },
+}
+
+/** AC-1: a check in the month day popover leaves the list open and opens nothing over it. */
+export const CheckOffInDayPopover: Story = {
+  loaders: [bootScenario(compactItems, '?view=month')],
+  play: async ({ userEvent }) => {
+    const card = document.querySelector<HTMLElement>(`[data-day="${TODAY}"]`) as HTMLElement
+    await userEvent.click(within(card).getByRole('button', { name: /^\+?\d+ (more )?items|items/ }))
+    const list = await screen.findByRole('dialog')
+    const task = within(list).getByRole('button', { name: /^Task, Water the plants/ })
+    await userEvent.click(within(task.parentElement as HTMLElement).getByRole('checkbox'))
+    await expect(task).toHaveAccessibleName('Task, Water the plants, 12:30, Home')
+    await expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    await expect(list).toBeVisible()
   },
 }
