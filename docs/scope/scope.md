@@ -295,7 +295,7 @@ spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-vi
   - [x] The month grouped list with keyboard selection, the detail editor and the empty state (AC-2 to AC-6, AC-11 to AC-13)
   - [x] Delete from the Notes view and `Open in Notes` from the note popup (AC-7, AC-10)
   - [x] Stories with play functions and the `design.md` note (AC-14)
-- [ ] Verify it: `/check verify notes view`
+- [x] Verify it: `/check verify notes view`
 - [ ] Test it: `/test notes view`
 
 ### 19. Projects in the new style

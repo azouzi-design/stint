@@ -9,7 +9,7 @@ _Steps derived from spec 0014 acceptance criteria. `/check verify` runs these; `
 - [x] Change a title and body, look at the list, close → the row, the week grid item and the month card show the new text → AC-4
 - [x] Click a row → address gains `note=<id>` with no new back step; click the first row → `note` is removed → AC-5
 - [x] `Tab` to the list, `↓` across a month, `End`, `Home`, `Enter` → selection follows focus, `Enter` lands in the title → AC-6
-- [ ] Note popup `⋯` → `Open in Notes` (week view and month day popover) → popup gone, that note selected and its row focused → AC-7
+- [x] Note popup `⋯` → `Open in Notes` (week view and month day popover) → popup gone, that note selected and its row focused → AC-7
 - [x] Reload on `?panel=notes&note=<id>` → that row focused and scrolled into view → AC-8
 - [x] Close by `Escape`, close button and veil → `panel` and `note` leave the address, focus on the grid note (or the calendar if it is gone); `S`, `W`, `K` do nothing while open, `⌘P` still pauses a running Stint → AC-9
 - [x] `⋯` → `Delete note` on a middle note, the last one, then all → next below, else above, gets focus; empty state with `⋯` off → AC-10, AC-11
