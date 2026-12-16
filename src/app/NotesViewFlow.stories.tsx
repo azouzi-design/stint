@@ -1,8 +1,12 @@
 import { StrictMode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fireEvent, screen, waitFor, within } from 'storybook/test'
-import { compactItems, notesArchive, type Scenario } from '@/data/fixtures/scenarios'
+import { useDataStore } from '@/data/data-store'
+import { compactItems, notesArchive, runningStint, type Scenario } from '@/data/fixtures/scenarios'
+import { useSessionStore } from '@/data/session-store'
 import { STORY_NOW } from '@/data/story-fixture'
+import { richTextToPlain } from '@/lib/rich-text'
+import { IS_APPLE } from './shortcuts/platform'
 import App from './App'
 import { bootScenario, DESKTOP, setViewport, storyHistory } from './shell/story-helpers'
 
@@ -42,6 +46,20 @@ const threeNotes: Scenario = (now) => {
 
 // The first load of the lazy view and editor can take longer than the default wait.
 const LOADING = { timeout: 10_000 }
+
+/** The default week with a running Stint, plus the older notes. */
+const notesWhileRunning: Scenario = (now) => {
+  const fixture = runningStint(now)
+  const older = notesArchive(now).items.filter((item) => item.id.startsWith('archive-'))
+  return { ...fixture, items: [...fixture.items, ...older] }
+}
+
+const MOD = IS_APPLE ? 'Meta' : 'Control'
+const storedNote = (id: string) => {
+  const item = useDataStore.getState().items.find((other) => other.id === id)
+  return item?.type === 'note' ? item : undefined
+}
+const gridItem = (id: string) => document.querySelector<HTMLElement>(`[data-item="${id}"]`) as HTMLElement
 
 const notesDialog = () => screen.findByRole('dialog', { name: 'Notes' }, LOADING)
 // Counts, not elements: the story runner copies what `expect` gets, too slow for a DOM node in a retry loop.
@@ -300,5 +318,102 @@ export const StaleLink: Story = {
     await rowFocused(selectedRow)
     await expect(selectedRow()).toBe(rows()[0])
     await waitFor(() => expect(storyHistory().entries()).toEqual({ list: ['?panel=notes'], index: 0 }))
+  },
+}
+
+/** AC-6: `Tab` order is `⋯`, close, the selected row, title, body; an input method `Enter` stays in the title. */
+export const TabOrder: Story = {
+  play: async ({ userEvent }) => {
+    const dialog = await notesDialog()
+    await rowFocused(selectedRow)
+    const body = await bodyBox()
+    await userEvent.tab({ shift: true })
+    await expect(within(dialog).getByRole('button', { name: 'Close Notes' })).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    await expect(within(dialog).getByRole('button', { name: 'More actions' })).toHaveFocus()
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(selectedRow()).toHaveFocus()
+    await userEvent.tab()
+    await expect(titleBox()).toHaveFocus()
+    await fireEvent.keyDown(titleBox(), { key: 'Enter', isComposing: true })
+    await expect(titleBox()).toHaveFocus()
+    await userEvent.tab()
+    await expect(body).toHaveFocus()
+  },
+}
+
+/** AC-8: a link to the last note focuses its row and scrolls the list to it. */
+export const LinkToTheLastNote: Story = {
+  loaders: [bootScenario(notesArchive, '?panel=notes&note=archive-first')],
+  play: async () => {
+    await notesDialog()
+    await rowFocused(() => row('archive-first'))
+    const card = screen.getByRole('listbox').parentElement as HTMLElement
+    await expect(card.scrollTop).toBeGreaterThan(0)
+    await expect(row('archive-first').getBoundingClientRect().bottom).toBeLessThanOrEqual(card.getBoundingClientRect().bottom)
+    await expect(row('archive-first').getBoundingClientRect().top).toBeGreaterThanOrEqual(card.getBoundingClientRect().top)
+  },
+}
+
+/** AC-2, AC-4: a cleared title shows the body in the row, a cleared body reads `untitled` and saves as empty. */
+export const ClearTitleAndBody: Story = {
+  loaders: [bootScenario(notesArchive, '?panel=notes&note=archive-pricing')],
+  play: async ({ userEvent }) => {
+    await notesDialog()
+    await rowFocused(() => row('archive-pricing'))
+    await userEvent.clear(titleBox())
+    await expect(row('archive-pricing')).toHaveTextContent(/^One plan is enough for now\./)
+    await userEvent.type(titleBox(), '  ')
+    await expect(storedNote('archive-pricing')?.title).toBe('  ')
+    await expect(row('archive-pricing')).toHaveTextContent(/^One plan is enough/)
+    const body = await bodyBox()
+    await userEvent.click(body)
+    await userEvent.keyboard(`{${MOD}>}a{/${MOD}}{Backspace}`)
+    await waitFor(() => expect(row('archive-pricing')).toHaveTextContent(/^untitled/))
+    await expect(richTextToPlain(storedNote('archive-pricing')?.body ?? { type: 'doc' })).toBe('')
+  },
+}
+
+/** AC-4, AC-9: the month card shows the edit, and the veil closes back to the note Notes opened on, not the last one selected. */
+export const VeilReturnsFocusToTheOpenedNote: Story = {
+  loaders: [bootScenario(notesArchive, '?view=month&panel=notes&note=archive-standup')],
+  play: async ({ userEvent }) => {
+    const dialog = await notesDialog()
+    await rowFocused(() => row('archive-standup'))
+    await userEvent.type(titleBox(), ' v2')
+    await userEvent.click(row('archive-pricing'))
+    await waitFor(() => expect(titleBox()).toHaveValue('Pricing thoughts'))
+    // Behind a modal dialog the veil takes no pointer events of its own, so a real click there lands on what is under the pointer.
+    await expect(dialog.getBoundingClientRect().left).toBeGreaterThan(5)
+    const outside = document.elementFromPoint(5, 5) as Element
+    await fireEvent.pointerDown(outside, { button: 0, pointerType: 'mouse' })
+    await fireEvent.pointerUp(outside, { button: 0, pointerType: 'mouse' })
+    await fireEvent.click(outside)
+    await dialogCount(0)
+    await expect(storyHistory().read()).toBe('?view=month')
+    await waitFor(() => expect(gridItem('archive-standup')).toHaveFocus())
+    await expect(gridItem('archive-standup')).toHaveAccessibleName(/Standup follow ups v2/)
+  },
+}
+
+/** AC-9: app keys stay quiet behind the dialog, while the Stint bar's pause keys still work. */
+export const AppKeysStayQuiet: Story = {
+  loaders: [bootScenario(notesWhileRunning, '?panel=notes')],
+  play: async ({ userEvent }) => {
+    await notesDialog()
+    await rowFocused(selectedRow)
+    await userEvent.keyboard('swmk')
+    await expect(storyHistory().read()).toBe('?panel=notes')
+    await expect(selectedRow()).toHaveFocus()
+    await expect(useSessionStore.getState().clock).toMatchObject({ stintId: 'stint-running' })
+    const status = () => {
+      const item = useDataStore.getState().items.find((other) => other.id === 'stint-running')
+      return item?.type === 'stint' ? item.status : undefined
+    }
+    await expect(status()).toBe('running')
+    await userEvent.keyboard(`{${MOD}>}p{/${MOD}}`)
+    await waitFor(() => expect(status()).toBe('paused'))
+    await expect(screen.getByRole('dialog', { name: 'Notes' })).toBeVisible()
   },
 }

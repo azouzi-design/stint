@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setToday } from '@/data'
-import { closePanel, goToToday, openPanel, setDate, setView, step, togglePanel } from './hooks'
+import { closePanel, goToToday, openNotes, openPanel, selectNote, setDate, setView, step, togglePanel } from './hooks'
 import { createMemoryHistory, type HistoryAdapter } from './history-adapter'
 import { startUrlSync } from './url-sync'
 import { useViewStore } from './view-store'
@@ -141,5 +141,41 @@ describe('startUrlSync back and forward', () => {
     stop = startUrlSync(failing)
     step(1)
     expect(state().date).toBe('2026-12-23')
+  })
+})
+
+describe('startUrlSync and the open note (spec 0014)', () => {
+  const note = () => useViewStore.getState().note
+
+  it('restores the note at boot and cleans one that has no Notes panel (covers: AC-12)', () => {
+    boot('?panel=notes&note=a')
+    expect(note()).toBe('a')
+    stop()
+    const history = boot('?note=a')
+    expect(note()).toBeNull()
+    expect(history.entries()).toEqual({ list: [''], index: 0 })
+  })
+  it('only ever replaces for opening, selecting and closing (covers: AC-5, AC-7, AC-9)', () => {
+    const history = boot('')
+    openNotes('a')
+    expect(history.entries()).toEqual({ list: ['?panel=notes&note=a'], index: 0 })
+    selectNote('b')
+    expect(history.entries()).toEqual({ list: ['?panel=notes&note=b'], index: 0 })
+    selectNote(null)
+    expect(history.entries()).toEqual({ list: ['?panel=notes'], index: 0 })
+    selectNote('b')
+    closePanel()
+    expect(history.entries()).toEqual({ list: [''], index: 0 })
+  })
+  it('reads the note back from the entry that back and forward land on (covers: AC-9)', () => {
+    const history = boot('')
+    openNotes('a')
+    step(1)
+    closePanel()
+    history.back()
+    expect(note()).toBe('a')
+    history.forward()
+    expect(note()).toBeNull()
+    expect(history.entries().list).toEqual(['?panel=notes&note=a', '?date=2026-12-23'])
   })
 })

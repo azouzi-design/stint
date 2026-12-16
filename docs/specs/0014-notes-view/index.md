@@ -1,7 +1,7 @@
 # 0014. The Notes view: every note in one place
 
 **Date**: 2026-12-17
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

@@ -41,7 +41,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | done |
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | done |
 | 17 | Stint bar | Phase 1: Clickable shell | done |
-| 18 | Notes view | Phase 1: Clickable shell | in-progress |
+| 18 | Notes view | Phase 1: Clickable shell | done |
 | 19 | Projects in the new style | Phase 1: Clickable shell | planned |
 | 20 | Move & resize on the grid | Phase 1: Clickable shell | planned |
 | 21 | Phone day list | Phase 1: Clickable shell | planned |
@@ -283,7 +283,7 @@ spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/c
 - [x] Review it: `/check review stint bar`
 - [x] Test it: `/test stint bar`
 
-### 18. Notes view · in-progress
+### 18. Notes view · done
 A large panel listing every note grouped by month, with the selected note open beside it (title + body).
 **Done when:** the Notes view opens from a note, lists notes newest first by month, and editing a note updates its item on the grid.
 spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-view/`, `src/app/shell/NotesOverlay.tsx`, `src/app/view/`, `src/ui/MoreMenu.tsx`
@@ -297,7 +297,7 @@ spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-vi
   - [x] Stories with play functions and the `design.md` note (AC-14)
 - [x] Verify it: `/check verify notes view`
 - [x] Review it: `/check review notes view`
-- [ ] Test it: `/test notes view`
+- [x] Test it: `/test notes view`
 
 ### 19. Projects in the new style
 Projects keep their MVP behavior (one per item, picker, create, rename, recolor, delete) and now show as a soft tint fill on items.
