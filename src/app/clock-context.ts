@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react'
 
 export const NowContext = createContext<Date | null>(null)
 export const ReadNowContext = createContext<(() => Date) | null>(null)
@@ -26,24 +26,37 @@ export function useReadNow(): () => Date {
   return read
 }
 
+const MS_PER_SECOND = 1000
+const TIMER_MARGIN_MS = 50
+
+/** Calls `read`. `changes` are what makes an earlier reading stale. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- the changes only key the memo
+function readAfter(read: () => Date, ..._changes: readonly unknown[]): Date {
+  return read()
+}
+
 /**
  * The current time for something that changes with `key` (a clock): read again on each minute tick and whenever
- * `key` changes, so a pause or an extend between two ticks never computes against an old minute.
+ * `key` changes, so a pause or an extend between two ticks never computes against an old minute. `at` (ms) asks for
+ * one more read at that instant, for what changes between ticks (time running out).
  */
-export function useNowFor(key: unknown): Date {
+export function useNowFor(key: unknown, at?: number): Date {
   const tick = useMinuteNow()
   const read = useReadNow()
   const fixed = useContext(FixedNowContext)
-  const exact = useMemo(() => {
-    void tick
-    void key
-    return read()
-  }, [read, tick, key])
+  const [reached, setReached] = useState<number>()
+  useEffect(() => {
+    if (fixed !== undefined || at === undefined || at <= Date.now()) return undefined
+    // A little late on purpose: a timer that fires early would read the moment before.
+    const timer = window.setTimeout(() => setReached(at), at - Date.now() + TIMER_MARGIN_MS)
+    return () => window.clearTimeout(timer)
+  }, [fixed, at])
+  // The changes are arguments, so the compiler's memoization reads again when any of them does.
+  const exact = readAfter(read, tick, key, reached)
   // A fixed clock is taken as rendered: `read` only learns a new value after the render.
   return fixed ?? exact
 }
 
-const MS_PER_SECOND = 1000
 
 /** Calls `onChange` on each second boundary, and as soon as a hidden or unfocused tab is seen again. */
 function subscribeSeconds(onChange: () => void): () => void {

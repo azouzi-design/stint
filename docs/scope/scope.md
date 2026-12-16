@@ -274,11 +274,11 @@ The bar's three states: empty ("Start a Stint…"), running (black, live time) a
 spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/clock.tsx`, `src/app/shortcuts/`, `src/features/stint-bar/`
 
 - [x] Design it (spec): `/architect stint bar`
-- [ ] Build it: `/develop stint bar`
-  - [ ] Clock rules and actions: start, pause, resume, stop, discard, extend and finish as pure functions and store actions, the focused time cap and `liveEndMin` at midnight and time's up (AC-4, AC-8 to AC-12, AC-16, AC-17, AC-21)
-  - [ ] Fixtures, the dev `?stint=` switch, the second clock, the exact `useReadNow`, the fake clock story frame, and the start and length parsing (AC-3, AC-7, AC-22)
-  - [ ] The bar: start field, running, paused and time's up bars, the `anyScope` shortcuts and `K`, announcements, narrow widths (AC-1, AC-2, AC-4 to AC-11, AC-13, AC-19, AC-20)
-  - [ ] The time's up screen with extend and Done, then flow stories on the fake clock and the `design.md` note (AC-12 to AC-18, AC-22)
+- [x] Build it: `/develop stint bar`
+  - [x] Clock rules and actions: start, pause, resume, stop, discard, extend and finish as pure functions and store actions, the focused time cap and `liveEndMin` at midnight and time's up (AC-4, AC-8 to AC-12, AC-16, AC-17, AC-21)
+  - [x] Fixtures, the dev `?stint=` switch, the second clock, the exact `useReadNow`, the fake clock story frame, and the start and length parsing (AC-3, AC-7, AC-22)
+  - [x] The bar: start field, running, paused and time's up bars, the `anyScope` shortcuts and `K`, announcements, narrow widths (AC-1, AC-2, AC-4 to AC-11, AC-13, AC-19, AC-20)
+  - [x] The time's up screen with extend and Done, then flow stories on the fake clock and the `design.md` note (AC-12 to AC-18, AC-22)
 - [ ] Verify it: `/check verify stint bar`
 - [ ] Test it: `/test stint bar`
 

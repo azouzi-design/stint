@@ -3,6 +3,7 @@ import { step, useNowFor, useOverlayOpen, useRangeLabel, useVisibleRange } from 
 import {
   focusedMinutes,
   liveEndMin,
+  timeUpInstant,
   startMinOf,
   useItemsInRange,
   useProjects,
@@ -57,7 +58,7 @@ function LiveColumn(
   },
 ) {
   const { live, ...rest } = props
-  const now = useNowFor(live.clock)
+  const now = useNowFor(live.clock, timeUpInstant(live.clock))
   return (
     <DayColumn
       {...rest}

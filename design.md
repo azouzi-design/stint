@@ -232,6 +232,8 @@ The page frame (spec 0005, Figma `Weekly View` `2614:13653`). Code in `src/app/s
 - **Canvas**: `muted`, `h-dvh`, never scrolls. Padding 16 on top, left and right, 12 below; gap 12 between the content row and the bottom bar.
 - **Calendar card** (`main`): `background`, radius 12, no border and no shadow (Figma `2614:13654`). Content scrolls inside it.
 - **Bottom bar** (`nav`, 40 tall): three zones with gap 12. The left and right zones are equal width (`flex-1 basis-0`), so the middle zone sits on the window's center. Left: date range button. Middle: Stint bar slot, `w-stint-bar-fit` (440 wide, shrinking to 240 while the two side zones keep 224 each). Right: Stats, Plan (gap 8) and the 36 round avatar.
+- **Stint bar** (`src/features/stint-bar/`, 40 tall, `rounded-12`, spec 0013): empty is a `background` text field with `border` and `shadow-sm`; running is `inverse` with `ring` icons and dark key chips; paused is `card` with `foreground-tertiary` text and icons; time's up is `warning` with `foreground` text and a pulsing dot (still under reduced motion).
+- **Time's up screen**: a modal dialog over `background/70`, `w-popup-sm`, the `PopupShell` surface. Escape hides it, a click outside does not. It carries `data-modal-screen`, so popups behind it stay open.
 - **Side panel** (`aside`): same look as the calendar card, `w-panel`. From 1024 px (`lg`) it sits beside the card and narrows it; below that it lies over the right of the card with `shadow-overlay`.
 - **Notes overlay**: a modal dialog on a `inverse` 20% veil, `animate-popup-in`.
 - Below 768 px the desktop shell still renders until the phone day list (feature 21).
