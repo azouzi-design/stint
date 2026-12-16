@@ -41,7 +41,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | done |
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | done |
 | 17 | Stint bar | Phase 1: Clickable shell | done |
-| 18 | Notes view | Phase 1: Clickable shell | planned |
+| 18 | Notes view | Phase 1: Clickable shell | in-progress |
 | 19 | Projects in the new style | Phase 1: Clickable shell | planned |
 | 20 | Move & resize on the grid | Phase 1: Clickable shell | planned |
 | 21 | Phone day list | Phase 1: Clickable shell | planned |
@@ -283,16 +283,20 @@ spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/c
 - [x] Review it: `/check review stint bar`
 - [x] Test it: `/test stint bar`
 
-### 18. Notes view · needs a decision
+### 18. Notes view · in-progress
 A large panel listing every note grouped by month, with the selected note open beside it (title + body).
 **Done when:** the Notes view opens from a note, lists notes newest first by month, and editing a note updates its item on the grid.
+spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-view/`, `src/app/shell/NotesOverlay.tsx`, `src/app/view/`
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect notes view`
+- [x] Design it (spec): `/architect notes view`
+- [ ] Build it: `/develop notes view`
+  - [ ] Pure list helpers, the `notesArchive` fixture, and the `note` value in the view store and URL (AC-2, AC-5, AC-9, AC-10, AC-12)
+  - [ ] The dialog frame at Figma size with its `⋯` menu (`MoreMenu` moved to `src/ui/`), focus on open and close (AC-1, AC-8, AC-9)
+  - [ ] The month grouped list with keyboard selection, the detail editor and the empty state (AC-2 to AC-6, AC-11 to AC-13)
+  - [ ] Delete from the Notes view and `Open in Notes` from the note popup (AC-7, AC-10)
+  - [ ] Stories with play functions and the `design.md` note (AC-14)
+- [ ] Verify it: `/check verify notes view`
+- [ ] Test it: `/test notes view`
 
 ### 19. Projects in the new style
 Projects keep their MVP behavior (one per item, picker, create, rename, recolor, delete) and now show as a soft tint fill on items.
@@ -501,6 +505,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Long Stint task text wraps**: an auto growing field in the Stint popup in place of the one line field, if one line proves too tight (from spec 0011)
 - **Remove a new item left blank**: a task, note, reminder or event made from the grid and closed untouched is removed, for every type at once (from spec 0012) · needs a decision
 - **Custom routine repeats**: every two weeks, weekdays only, and similar cases Figma notes are missing (from spec 0012) · needs a decision
+- **Notes view extras**: a key to open Notes (`Shift+N` is free), a `New note` control, and search once there are many notes (from spec 0014) · needs a decision
 - **Check off on the grid by keyboard**: a way to check a focused task or routine row without opening its popup, if two steps prove slow (from spec 0012) · needs a decision
 
 ## Legend
