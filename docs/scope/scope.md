@@ -38,7 +38,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 12 | View switcher & mini calendar | Phase 1: Clickable shell | done |
 | 13 | Create menu on the grid | Phase 1: Clickable shell | done |
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | done |
-| 15 | Stint block & Stint popup | Phase 1: Clickable shell | in-progress |
+| 15 | Stint block & Stint popup | Phase 1: Clickable shell | done |
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | planned |
 | 17 | Stint bar | Phase 1: Clickable shell | planned |
 | 18 | Notes view | Phase 1: Clickable shell | planned |
@@ -236,7 +236,7 @@ spec [0010](../specs/0010-popup-shell-event-popup/index.md) · code in `src/feat
 - [x] Verify it: `/check verify popup shell & event popup`
 - [x] Test it: `/test popup shell & event popup`
 
-### 15. Stint block & Stint popup · in-progress
+### 15. Stint block & Stint popup · done
 How a Stint looks on the grid (finished, running in black, paused in grey, with focused time and tasks done) and its popup: name, tasks, notes, focused time, tasks count, time range.
 **Done when:** all three Stint states render like Figma and the popup edits name, tasks and notes on fixtures.
 spec [0011](../specs/0011-stint-block-stint-popup/index.md) · code in `src/features/item-popup/stint/`, `src/ui/calendar-item/`, `src/ui/TaskCheckbox.tsx`, `src/lib/calendar-item.ts`, `src/data/`, `src/app/useItemPopup.ts`
@@ -252,7 +252,7 @@ spec [0011](../specs/0011-stint-block-stint-popup/index.md) · code in `src/feat
   - [x] The Stint popup body: `TaskCheckbox`, title, heart, tasks and add line, notes, read only facts, `Delete Stint` (AC-8 to AC-16, AC-18)
   - [x] Wired in the popup host and `useItemPopup`, the create flow and the flow stories, the `design.md` note (AC-7, AC-13, AC-15, AC-16, AC-18)
 - [x] Verify it: `/check verify stint block & stint popup`
-- [ ] Test it: `/test stint block & stint popup`
+- [x] Test it: `/test stint block & stint popup`
 
 ### 16. Tasks, routines, processes & reminders · needs a decision
 The compact items: task with checkbox, repeat chip (`D` `W` `M`) for routines, process with percentage and its progress popup, the routine repeat popup, and the new Reminder item (message + time). Includes notes as short grid items.

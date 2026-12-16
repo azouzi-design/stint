@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, screen, waitFor, within } from 'storybook/test'
 import { findStint } from '@/data'
+import { useDataStore } from '@/data/data-store'
 import { busyDay, runningStint, stintDetails } from '@/data/fixtures/scenarios'
 import { STORY_NOW } from '@/data/story-fixture'
 import App from './App'
@@ -94,6 +95,81 @@ export const PendingTextOnClose: Story = {
   },
 }
 
+/** AC-10: `Escape` straight from a task cleared to blank removes it. */
+export const ClearedTaskOnEscape: Story = {
+  play: async ({ userEvent }) => {
+    await openBrief(userEvent)
+    await userEvent.clear(inDialog().getAllByRole('textbox', { name: 'Task' })[0])
+    await userEvent.keyboard('{Escape}')
+    await noDialog()
+    await waitFor(() => expect(brief()).toHaveAccessibleName(/2 of 2 tasks done/))
+  },
+}
+
+/** AC-7, AC-11: text left in the add line goes to the Stint it was typed in when another item takes the popup. */
+export const PendingTextOnSwitch: Story = {
+  play: async ({ userEvent }) => {
+    await openBrief(userEvent)
+    await userEvent.type(addLine(), 'For the brief')
+    await userEvent.click(within(column('2026-12-14')).getByRole('button', { name: /^Event, Planning check in/ }))
+    await dialog('Planning check in')
+    await dialogCount(1)
+    await expect(brief()).toHaveAccessibleName(/3 of 4 tasks done/)
+
+    // Stint to Stint: the new popup starts with an empty add line.
+    await open(userEvent, 'stint-running', /Draft the onboarding copy/)
+    await userEvent.type(addLine(), 'For the draft')
+    await openBrief(userEvent)
+    await dialogCount(1)
+    await expect(addLine()).toHaveValue('')
+    await expect(item('stint-running')).toHaveAccessibleName(/1 of 4 tasks done/)
+    await expect(brief()).toHaveAccessibleName(/3 of 4 tasks done/)
+  },
+}
+
+/** AC-12, AC-17: notes stay with their Stint after the popup closes and opens again. */
+export const NotesKeptAcrossReopen: Story = {
+  play: async ({ userEvent }) => {
+    await openBrief(userEvent)
+    const notes = () => inDialog().getByRole('textbox', { name: 'Notes' })
+    await userEvent.click(notes())
+    await userEvent.type(notes(), 'Ask about pricing')
+    await waitFor(() => expect(JSON.stringify(findStint('stint-done-tasks')?.notes)).toContain('Ask about pricing'))
+    await userEvent.keyboard('{Escape}')
+    await noDialog()
+    await openBrief(userEvent)
+    await expect(notes()).toHaveTextContent('Ask about pricing')
+
+    await open(userEvent, 'stint-running', /Draft the onboarding copy/)
+    await expect(notes()).not.toHaveTextContent('Ask about pricing')
+  },
+}
+
+const pickProject = async (userEvent: User, from: string, to: string) => {
+  await userEvent.click(inDialog().getByRole('button', { name: from }))
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: to }))
+  await waitFor(() => expect(inDialog().getByRole('button', { name: `Project: ${to}` })).toBeVisible())
+}
+
+/** AC-14: the heart retints a finished block; the running one stays black. Existing tasks keep their project. */
+export const ProjectFromTheHeart: Story = {
+  play: async ({ userEvent }) => {
+    await openBrief(userEvent)
+    await expect(brief()).toHaveClass('bg-project-violet-tint')
+    const taskProject = () =>
+      useDataStore.getState().items.find((entry) => entry.id === 'stint-done-tasks-task-1')?.projectId
+    await pickProject(userEvent, 'Project: Research', 'Writing')
+    await expect(brief()).not.toHaveClass('bg-project-violet-tint')
+    await expect(brief()).toHaveAccessibleName(/, Writing$/)
+    await expect(taskProject()).toBe('proj-research')
+
+    await open(userEvent, 'stint-running', /Draft the onboarding copy/)
+    await pickProject(userEvent, 'Project: Product', 'Writing')
+    await expect(item('stint-running')).toHaveClass('bg-inverse')
+    await expect(item('stint-running')).toHaveAccessibleName(/, Writing$/)
+  },
+}
+
 /** AC-7: an event and a Stint swap places, one popup at a time, each with its title focused. */
 export const SwitchWithAnEvent: Story = {
   play: async ({ userEvent }) => {
@@ -162,6 +238,10 @@ export const CreateOpensPopup: Story = {
     await dialog('untitled')
     await waitFor(() => expect(titleBox()).toHaveFocus())
     await expect(titleBox()).toHaveAttribute('placeholder', 'Name this Stint')
+    // AC-13: a planned block with nothing in it still fills all three cells.
+    await expect(screen.getByRole('dialog')).toHaveTextContent('Focused 0m')
+    await expect(screen.getByRole('dialog')).toHaveTextContent('0 of 0 tasks done')
+    await expect(screen.getByRole('dialog')).toHaveTextContent('11:00 to 12:00')
     await userEvent.type(titleBox(), 'Deep focus')
     await expect(await canvas.findByRole('button', { name: /^Stint, Deep focus, 11:00 to 12:00/ })).toBeVisible()
   },

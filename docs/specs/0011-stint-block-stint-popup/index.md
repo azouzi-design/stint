@@ -1,7 +1,7 @@
 # 0011. Stint blocks in three states and the Stint popup
 
 **Date**: 2026-12-16
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

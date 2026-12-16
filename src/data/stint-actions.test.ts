@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { addStintTask, deleteItem, findPopupItem, loadFixture, updateStint, updateTask } from './actions'
 import { useDataStore } from './data-store'
 import { checkFixture } from './fixtures/check-fixture'
-import { stintDetails } from './fixtures/scenarios'
+import { pausedStint, stintDetails } from './fixtures/scenarios'
 import { selectStintTaskCounts } from './stint'
 import { useSessionStore } from './session-store'
 import { deepFreeze } from './test-helpers'
@@ -71,6 +71,26 @@ describe('Stint writes', () => {
     deleteItem('stint-running')
     expect(items()).toBe(before)
     expect(problems()).toEqual([])
+  })
+
+  it('delete nothing but the Stint and its own tasks (AC-15, AC-17)', () => {
+    const before = items()
+    const gone = new Set(['stint-done-tasks', ...tasksOf('stint-done-tasks').map((item) => item.id)])
+    // Another Stint holds tasks too, so a cascade that is too wide would show here.
+    expect(tasksOf('stint-running').length).toBeGreaterThan(0)
+    deleteItem('stint-done-tasks')
+    expect(items()).toEqual(before.filter((item) => !gone.has(item.id)))
+    expect(items().every((item) => before.includes(item))).toBe(true)
+  })
+
+  it('refuse to delete a paused Stint, even one the clock no longer points at (AC-15)', () => {
+    loadFixture(deepFreeze(pausedStint(NOW)), NOW)
+    const before = items()
+    deleteItem('stint-running')
+    expect(items()).toBe(before)
+    useSessionStore.setState({ clock: null })
+    deleteItem('stint-running')
+    expect(items()).toBe(before)
   })
 
   it('refuse to delete a finished Stint the clock points at', () => {

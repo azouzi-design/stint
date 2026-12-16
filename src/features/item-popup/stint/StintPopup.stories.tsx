@@ -151,6 +151,30 @@ export const RemovingByClearing: Story = {
   },
 }
 
+/** AC-10: clicking a cleared task's own checkbox keeps its line; it goes once focus leaves the line. */
+export const ClearedLineStaysOnItsCheckbox: Story = {
+  play: async ({ userEvent }) => {
+    const title = await settled()
+    const [first] = await fields()
+    await userEvent.clear(first)
+    await userEvent.click(within(await dialog()).getAllByRole('checkbox')[0])
+    await expect(await fields()).toHaveLength(3)
+    await userEvent.click(title)
+    await expect(await taskTexts()).toEqual(['Group them by theme', 'Write the summary'])
+  },
+}
+
+/** AC-10: a done task is struck through, an open one is not. */
+export const DoneTaskStruckThrough: Story = {
+  play: async ({ userEvent }) => {
+    await settled()
+    const line = async () => getComputedStyle((await fields())[0]).textDecorationLine
+    await expect(await line()).toBe('line-through')
+    await userEvent.click(await control('checkbox', 'Collect the interview quotes'))
+    await expect(await line()).toBe('none')
+  },
+}
+
 export const NoTasks: Story = {
   args: { id: 'stint-done-2' },
   play: async () => {
