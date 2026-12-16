@@ -233,7 +233,7 @@ spec [0010](../specs/0010-popup-shell-event-popup/index.md) · code in `src/feat
   - [x] Shared popup parts: `PopupShell` anchor getter and close reasons, editable link, `TimeSelect`, lazy `RichTextField` (AC-2 to AC-5, AC-13)
   - [x] The item popup feature: host, heart project menu, event body, length, repeat, times and delete (AC-2 to AC-11, AC-13, AC-16)
   - [x] Wired in `App` and the grids: anchors, switching, dismiss rules, create flow, flow stories and the `design.md` note (AC-1, AC-12 to AC-14, AC-16)
-- [ ] Verify it: `/check verify popup shell & event popup`
+- [x] Verify it: `/check verify popup shell & event popup`
 - [ ] Test it: `/test popup shell & event popup`
 
 ### 15. Stint block & Stint popup · needs a decision
