@@ -40,7 +40,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | done |
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | done |
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | done |
-| 17 | Stint bar | Phase 1: Clickable shell | planned |
+| 17 | Stint bar | Phase 1: Clickable shell | in-progress |
 | 18 | Notes view | Phase 1: Clickable shell | planned |
 | 19 | Projects in the new style | Phase 1: Clickable shell | planned |
 | 20 | Move & resize on the grid | Phase 1: Clickable shell | planned |
@@ -268,16 +268,19 @@ spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md) · code i
 - [x] Verify it: `/check verify tasks, routines, processes & reminders`
 - [x] Test it: `/test tasks, routines, processes & reminders`
 
-### 17. Stint bar · needs a decision
+### 17. Stint bar · in-progress
 The bar's three states: empty ("Start a Stint…"), running (black, live time) and paused. Starting from the bar starts a Stint now. Time's up is not designed yet, so the spec carries the MVP time's up flow into the new style.
 **Done when:** `K` starts a Stint now, `⌘P` pauses and resumes, `⌘esc` stops, the matching block on the grid updates live, and the time's up state appears (on a fake clock).
+spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/clock.tsx`, `src/app/shortcuts/`, `src/features/stint-bar/`
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect stint bar`
+- [x] Design it (spec): `/architect stint bar`
+- [ ] Build it: `/develop stint bar`
+  - [ ] Clock rules and actions: start, pause, resume, stop, discard, extend and finish as pure functions and store actions, the focused time cap and `liveEndMin` at midnight and time's up (AC-4, AC-8 to AC-12, AC-16, AC-17, AC-21)
+  - [ ] Fixtures, the dev `?stint=` switch, the second clock, the exact `useReadNow`, the fake clock story frame, and the start and length parsing (AC-3, AC-7, AC-22)
+  - [ ] The bar: start field, running, paused and time's up bars, the `anyScope` shortcuts and `K`, announcements, narrow widths (AC-1, AC-2, AC-4 to AC-11, AC-13, AC-19, AC-20)
+  - [ ] The time's up screen with extend and Done, then flow stories on the fake clock and the `design.md` note (AC-12 to AC-18, AC-22)
+- [ ] Verify it: `/check verify stint bar`
+- [ ] Test it: `/test stint bar`
 
 ### 18. Notes view · needs a decision
 A large panel listing every note grouped by month, with the selected note open beside it (title + body).
@@ -491,6 +494,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Keyboard way to open the create menu**: a key or `Enter` on a focused day, closing the WCAG 2.1.1 gap (from spec 0009) · needs a decision
 - **Typed quick add**: `5pm Call Jon` style creation, maybe a command bar (from spec 0009) · needs a decision
 - **Repeating events, this day only**: edit, move or delete one day of a repeating event, and an end date (`skip` and `endDate` on the event) (from spec 0010) · needs a decision
+- **Stop shortcut off Apple**: `Ctrl+Esc` opens the Windows Start menu before the page sees it; the stop button still works, pick another key if testers hit it (from spec 0013) · needs a decision
 - **Undo or confirm for deleting an item**: needed before Phase 3 makes data real, now also `Delete Stint` and removing a Stint's task (from specs 0010 and 0011) · needs a decision
 - **Reorder a Stint's tasks**: drag them by a grip in the popup, as in the MVP, with the drag work of feature 20 (from spec 0011)
 - **Long Stint task text wraps**: an auto growing field in the Stint popup in place of the one line field, if one line proves too tight (from spec 0011)
