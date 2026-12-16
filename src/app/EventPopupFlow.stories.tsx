@@ -69,6 +69,22 @@ export const EditInWeek: Story = {
   },
 }
 
+/** AC-6: a time picked far from the view scrolls the grid to the event; the popup stays with its focus. */
+export const TimeMovedOutOfView: Story = {
+  play: async ({ userEvent }) => {
+    const item = itemIn(column('2026-12-16'), /^Event, Kickoff call/)
+    await userEvent.click(item)
+    const popup = await dialog('Kickoff call')
+    const start = within(popup).getByRole('combobox', { name: 'Start' })
+    await userEvent.click(start)
+    await userEvent.click(await screen.findByRole('option', { name: '22:00' }))
+    await waitFor(() => expect(item).toHaveAccessibleName(/22:00 to 22:30/))
+    await waitFor(() => expect(item.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight))
+    await waitFor(() => expect(start).toHaveFocus())
+    await expect(popup).toBeVisible()
+  },
+}
+
 /** AC-1: with one event open, another opens in its place with its title focused; a task closes it. */
 export const SwitchAndClose: Story = {
   play: async ({ userEvent }) => {

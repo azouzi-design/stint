@@ -209,7 +209,7 @@ export function PopupShell(props: PopupShellProps) {
           ) : (
             <div className="flex h-36 shrink-0 items-center gap-8">
               <div className="flex min-w-0 flex-1 items-center gap-8 pl-10">
-                <span aria-hidden className="flex size-18 shrink-0 items-center justify-center text-icon *:size-full">
+                <span aria-hidden className="flex size-18 shrink-0 items-center justify-center text-foreground-secondary *:size-full">
                   {props.icon}
                 </span>
                 <h2 id={titleId} className={titleField === undefined ? 'truncate text-14 font-semibold' : 'sr-only'}>
@@ -222,8 +222,8 @@ export function PopupShell(props: PopupShellProps) {
                 <Popover.Close asChild>
                   <IconButton
                     ref={closeRef}
-                    variant="ghost"
                     aria-label="Close"
+                    className="text-foreground-secondary"
                     icon={props.closeIcon}
                     onClick={() => {
                       reason.current = 'close-button'

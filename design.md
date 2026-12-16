@@ -195,7 +195,7 @@ A sync run prints a note for any icon whose Figma shape has a square or butt cap
 | `TimeSelect` | Radix Select; an outline button (`clock`, the time, `chevron-bottom`) over a list in the menu surface, 240 tall at most, rows 24 tall, the selected one checked and in view |
 | `RichTextField` | TipTap, loaded lazily; the text area surface, 64 to 160 tall then scrolls; web links only, no toolbar |
 | `ProgressBar` | 4 tall `input` track, `foreground-secondary` fill, optional 40 wide percent |
-| `PopupShell` | Radix Popover, non modal dialog; p 6, gap 6, radius 16, `shadow-overlay`; header 36 tall, title starts at 10, 18 icon, `text-14 font-semibold`, actions gap 4, close present; `header="hidden"` drops the row (title for screen readers only, no close) for panels Figma draws without one, like the date range panel |
+| `PopupShell` | Radix Popover, non modal dialog; p 6, gap 6, radius 16, `shadow-overlay`; header 36 tall, title starts at 10, 18 icon, `text-14 font-semibold`, actions gap 4, close present; the header icon, `⋯` and close are `foreground-secondary`, and `⋯` and close are `outline` buttons; `header="hidden"` drops the row (title for screen readers only, no close) for panels Figma draws without one, like the date range panel |
 | `Menu`, `MenuItem`, `MenuRadioItem`, `MenuSeparator` | Radix DropdownMenu, non modal; surface p 4, items gap 2, radius 16, minimum 112 wide; item 24 tall, px 6, gap 4, radius 8, 14 icon, `text-12 font-normal`; highlighted item `muted` |
 
 The create menu (spec 0009, `src/features/create-menu/`) is the one modal `Menu`: it opens at the pointer on an empty grid click (its top left corner on the pointer, `sideOffset` 0), at least 120 wide (it grows so every label shows in full), rows `create Stint`, `create Task`, `create Note`, `create Event` with the Stint logomark, `square-check`, `text-edit` and `calendar-1`. Each row carries a trailing key chip (`S`, `T`, `N`, `E`) through `MenuItem`'s `shortcut` prop, an addition to Figma `Element creation 1/2`. Being modal, a click away only closes it, and the page behind does not scroll.
@@ -265,7 +265,7 @@ The date range button's panel (spec 0008, Assumed, Figma `Interaction Calendar` 
 
 The popup of an event (spec 0010, Figma `overlay-event` `2618:2660`) lives in `src/features/item-popup/`.
 
-- `PopupShell` at `w-popup-md`, beside its grid item (`side="right"`, tops aligned). The title is edited in the header; then the heart, `⋯` and close.
+- `PopupShell` at `w-popup-md`, beside its grid item (`side="right"`, tops aligned). The title is edited in the header; then the heart, `⋯` and close. The header icon (`calendar-1`) and `hourglass` are filled, and the bottom row's icons are `foreground-secondary`. A new start or end scrolls the grid to the event, so the popup stays beside it.
 - The heart picks the project: a `muted` button with the outline heart without one, the filled heart in the project's base color with one, `muted-foreground` on a deleted project.
 - Body: `LinkField`, `RichTextField`, then one row with length, repeat (`D` `W` `M`, the icon alone when off), start and end. The two time controls share the space left.
 

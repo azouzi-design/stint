@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { deleteItem, updateEvent, type EventItem, type EventPatch, type RepeatKind } from '@/data'
 import { formatLength } from '@/lib/dates'
 import { cn } from '@/lib/utils'
@@ -50,6 +50,8 @@ const LETTERS: Record<RepeatKind, string> = { daily: 'D', weekly: 'W', monthly: 
 
 // Tighter than a plain button (px 10, gap 8), so both times stay whole beside the longest length (`23h45m`).
 const ROW_CONTROL = 'gap-4 px-8'
+// Figma draws the popup's control icons darker than the usual `icon` gray.
+const ICON = 'text-foreground-secondary'
 
 /** The event popup (Figma `overlay-event`): every control saves as it changes. */
 export function EventPopup({
@@ -72,6 +74,16 @@ export function EventPopup({
     input?.setSelectionRange(input.value.length, input.value.length)
   }, [focusTitle])
 
+  // A new time can move the event out of the grid's view, which would hide the popup and drop its focus: follow it,
+  // before the popup measures its anchor again.
+  const times = `${event.startMin}-${event.endMin}`
+  const shownTimes = useRef(times)
+  useLayoutEffect(() => {
+    if (shownTimes.current === times) return
+    shownTimes.current = times
+    getAnchor()?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [getAnchor, times])
+
   const save = (patch: EventPatch) => updateEvent(event.id, patch)
   const length = event.endMin - event.startMin
   const repeat = event.repeat
@@ -87,7 +99,7 @@ export function EventPopup({
       onPressOutside={onPressOutside}
       returnFocus={returnFocus}
       initialFocus="[data-title]"
-      icon={<Calendar1Icon />}
+      icon={<Calendar1Icon filled />}
       title={event.title.trim() === '' ? 'untitled' : event.title}
       titleField={
         <input
@@ -108,7 +120,7 @@ export function EventPopup({
           <ProjectHeart projectId={event.projectId} onChange={(projectId) => save({ projectId })} />
           <Menu>
             <MenuTrigger asChild>
-              <IconButton variant="ghost" aria-label="More actions" icon={<DotGrid1x3HorizontalIcon />} />
+              <IconButton aria-label="More actions" className={ICON} icon={<DotGrid1x3HorizontalIcon />} />
             </MenuTrigger>
             <MenuContent align="end">
               <MenuItem
@@ -143,7 +155,7 @@ export function EventPopup({
       <div className="flex shrink-0 gap-6">
         <Menu>
           <MenuTrigger asChild>
-            <Button icon={<HourglassIcon />} aria-label={`Length: ${formatLength(length)}`} className={cn(ROW_CONTROL, 'shrink-0')}>
+            <Button icon={<HourglassIcon filled className={ICON} />} aria-label={`Length: ${formatLength(length)}`} className={cn(ROW_CONTROL, 'shrink-0')}>
               {formatLength(length)}
             </Button>
           </MenuTrigger>
@@ -168,7 +180,7 @@ export function EventPopup({
         <Menu>
           <MenuTrigger asChild>
             <Button
-              icon={<RepeatIcon />}
+              icon={<RepeatIcon className={ICON} />}
               aria-label={`Repeat: ${repeat ?? 'off'}`}
               className={cn(ROW_CONTROL, 'shrink-0', repeat === null && 'gap-0')}
             >
@@ -195,8 +207,8 @@ export function EventPopup({
           options={startOptions(event.startMin)}
           // The length stays; an end past midnight stops at midnight.
           onChange={(startMin) => save({ startMin, endMin: startMin + length })}
-          icon={<ClockIcon />}
-          chevron={<ChevronBottomIcon />}
+          icon={<ClockIcon className={ICON} />}
+          chevron={<ChevronBottomIcon className={ICON} />}
           checkIcon={<Checkmark1Icon />}
         />
         <TimeSelect
@@ -205,8 +217,8 @@ export function EventPopup({
           value={event.endMin}
           options={endOptions(event.startMin, event.endMin)}
           onChange={(endMin) => save({ endMin })}
-          icon={<ClockIcon />}
-          chevron={<ChevronBottomIcon />}
+          icon={<ClockIcon className={ICON} />}
+          chevron={<ChevronBottomIcon className={ICON} />}
           checkIcon={<Checkmark1Icon />}
         />
       </div>
