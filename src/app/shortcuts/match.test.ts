@@ -94,6 +94,14 @@ describe('resolveBinding', () => {
     expect(resolve(press('w'), ['app', 'date-range'])).toBe('dateRange.week')
     expect(resolve(press('t'), ['app', 'date-range'])).toBe('dateRange.today')
   })
+  it('matches an anyScope binding under any top scope (covers: AC-8, AC-9)', () => {
+    const inPopup = ['app', 'item-popup'] as const
+    const target = { tagName: 'INPUT', isContentEditable: false }
+    expect(resolve(press('p', { metaKey: true, target }), inPopup)).toBe('stint.pause')
+    expect(resolve(press('Escape', { metaKey: true, target }), ['app', 'create-menu'])).toBe('stint.stop')
+    expect(resolve(press('Escape', { ctrlKey: true }), ['app', 'time-up'], false)).toBe('stint.stop')
+    expect(resolve(press('k'), ['app', 'time-up'])).toBeUndefined()
+  })
   it('only matches ids with a live handler', () => {
     expect(resolveBinding(press('c'), ['app'], BINDINGS, new Set(), true)).toBeUndefined()
     expect(resolveBinding(press('c'), ['app'], BINDINGS, new Set(['shell.stats']), true)).toBeUndefined()

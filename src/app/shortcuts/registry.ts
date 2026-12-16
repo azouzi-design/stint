@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { BINDINGS, type BindingId, type ScopeId } from './bindings'
+import { BINDINGS, type BindingDef, type BindingId, type ScopeId } from './bindings'
 import { resolveBinding, type KeyEventRecord } from './match'
 import { IS_APPLE } from './platform'
 
@@ -70,27 +70,48 @@ const toRecord = (event: KeyboardEvent): KeyEventRecord => {
   }
 }
 
-const onKeyDown = (event: KeyboardEvent): void => {
+const ANY_SCOPE = BINDINGS.filter((binding) => 'anyScope' in binding)
+
+/** The live handler for the binding a keydown triggers, if there is one. */
+function handlerFor(record: KeyEventRecord, table: readonly BindingDef[]): HandlerEntry | undefined {
   const { stack, handlers } = useRegistry.getState()
   const id = resolveBinding(
-    toRecord(event),
+    record,
     stack.map((entry) => entry.scope),
-    BINDINGS,
+    table,
     new Set(handlers.map((entry) => entry.id)),
     IS_APPLE,
   )
-  if (id === undefined) return
-  const handler = handlers.findLast((entry) => entry.id === id)
+  return id === undefined ? undefined : handlers.findLast((entry) => entry.id === id)
+}
+
+const onKeyDown = (event: KeyboardEvent): void => {
+  const handler = handlerFor(toRecord(event), BINDINGS)
   if (handler === undefined) return
   event.preventDefault()
   handler.ref.current()
 }
 
+// Runs before anything on the page: Radix would close a popup on Escape with a modifier held, and the event must
+// stop there. A held key repeats, and the repeats are swallowed too (no print dialog), without running again.
+const onAnyScopeKeyDown = (event: KeyboardEvent): void => {
+  const handler = handlerFor({ ...toRecord(event), repeat: false }, ANY_SCOPE)
+  if (handler === undefined) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (!event.repeat) handler.ref.current()
+}
+
 /**
- * Starts the one `keydown` listener. It sits on `window` in the bubble phase, so Radix's capture listeners
- * on `document` run first and mark Escape as handled. Returns a function that stops it.
+ * Starts the key listeners. The main one sits on `window` in the bubble phase, so Radix's capture listeners
+ * on `document` run first and mark Escape as handled; `anyScope` bindings are read in the capture phase, ahead
+ * of them. Returns a function that stops both.
  */
 export function startKeyListener(): () => void {
+  window.addEventListener('keydown', onAnyScopeKeyDown, true)
   window.addEventListener('keydown', onKeyDown)
-  return () => window.removeEventListener('keydown', onKeyDown)
+  return () => {
+    window.removeEventListener('keydown', onAnyScopeKeyDown, true)
+    window.removeEventListener('keydown', onKeyDown)
+  }
 }

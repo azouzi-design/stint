@@ -48,7 +48,7 @@ const matchesKey = (event: KeyEventRecord, binding: BindingDef, apple: boolean):
 
 /**
  * Finds the binding a keydown triggers, or `undefined`. Rules in order: skip handled, composing and repeated events;
- * match the typed character and the modifiers; skip typing fields unless `whileTyping`; only the top scope matches;
+ * match the typed character and the modifiers; skip typing fields unless `whileTyping`; only the top scope matches (or a binding with `anyScope`);
  * only ids with a live handler match.
  */
 export function resolveBinding(
@@ -66,7 +66,7 @@ export function resolveBinding(
       (!event.repeat || binding.repeat === true) &&
       matchesKey(event, binding, apple) &&
       (!typing || binding.whileTyping === true) &&
-      binding.scope === top &&
+      (binding.scope === top || binding.anyScope === true) &&
       handled.has(binding.id),
   )
   return found?.id as BindingId | undefined

@@ -144,6 +144,8 @@ export function PopupShell(props: PopupShellProps) {
   const keepsOpen = (event: Event): boolean => {
     const target = event.target instanceof Element ? event.target : null
     if (target === null) return false
+    // A modal screen over the popup (time's up) is not a click away from it: the popup waits behind.
+    if (target.closest('[data-modal-screen]') !== null) return true
     if (ignoreOutside !== undefined && target.closest(ignoreOutside) !== null) return true
     if (keepOpenOnItem !== undefined && target.closest(`[data-item="${CSS.escape(keepOpenOnItem)}"]`) !== null) return true
     if (keepOpenOn === undefined) return false

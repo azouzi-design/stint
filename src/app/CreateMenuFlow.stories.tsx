@@ -153,7 +153,7 @@ export const CreateStintOnFutureSlot: Story = {
     await noMenu()
     const stint = await canvas.findByRole('button', { name: 'Stint, untitled, 03:00 to 04:00' })
     await expect(stint).toHaveAttribute('aria-current', 'true')
-    await expect(canvas.getByRole('button', { name: /Start a Stint/ })).toBeVisible()
+    await expect(canvas.getByRole('textbox', { name: 'Start a Stint' })).toBeVisible()
   },
 }
 

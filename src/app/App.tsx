@@ -3,6 +3,7 @@ import { CreateMenu } from '@/features/create-menu'
 import { DateRangePopover } from '@/features/date-range'
 import { ItemPopup } from '@/features/item-popup'
 import { MonthGrid } from '@/features/month-view'
+import { StintBar } from '@/features/stint-bar'
 import { WeekGrid } from '@/features/week-grid'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import { NowProvider } from './clock'
@@ -12,7 +13,6 @@ import { AccountMenuStub } from './shell/stubs/AccountMenuStub'
 import { BottomBar } from './shell/BottomBar'
 import { NotesOverlay } from './shell/NotesOverlay'
 import { SidePanel } from './shell/SidePanel'
-import { StintBarStub } from './shell/stubs/StintBarStub'
 import { useAppShortcuts } from './shell/useAppShortcuts'
 import { useItemPopup } from './useItemPopup'
 import { startKeyListener } from './shortcuts/registry'
@@ -115,7 +115,7 @@ export default function App({ now }: AppProps = {}) {
         bottomBar={
           <BottomBar
             dateRange={(control) => <DateRangePopover {...control} />}
-            stintSlot={<StintBarStub />}
+            stintSlot={<StintBar />}
             account={(control) => <AccountMenuStub {...control} />}
           />
         }

@@ -20,6 +20,9 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const label = (canvas: ReturnType<typeof within>) => canvas.getByRole('button', { name: /Dec 2026|December 2026/ })
+/** The whole empty Stint bar: the box around its field. */
+const stintBar = (canvas: ReturnType<typeof within>) =>
+  canvas.getByRole('textbox', { name: 'Start a Stint' }).closest('label') as HTMLElement
 const panelButton = (canvas: ReturnType<typeof within>, name: 'Stats' | 'Plan') =>
   canvas.getByRole('button', { name: new RegExp(`^${name}`) })
 
@@ -29,7 +32,7 @@ export const Default: Story = {
     await expect(canvas.getByRole('navigation', { name: 'Calendar controls' })).toBeVisible()
     await expect(label(canvas)).toHaveTextContent('14-20 Dec 2026')
     await expect(label(canvas)).toHaveAttribute('aria-keyshortcuts', 'C')
-    await expect(canvas.getByRole('button', { name: /Start a Stint/ })).toHaveAttribute('aria-keyshortcuts', 'K')
+    await expect(canvas.getByRole('textbox', { name: 'Start a Stint' })).toHaveAttribute('aria-keyshortcuts', 'K')
     await expect(panelButton(canvas, 'Stats')).toHaveAttribute('aria-pressed', 'false')
     await expect(panelButton(canvas, 'Plan')).toHaveAttribute('aria-pressed', 'false')
     await expect(canvas.getByRole('button', { name: 'Account menu, Alex Martin' })).toHaveTextContent('AM')
@@ -48,7 +51,7 @@ export const FrameMatchesFigma: Story = {
     await expect(bar.height).toBe(40)
     await expect(bar.top - main.bottom).toBe(12)
     await expect(880 - bar.bottom).toBe(12)
-    const stint = rect(canvas.getByRole('button', { name: /Start a Stint/ }))
+    const stint = rect(stintBar(canvas))
     await expect(Math.abs(stint.left + stint.width / 2 - 720)).toBeLessThan(1)
     await expect(stint.width).toBe(440)
     await expect(rect(canvas.getByRole('button', { name: /Account menu/ })).width).toBe(36)
@@ -179,7 +182,7 @@ export const ClickWhileOverlayOpen: Story = {
 export const FocusMovesToStintBar: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.keyboard('k')
-    await expect(canvas.getByRole('button', { name: /Start a Stint/ })).toHaveFocus()
+    await expect(canvas.getByRole('textbox', { name: 'Start a Stint' })).toHaveFocus()
   },
 }
 
@@ -256,7 +259,7 @@ export const NarrowPanelOverlaysCalendar: Story = {
     await expect(aside.getBoundingClientRect().left).toBeGreaterThan(main.getBoundingClientRect().left)
     await expect(main.getBoundingClientRect().width).toBe(800 - 32)
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(800)
-    const stint = canvas.getByRole('button', { name: /Start a Stint/ }).getBoundingClientRect()
+    const stint = stintBar(canvas).getBoundingClientRect()
     const date = label(canvas).getBoundingClientRect()
     const stats = panelButton(canvas, 'Stats').getBoundingClientRect()
     await expect(stint.left).toBeGreaterThanOrEqual(date.right)
@@ -316,7 +319,8 @@ export const TabOrder: Story = {
     const names = ['Calendar', /Dec 2026/, /Start a Stint/, /^Stats/, /^Plan/, /Account menu/]
     for (const name of names.slice(1)) {
       await userEvent.tab()
-      const target = typeof name === 'string' ? canvas.getByRole('main') : canvas.getByRole('button', { name })
+      const role = String(name) === '/Start a Stint/' ? 'textbox' : 'button'
+      const target = typeof name === 'string' ? canvas.getByRole('main') : canvas.getByRole(role, { name })
       await expect(target).toHaveFocus()
     }
   },

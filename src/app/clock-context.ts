@@ -33,11 +33,14 @@ export function useReadNow(): () => Date {
 export function useNowFor(key: unknown): Date {
   const tick = useMinuteNow()
   const read = useReadNow()
-  return useMemo(() => {
+  const fixed = useContext(FixedNowContext)
+  const exact = useMemo(() => {
     void tick
     void key
     return read()
   }, [read, tick, key])
+  // A fixed clock is taken as rendered: `read` only learns a new value after the render.
+  return fixed ?? exact
 }
 
 const MS_PER_SECOND = 1000
@@ -70,10 +73,12 @@ const currentSecond = (): number => Math.floor(Date.now() / MS_PER_SECOND) * MS_
 
 /**
  * The current time to the second, ticking while `enabled`. Only the Stint bar and the time's up screen call it, so
- * the grid stays on its minute tick. A fixed clock (stories) is returned as is.
+ * the grid stays on its minute tick. A fixed clock (stories) is returned as is. It is never older than the last
+ * change of `key`, so right after a start or an extend the countdown does not read a second too many.
  */
-export function useSecondNow(enabled: boolean): Date {
+export function useSecondNow(enabled: boolean, key?: unknown): Date {
   const fixed = useContext(FixedNowContext)
+  const changed = useNowFor(key)
   const second = useSyncExternalStore(enabled && fixed === undefined ? subscribeSeconds : subscribeNothing, currentSecond)
-  return fixed ?? new Date(second)
+  return fixed ?? new Date(Math.max(second, changed.getTime()))
 }

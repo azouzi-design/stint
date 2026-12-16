@@ -1,4 +1,4 @@
-export type ScopeId = 'app' | 'date-range' | 'account-menu' | 'notes' | 'day-list' | 'create-menu' | 'item-popup'
+export type ScopeId = 'app' | 'date-range' | 'account-menu' | 'notes' | 'day-list' | 'create-menu' | 'item-popup' | 'time-up'
 
 export interface BindingDef {
   readonly id: string
@@ -8,6 +8,8 @@ export interface BindingDef {
   readonly label: string
   /** Fires even while a text field has focus. */
   readonly whileTyping?: boolean
+  /** Fires whatever scope is on top, so it works inside an open popup or menu too. */
+  readonly anyScope?: boolean
   /** Fires again on key auto repeat. */
   readonly repeat?: boolean
 }
@@ -16,6 +18,8 @@ export interface BindingDef {
 export const BINDINGS = [
   { id: 'shell.dateRange', keys: 'C', scope: 'app', label: 'Date range' },
   { id: 'stint.start', keys: 'K', scope: 'app', label: 'Start a Stint' },
+  { id: 'stint.pause', keys: 'Mod+P', scope: 'app', label: 'Pause or resume the Stint', whileTyping: true, anyScope: true },
+  { id: 'stint.stop', keys: 'Mod+Escape', scope: 'app', label: 'Stop the Stint', whileTyping: true, anyScope: true },
   { id: 'shell.stats', keys: 'S', scope: 'app', label: 'Stats' },
   { id: 'shell.plan', keys: 'P', scope: 'app', label: 'Plan' },
   { id: 'view.week', keys: 'W', scope: 'app', label: 'Weekly' },
