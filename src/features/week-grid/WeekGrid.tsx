@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
-import { step, useMinuteNow, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
+import { step, useNowFor, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
 import {
   focusedMinutes,
   liveEndMin,
@@ -56,8 +56,8 @@ function LiveColumn(
     readonly live: LiveStint
   },
 ) {
-  const now = useMinuteNow()
   const { live, ...rest } = props
+  const now = useNowFor(live.clock)
   return (
     <DayColumn
       {...rest}

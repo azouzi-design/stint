@@ -25,15 +25,23 @@ import {
   type ProcessSpec,
 } from './day-content'
 
-export type StintOption = 'running' | 'paused' | 'none'
+/** `almostUp` runs out 10 seconds after `now`; `timeUp` ran out 2 minutes before it. */
+export type StintOption = 'running' | 'paused' | 'none' | 'noTimecap' | 'firstMinute' | 'timeUp' | 'almostUp'
 
 export interface BuildOptions {
   /** Which live Stint the fixture holds today. Defaults to a running one. */
   readonly stint?: StintOption
 }
 
-/** How long the fixture's live Stint has been going, in real minutes. */
-const STINT_ELAPSED_MIN = 25
+/** How long the fixture's live Stint has been going, in real milliseconds. */
+const STINT_ELAPSED_MS: Readonly<Record<Exclude<StintOption, 'none'>, number>> = {
+  running: 25 * 60_000,
+  paused: 25 * 60_000,
+  noTimecap: 25 * 60_000,
+  firstMinute: 20_000,
+  timeUp: 52 * 60_000,
+  almostUp: 49 * 60_000 + 50_000,
+}
 /** Time already spent paused in the paused variant. */
 const STINT_PAUSED_MS = 3 * 60_000
 const STINT_PLANNED_MIN = 50
@@ -211,6 +219,7 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
   ]
 
   const paused = stintOption === 'paused'
+  const startedAt = new Date(now.getTime() - (stintOption === 'none' ? 0 : STINT_ELAPSED_MS[stintOption]))
   const live: readonly Item[] =
     stintOption === 'none'
       ? []
@@ -222,29 +231,32 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
             projectId: 'proj-product',
             placement: { kind: 'day', date: today },
             title: 'Draft the onboarding copy',
-            startMin: Math.max(0, minutesOfDay(now) - STINT_ELAPSED_MIN),
+            startMin: toDateKey(startedAt) === today ? minutesOfDay(startedAt) : 0,
             endMin: null,
             focusedMin: 0,
             status: paused ? 'paused' : 'running',
             notes: null,
           },
-          ...stintTasks(
-            RUNNING_STINT_ID,
-            [
-              { text: 'Outline the three screens', done: true },
-              { text: 'Write the empty state text', done: false },
-              { text: 'Check the tone with a teammate', done: false },
-            ],
-            'proj-product',
-          ),
+          // A Stint in its first minute holds nothing, so stopping it discards it.
+          ...(stintOption === 'firstMinute'
+            ? []
+            : stintTasks(
+                RUNNING_STINT_ID,
+                [
+                  { text: 'Outline the three screens', done: true },
+                  { text: 'Write the empty state text', done: false },
+                  { text: 'Check the tone with a teammate', done: false },
+                ],
+                'proj-product',
+              )),
         ]
   const clock: StintClock | null =
     stintOption === 'none'
       ? null
       : {
           stintId: RUNNING_STINT_ID,
-          plannedMin: STINT_PLANNED_MIN,
-          startedAt: new Date(now.getTime() - STINT_ELAPSED_MIN * 60_000).toISOString(),
+          plannedMin: stintOption === 'noTimecap' ? null : STINT_PLANNED_MIN,
+          startedAt: startedAt.toISOString(),
           pausedAt: paused ? now.toISOString() : null,
           pausedMs: paused ? STINT_PAUSED_MS : 0,
           timeUpAt: null,

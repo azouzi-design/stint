@@ -75,6 +75,21 @@ export const runningStint: Scenario = (now) => buildFixtures(now, { stint: 'runn
 /** The default week with the same Stint paused. */
 export const pausedStint: Scenario = (now) => buildFixtures(now, { stint: 'paused' })
 
+/** The default week with no live Stint. */
+export const noStint: Scenario = (now) => buildFixtures(now, { stint: 'none' })
+
+/** The default week with a running Stint that has no timecap. */
+export const noTimecapStint: Scenario = (now) => buildFixtures(now, { stint: 'noTimecap' })
+
+/** The default week with a Stint started 20 seconds ago, with no tasks. */
+export const firstMinuteStint: Scenario = (now) => buildFixtures(now, { stint: 'firstMinute' })
+
+/** The default week with a Stint whose 50 minutes ran out 2 minutes ago. */
+export const timeUpStint: Scenario = (now) => buildFixtures(now, { stint: 'timeUp' })
+
+/** The default week with a Stint that runs out 10 seconds from `now`. */
+export const almostUpStint: Scenario = (now) => buildFixtures(now, { stint: 'almostUp' })
+
 const MORE_TASKS = [
   'Pull the themes into a table',
   'Pick three quotes for the summary',
