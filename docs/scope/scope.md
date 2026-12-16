@@ -38,7 +38,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 12 | View switcher & mini calendar | Phase 1: Clickable shell | done |
 | 13 | Create menu on the grid | Phase 1: Clickable shell | done |
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | done |
-| 15 | Stint block & Stint popup | Phase 1: Clickable shell | planned |
+| 15 | Stint block & Stint popup | Phase 1: Clickable shell | in-progress |
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | planned |
 | 17 | Stint bar | Phase 1: Clickable shell | planned |
 | 18 | Notes view | Phase 1: Clickable shell | planned |
@@ -236,16 +236,23 @@ spec [0010](../specs/0010-popup-shell-event-popup/index.md) · code in `src/feat
 - [x] Verify it: `/check verify popup shell & event popup`
 - [x] Test it: `/test popup shell & event popup`
 
-### 15. Stint block & Stint popup · needs a decision
+### 15. Stint block & Stint popup · in-progress
 How a Stint looks on the grid (finished, running in black, paused in grey, with focused time and tasks done) and its popup: name, tasks, notes, focused time, tasks count, time range.
 **Done when:** all three Stint states render like Figma and the popup edits name, tasks and notes on fixtures.
+spec [0011](../specs/0011-stint-block-stint-popup/index.md)
 
 
 
 
 
-
-- [ ] Design it (spec): `/architect stint block & stint popup`
+- [x] Design it (spec): `/architect stint block & stint popup`
+- [ ] Build it: `/develop stint block & stint popup`
+  - [ ] Stint and task data: counts, `updateStint`, `addStintTask`, `updateTask`, the delete cascade and guard, `findPopupItem`, the `stintDetails` scenario (AC-9, AC-10, AC-11, AC-15, AC-17)
+  - [ ] The three looks on the grids: tone, `(paused)`, chips, live focused time, task counts and names in week and month (AC-1 to AC-6, AC-18)
+  - [ ] The Stint popup body: `TaskCheckbox`, title, heart, tasks and add line, notes, read only facts, `Delete Stint` (AC-8 to AC-16, AC-18)
+  - [ ] Wired in the popup host and `useItemPopup`, the create flow and the flow stories, the `design.md` note (AC-7, AC-13, AC-15, AC-16, AC-18)
+- [ ] Verify it: `/check verify stint block & stint popup`
+- [ ] Test it: `/test stint block & stint popup`
 
 ### 16. Tasks, routines, processes & reminders · needs a decision
 The compact items: task with checkbox, repeat chip (`D` `W` `M`) for routines, process with percentage and its progress popup, the routine repeat popup, and the new Reminder item (message + time). Includes notes as short grid items.
@@ -481,7 +488,9 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Keyboard way to open the create menu**: a key or `Enter` on a focused day, closing the WCAG 2.1.1 gap (from spec 0009) · needs a decision
 - **Typed quick add**: `5pm Call Jon` style creation, maybe a command bar (from spec 0009) · needs a decision
 - **Repeating events, this day only**: edit, move or delete one day of a repeating event, and an end date (`skip` and `endDate` on the event) (from spec 0010) · needs a decision
-- **Undo or confirm for deleting an item**: needed before Phase 3 makes data real (from spec 0010) · needs a decision
+- **Undo or confirm for deleting an item**: needed before Phase 3 makes data real, now also `Delete Stint` and removing a Stint's task (from specs 0010 and 0011) · needs a decision
+- **Reorder a Stint's tasks**: drag them by a grip in the popup, as in the MVP, with the drag work of feature 20 (from spec 0011)
+- **Long Stint task text wraps**: an auto growing field in the Stint popup in place of the one line field, if one line proves too tight (from spec 0011)
 
 ## Legend
 
