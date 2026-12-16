@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DAY_HEIGHT, GRID, minuteToY, rem, snapDown, yToMinute } from './time-grid'
+import { DAY_HEIGHT, GRID, minuteToY, rem, snapDown, yToMinute, showsBlockChips } from './time-grid'
 
 describe('time grid geometry', () => {
   it('puts an hour at 88 px', () => {
@@ -39,5 +39,12 @@ describe('time grid geometry', () => {
     expect(px('gutter')).toBe(GRID.gutter)
     expect(px('header')).toBe(GRID.header)
     expect(px('row')).toBe(GRID.row)
+  })
+})
+
+describe('showsBlockChips', () => {
+  it('needs 48 px', () => {
+    expect(showsBlockChips(47.9)).toBe(false)
+    expect(showsBlockChips(48)).toBe(true)
   })
 })

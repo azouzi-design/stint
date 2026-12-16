@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { step, useMinuteNow, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
-import { liveEndMin, startMinOf, useItemsInRange, useProjects, useStint, useToday, type LiveStint } from '@/data'
+import {
+  focusedMinutes,
+  liveEndMin,
+  startMinOf,
+  useItemsInRange,
+  useProjects,
+  useStint,
+  useStintTaskCounts,
+  useToday,
+  type LiveStint,
+  type TaskCounts,
+} from '@/data'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import type { AnchorGetter } from '@/lib/item-anchor'
 import { eachDateKey, type DateKey } from '@/lib/dates'
@@ -37,15 +48,24 @@ type FocusIntent = { readonly edge: 'first' | 'last'; readonly top: number } | '
 
 function noop(): void {}
 
+const NO_COUNTS: Readonly<Record<string, TaskCounts>> = Object.freeze({})
+
 /** The live Stint's column wrapper: the only one that reads the minute clock. */
 function LiveColumn(
-  props: Omit<React.ComponentProps<typeof DayColumn>, 'liveEndMin'> & {
+  props: Omit<React.ComponentProps<typeof DayColumn>, 'liveEndMin' | 'liveFocusedMin' | 'livePlannedMin'> & {
     readonly live: LiveStint
   },
 ) {
   const now = useMinuteNow()
   const { live, ...rest } = props
-  return <DayColumn {...rest} liveEndMin={liveEndMin(live.item, live.clock, now)} />
+  return (
+    <DayColumn
+      {...rest}
+      liveEndMin={liveEndMin(live.item, live.clock, now)}
+      liveFocusedMin={focusedMinutes(live.clock, now)}
+      livePlannedMin={live.clock.plannedMin}
+    />
+  )
 }
 
 /** The week view: seven day columns on a 24 hour grid, items at their time, a now line, one Tab stop with arrow keys inside. */
@@ -59,6 +79,24 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
   const itemsByDate = useItemsInRange(from, to)
   const dates = useMemo(() => eachDateKey(from, to), [from, to])
   const projectMap = useMemo(() => new Map(projects.map((project) => [project.id, project])), [projects])
+
+  const taskCounts = useStintTaskCounts()
+  // One plain record per day holding only its own Stints, so a minute tick leaves the other columns memoized.
+  const countsByDate = useMemo(
+    () =>
+      new Map(
+        dates.map((date) => [
+          date,
+          Object.fromEntries(
+            (itemsByDate.get(date) ?? []).flatMap((item) => {
+              const counts = item.type === 'stint' ? taskCounts.get(item.id) : undefined
+              return counts === undefined ? [] : [[item.id, counts] as const]
+            }),
+          ),
+        ]),
+      ),
+    [dates, itemsByDate, taskCounts],
+  )
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -309,12 +347,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
                 items: itemsByDate.get(date) ?? [],
                 projects: projectMap,
                 liveId: date === liveDate && live !== undefined ? live.item.id : null,
-                liveStatus:
-                  date === liveDate && live !== undefined
-                    ? live.item.status === 'paused'
-                      ? 'paused'
-                      : 'running'
-                    : undefined,
+                stintCounts: countsByDate.get(date) ?? NO_COUNTS,
                 selectedId: selected?.date === date ? selected.id : null,
                 entryId: entry?.date === date ? (entry.id ?? COLUMN_ENTRY) : null,
                 maxLevel,
@@ -324,7 +357,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
               return date === liveDate && live !== undefined ? (
                 <LiveColumn key={date} {...common} live={live} />
               ) : (
-                <DayColumn key={date} {...common} liveEndMin={0} />
+                <DayColumn key={date} {...common} liveEndMin={0} liveFocusedMin={undefined} livePlannedMin={null} />
               )
             })}
           </div>

@@ -15,6 +15,7 @@ import {
   emptyWeek,
   fullMonth,
   noProjects,
+  pausedStint,
   runningStint,
 } from "@/data/fixtures/scenarios";
 import { createItem } from "@/data";
@@ -515,5 +516,35 @@ export const RevealsIntoMore: Story = {
     await expect(cell("2026-12-10").querySelector("[data-more]")).not.toBeNull();
     await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
     await expect(args.onRevealed).toHaveBeenCalledTimes(1);
+  },
+};
+
+const liveRow = () =>
+  document.querySelector<HTMLElement>(
+    '[data-day="2026-12-16"] [data-item="stint-running"]',
+  ) as HTMLElement;
+
+/** Spec 0011 AC-4, AC-6: the running Stint's row is black, and its name leaves out the focused time. */
+export const RunningStintRow: Story = {
+  loaders: [bootScenario(runningStint, "?view=month")],
+  play: async () => {
+    await waitFor(() => expect(liveRow()).not.toBeNull());
+    await expect(liveRow()).toHaveClass("bg-inverse");
+    await expect(liveRow()).toHaveAccessibleName(
+      "Stint, Draft the onboarding copy, from 10:05, running, 1 of 3 tasks done, Product",
+    );
+  },
+};
+
+/** Spec 0011 AC-4: the paused Stint's row is gray with `(paused)` before its name. */
+export const PausedStintRow: Story = {
+  loaders: [bootScenario(pausedStint, "?view=month")],
+  play: async () => {
+    await waitFor(() => expect(liveRow()).not.toBeNull());
+    await expect(liveRow()).toHaveClass("bg-muted");
+    await expect(liveRow()).toHaveTextContent(
+      "(paused) Draft the onboarding copy",
+    );
+    await expect(liveRow()).toHaveAccessibleName(/from 10:05, paused, /);
   },
 };

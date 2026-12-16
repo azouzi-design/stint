@@ -9,7 +9,7 @@ import {
   useScope,
   useVisibleRange,
 } from '@/app'
-import { useItemsInRange, useProjects, useStint, useToday, type Item } from '@/data'
+import { useItemsInRange, useProjects, useStintTaskCounts, useToday, type Item } from '@/data'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import type { AnchorGetter } from '@/lib/item-anchor'
 import { minutesOfDay, monthGridWeeks, monthKeyOf, type DateKey } from '@/lib/dates'
@@ -58,7 +58,7 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
   const today = useToday()
   const navigations = useNavigationCount()
   const projects = useProjects()
-  const live = useStint()
+  const stintCounts = useStintTaskCounts()
   const overlayOpen = useOverlayOpen()
   const readNow = useReadNow()
 
@@ -229,9 +229,6 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
     [openPopover, overlayOpen, selection],
   )
 
-  const liveId = live?.item.id ?? null
-  const liveStatus = live === undefined ? undefined : live.item.status === 'paused' ? 'paused' : 'running'
-
   return (
     <div className="absolute inset-0">
       <div
@@ -261,8 +258,7 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
                   open={day === openDay}
                   selectedId={selection?.date === day ? selection.id : null}
                   projects={projectMap}
-                  liveId={liveId}
-                  liveStatus={liveStatus}
+                  stintCounts={stintCounts}
                   onSelect={select}
                   onEmptyClick={handleEmptyClick}
                   onToggleMore={toggleMore}

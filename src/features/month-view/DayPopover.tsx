@@ -1,6 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { startMinOf, type Item, type Project } from '@/data'
-import type { LiveState } from '@/lib/calendar-item'
+import { startMinOf, type Item, type Project, type TaskCounts } from '@/data'
 import { formatMinutes, type DateKey } from '@/lib/dates'
 import { ItemRow } from './ItemRow'
 
@@ -10,13 +9,12 @@ export type DayPopoverProps = {
   readonly items: readonly Item[]
   readonly projects: ReadonlyMap<string, Project>
   readonly selectedId: string | null
-  readonly liveId: string | null
-  readonly liveStatus: LiveState
+  readonly stintCounts: ReadonlyMap<string, TaskCounts>
   readonly onSelect: (date: DateKey, id: string, button: HTMLButtonElement) => void
 }
 
 /** The content of the day popover: every item of the day with its start time, or a plain message for an empty day. */
-export function DayPopover({ date, items, projects, selectedId, liveId, liveStatus, onSelect }: DayPopoverProps) {
+export function DayPopover({ date, items, projects, selectedId, stintCounts, onSelect }: DayPopoverProps) {
   if (items.length === 0) {
     return <p className="px-10 py-8 text-13 text-foreground-tertiary">Nothing on this day</p>
   }
@@ -50,8 +48,7 @@ export function DayPopover({ date, items, projects, selectedId, liveId, liveStat
                 date={date}
                 projects={projects}
                 selected={selectedId === item.id}
-                liveId={liveId}
-                liveStatus={liveStatus}
+                stintCounts={stintCounts}
                 tabIndex={index === 0 ? 0 : -1}
                 onSelect={onSelect}
               />

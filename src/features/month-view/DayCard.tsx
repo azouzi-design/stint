@@ -1,6 +1,5 @@
 import { memo, useCallback, type MouseEvent } from 'react'
-import type { Item, Project } from '@/data'
-import type { LiveState } from '@/lib/calendar-item'
+import type { Item, Project, TaskCounts } from '@/data'
 import { dayFullLabel, dayOfMonth, type DateKey } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { Calendar1Icon } from '@/ui/icons/Calendar1Icon'
@@ -26,8 +25,7 @@ export type DayCardProps = {
   readonly open: boolean
   readonly selectedId: string | null
   readonly projects: ReadonlyMap<string, Project>
-  readonly liveId: string | null
-  readonly liveStatus: LiveState
+  readonly stintCounts: ReadonlyMap<string, TaskCounts>
   readonly onSelect: (date: DateKey, id: string, button: HTMLButtonElement) => void
   readonly onEmptyClick: (date: DateKey, point: { readonly x: number; readonly y: number }) => void
   readonly onToggleMore: (date: DateKey) => void
@@ -45,8 +43,7 @@ export const DayCard = memo(function DayCard({
   open,
   selectedId,
   projects,
-  liveId,
-  liveStatus,
+  stintCounts,
   onSelect,
   onEmptyClick,
   onToggleMore,
@@ -101,8 +98,7 @@ export const DayCard = memo(function DayCard({
               date={date}
               projects={projects}
               selected={selectedId === item.id}
-              liveId={liveId}
-              liveStatus={liveStatus}
+              stintCounts={stintCounts}
               tabIndex={-1}
               onSelect={onSelect}
             />
@@ -146,8 +142,7 @@ export const DayCard = memo(function DayCard({
           items={items}
           projects={projects}
           selectedId={selectedId}
-          liveId={liveId}
-          liveStatus={liveStatus}
+          stintCounts={stintCounts}
           onSelect={onSelect}
         />
       ) : undefined}

@@ -4,6 +4,9 @@ import { cn } from '@/lib/utils'
 /** The fill of a calendar item: a project color, or `muted` for no project. */
 export type CalendarTint = 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'pink' | 'muted'
 
+/** The state of a Stint: `running` is black and `paused` gray, whatever the tint. */
+export type CalendarTone = 'default' | 'running' | 'paused'
+
 // Written out in full so Tailwind sees every class.
 const TINT_CLASS: Readonly<Record<CalendarTint, string>> = {
   red: 'bg-project-red-tint',
@@ -24,40 +27,96 @@ export type CalendarItemProps = Omit<ComponentProps<'button'>, 'title' | 'childr
   /** Shows `untitled` in the tertiary color. */
   readonly isUntitled?: boolean
   readonly tint: CalendarTint
+  /** Overrides the tint; defaults to `default`. */
+  readonly tone?: CalendarTone
+  /** Words before the title, such as `(paused) `. */
+  readonly titlePrefix?: string
   readonly selected?: boolean
 }
 
 const BASE =
   'relative block w-full overflow-hidden rounded-4 text-left text-13 text-foreground outline-hidden focus-visible:shadow-focus'
 
-function TitleLine({ icon, title, isUntitled }: Pick<CalendarItemProps, 'icon' | 'title' | 'isUntitled'>) {
+/** The fill, text color and selected ring of an item. */
+function surfaceClass(tone: CalendarTone, tint: CalendarTint, selected: boolean | undefined): string {
+  const ring = selected === true && 'inset-ring-1'
+  switch (tone) {
+    case 'default':
+      return cn(TINT_CLASS[tint], ring, 'inset-ring-foreground')
+    case 'running':
+      return cn('bg-inverse text-inverse-foreground', ring, 'inset-ring-inverse-foreground')
+    case 'paused':
+      return cn('bg-muted text-foreground-tertiary', ring, 'inset-ring-foreground')
+    default: {
+      const unreachable: never = tone
+      return unreachable
+    }
+  }
+}
+
+function TitleLine({
+  icon,
+  title,
+  isUntitled,
+  tone = 'default',
+  titlePrefix,
+  untitledClass = 'text-foreground-tertiary',
+}: Pick<CalendarItemProps, 'icon' | 'title' | 'isUntitled' | 'tone' | 'titlePrefix'> & {
+  readonly untitledClass?: string
+}) {
   return (
-    <span className="flex h-14 min-w-0 items-center gap-4">
-      <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-icon *:size-full">
+    <span className="flex h-14 min-w-0 shrink-0 items-center gap-4">
+      <span
+        aria-hidden
+        className={cn(
+          'flex size-14 shrink-0 items-center justify-center *:size-full',
+          tone === 'running' ? 'text-inverse-foreground' : 'text-icon',
+        )}
+      >
         {icon}
       </span>
-      <span className={cn('min-w-0 flex-1 truncate leading-14', isUntitled === true && 'text-foreground-tertiary')}>
+      <span
+        className={cn(
+          'min-w-0 flex-1 truncate leading-14',
+          isUntitled === true && tone === 'default' && untitledClass,
+        )}
+      >
+        {titlePrefix}
         {isUntitled === true ? 'untitled' : title}
       </span>
     </span>
   )
 }
 
-/** A calendar item as a block: as tall as its length, the title line at the top. */
-export function CalendarBlock({ icon, title, isUntitled, tint, selected, className, ...props }: CalendarItemProps) {
+/** A calendar item as a block: as tall as its length, the title line at the top and any chips at the bottom left. */
+export function CalendarBlock({
+  icon,
+  title,
+  isUntitled,
+  tint,
+  tone = 'default',
+  titlePrefix,
+  selected,
+  chips,
+  className,
+  ...props
+}: CalendarItemProps & { readonly chips?: ReactNode }) {
   return (
     <button
       type="button"
       {...props}
-      className={cn(
-        BASE,
-        'h-full px-4 pt-3',
-        TINT_CLASS[tint],
-        selected === true && 'inset-ring-1 inset-ring-foreground',
-        className,
-      )}
+      className={cn(BASE, 'flex h-full flex-col items-stretch justify-start px-4 pt-3', surfaceClass(tone, tint, selected), className)}
     >
-      <TitleLine icon={icon} title={title} isUntitled={isUntitled} />
+      <TitleLine
+        icon={icon}
+        title={title}
+        isUntitled={isUntitled}
+        tone={tone}
+        titlePrefix={titlePrefix}
+        // The tertiary gray is below 4.5:1 on a project tint, so a tinted block steps one shade darker.
+        untitledClass={tint === 'muted' ? undefined : 'text-foreground-secondary'}
+      />
+      {chips !== undefined && <span className="absolute bottom-4 left-4 flex gap-2">{chips}</span>}
     </button>
   )
 }
@@ -73,6 +132,8 @@ export function CalendarRow({
   title,
   isUntitled,
   tint,
+  tone = 'default',
+  titlePrefix,
   selected,
   bodyLine,
   className,
@@ -86,12 +147,11 @@ export function CalendarRow({
         BASE,
         'h-full px-4',
         bodyLine === undefined ? 'flex items-center' : 'pt-3',
-        TINT_CLASS[tint],
-        selected === true && 'inset-ring-1 inset-ring-foreground',
+        surfaceClass(tone, tint, selected),
         className,
       )}
     >
-      <TitleLine icon={icon} title={title} isUntitled={isUntitled} />
+      <TitleLine icon={icon} title={title} isUntitled={isUntitled} tone={tone} titlePrefix={titlePrefix} />
       {bodyLine !== undefined && (
         <span className="mt-2 block truncate pl-18 text-12 leading-14 text-foreground-tertiary">{bodyLine}</span>
       )}

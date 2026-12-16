@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Item, Project } from '@/data'
+import type { Item, Project, StintItem } from '@/data'
 import { richText } from '@/lib/rich-text'
-import { calendarItemView, itemAccessibleName, tintOf } from './calendar-item'
+import { calendarItemView, itemAccessibleName, stintFacts, tintOf } from './calendar-item'
 
 const DAY = { kind: 'day', date: '2026-12-14' } as const
 const base = { id: 'a', order: 0, projectId: null } as const
@@ -88,8 +88,76 @@ describe('itemAccessibleName (AC-12)', () => {
     for (const item of [event, stint, task, routine, process, reminder, note]) {
       for (const blank of ['', '   ']) {
         const unnamed: Item = 'text' in item ? { ...item, text: blank } : { ...item, title: blank }
-        expect(itemAccessibleName(unnamed, undefined, undefined).split(', ')[1]).toBe('untitled')
+        expect(itemAccessibleName(unnamed, undefined).split(', ')[1]).toBe('untitled')
       }
     }
+  })
+})
+
+const block = stint as StintItem
+const finished: StintItem = { ...block, title: 'Write the research brief', endMin: 590, focusedMin: 47 }
+const running: StintItem = { ...block, startMin: 605, endMin: null, focusedMin: 0, status: 'running' }
+const paused: StintItem = { ...running, status: 'paused' }
+
+describe('stintFacts', () => {
+  it('reads a finished Stint: its focused time and tasks', () => {
+    expect(stintFacts(finished, { done: 1, total: 3 })).toEqual({
+      tone: 'default',
+      focusedLabel: '47m',
+      focusedSpoken: '47m focused',
+      tasksLabel: '1/3',
+      tasksSpoken: '1 of 3 tasks done',
+    })
+  })
+
+  it('leaves out a zero focused time and an empty task list', () => {
+    expect(stintFacts({ ...finished, focusedMin: 0 }, { done: 0, total: 0 })).toEqual({
+      tone: 'default',
+      focusedLabel: undefined,
+      focusedSpoken: undefined,
+      tasksLabel: undefined,
+      tasksSpoken: undefined,
+    })
+    expect(stintFacts(finished, undefined).tasksLabel).toBeUndefined()
+  })
+
+  it('shows the live time beside the timecap, or alone without one', () => {
+    expect(stintFacts(running, undefined, { focusedMin: 22, plannedMin: 50 })).toMatchObject({
+      tone: 'running',
+      focusedLabel: '22m/50m',
+      focusedSpoken: '22m of 50m focused',
+    })
+    expect(stintFacts(paused, undefined, { focusedMin: 0, plannedMin: null })).toMatchObject({
+      tone: 'paused',
+      focusedLabel: '0m',
+      focusedSpoken: '0m focused',
+    })
+  })
+
+  it('gives a live Stint with no clock a tone but no focused time', () => {
+    expect(stintFacts(running, { done: 1, total: 2 })).toMatchObject({ tone: 'running', focusedLabel: undefined, tasksLabel: '1/2' })
+  })
+})
+
+describe('a Stint accessible name (spec 0011 AC-6)', () => {
+  it('reads a finished Stint in order', () => {
+    expect(itemAccessibleName(finished, 'Research', stintFacts(finished, { done: 1, total: 3 }))).toBe(
+      'Stint, Write the research brief, 09:00 to 09:50, 47m focused, 1 of 3 tasks done, Research',
+    )
+  })
+
+  it('reads a planned block with nothing to report', () => {
+    const planned = { ...block, endMin: 600, focusedMin: 0 }
+    expect(itemAccessibleName(planned, undefined, stintFacts(planned, undefined))).toBe('Stint, untitled, 09:00 to 10:00')
+  })
+
+  it('reads the live Stint with its state, and without the focused time when there is none', () => {
+    const facts = stintFacts(running, { done: 1, total: 2 }, { focusedMin: 22, plannedMin: 50 })
+    expect(itemAccessibleName(running, undefined, facts)).toBe(
+      'Stint, untitled, from 10:05, running, 22m of 50m focused, 1 of 2 tasks done',
+    )
+    expect(itemAccessibleName(paused, undefined, stintFacts(paused, { done: 1, total: 2 }))).toBe(
+      'Stint, untitled, from 10:05, paused, 1 of 2 tasks done',
+    )
   })
 })

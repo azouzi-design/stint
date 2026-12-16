@@ -1,9 +1,14 @@
 import { memo, useCallback, useMemo, type MouseEvent } from 'react'
-import type { Item, Project } from '@/data'
-import { calendarItemView, itemAccessibleName } from '@/lib/calendar-item'
+import type { Item, Project, TaskCounts } from '@/data'
+import { calendarItemView, itemAccessibleName, stintFacts, type StintFacts } from '@/lib/calendar-item'
 import { dayFullLabel, type DateKey } from '@/lib/dates'
-import { GRID, DAY_HEIGHT, rem, snapDown, yToMinute } from '@/lib/time-grid'
+import { GRID, DAY_HEIGHT, rem, showsBlockChips, snapDown, yToMinute } from '@/lib/time-grid'
 import { CalendarBlock, CalendarRow, ItemIcon } from '@/ui/calendar-item'
+import { HourglassIcon } from '@/ui/icons/HourglassIcon'
+import { SquareCheckIcon } from '@/ui/icons/SquareCheckIcon'
+import { MetaChip } from '@/ui/MetaChip'
+import { Ratio } from '@/ui/Ratio'
+import { StintMark } from '@/ui/StintMark'
 import { layoutDay, layoutEntries } from './layout'
 
 export type DayColumnProps = {
@@ -11,10 +16,14 @@ export type DayColumnProps = {
   /** The day's items in day order. */
   readonly items: readonly Item[]
   readonly projects: ReadonlyMap<string, Project>
-  /** The live Stint on this day: its id, the minute its block is drawn to, and whether it is running or paused. */
+  /** The live Stint on this day: its id and the minute its block is drawn to. */
   readonly liveId: string | null
   readonly liveEndMin: number
-  readonly liveStatus: 'running' | 'paused' | undefined
+  /** The live Stint's focused minutes now, and its timecap (null with none). */
+  readonly liveFocusedMin: number | undefined
+  readonly livePlannedMin: number | null
+  /** The task counts of this day's Stints, by id. */
+  readonly stintCounts: Readonly<Record<string, TaskCounts>>
   readonly selectedId: string | null
   /** The id of this column's Tab stop; `COLUMN_ENTRY` when it is the empty column itself. */
   readonly entryId: string | null
@@ -26,6 +35,26 @@ export type DayColumnProps = {
 /** The entry id of an empty column. */
 export const COLUMN_ENTRY = '\0column'
 
+/** The focused time and tasks chips at the bottom of a Stint block; undefined when there is neither. */
+function stintChips({ tone, focusedLabel, tasksLabel }: StintFacts) {
+  if (focusedLabel === undefined && tasksLabel === undefined) return undefined
+  const chipTone = tone === 'running' ? 'inverse' : 'default'
+  return (
+    <>
+      {focusedLabel !== undefined && (
+        <MetaChip tone={chipTone} icon={<HourglassIcon size={12} filled />}>
+          <Ratio value={focusedLabel} tone={chipTone} />
+        </MetaChip>
+      )}
+      {tasksLabel !== undefined && (
+        <MetaChip tone={chipTone} icon={<SquareCheckIcon size={12} />}>
+          <Ratio value={tasksLabel} tone={chipTone} />
+        </MetaChip>
+      )}
+    </>
+  )
+}
+
 /** The body of one day: its items placed by the layout, and the click that reports an empty spot. */
 export const DayColumn = memo(function DayColumn({
   date,
@@ -33,7 +62,9 @@ export const DayColumn = memo(function DayColumn({
   projects,
   liveId,
   liveEndMin,
-  liveStatus,
+  liveFocusedMin,
+  livePlannedMin,
+  stintCounts,
   selectedId,
   entryId,
   maxLevel,
@@ -78,15 +109,32 @@ export const DayColumn = memo(function DayColumn({
           const view = calendarItemView(item, projects)
           const project = item.projectId === null ? undefined : projects.get(item.projectId)
           const projectName = project === undefined || project.deleted ? undefined : project.name
-          const live = item.id === liveId ? liveStatus : undefined
+          const facts =
+            item.type === 'stint'
+              ? stintFacts(
+                  item,
+                  stintCounts[item.id],
+                  item.id === liveId && liveFocusedMin !== undefined
+                    ? { focusedMin: liveFocusedMin, plannedMin: livePlannedMin }
+                    : undefined,
+                )
+              : undefined
           const common = {
-            icon: <ItemIcon icon={view.icon} />,
+            // Figma draws a finished Stint's mark darker than the other item icons.
+            icon:
+              facts?.tone === 'default' ? (
+                <StintMark size={14} className="text-foreground-secondary" />
+              ) : (
+                <ItemIcon icon={view.icon} />
+              ),
+            tone: facts?.tone,
+            titlePrefix: facts?.tone === 'paused' ? '(paused) ' : undefined,
             title: view.title,
             isUntitled: view.isUntitled,
             tint: view.tint,
             selected: selectedId === item.id,
             tabIndex: entryId === item.id ? 0 : -1,
-            'aria-label': itemAccessibleName(item, projectName, live),
+            'aria-label': itemAccessibleName(item, projectName, facts),
             'aria-current': selectedId === item.id ? ('true' as const) : undefined,
             'data-item': item.id,
             onClick: (event: MouseEvent<HTMLButtonElement>) => onSelect(date, item.id, event.currentTarget),
@@ -104,7 +152,10 @@ export const DayColumn = memo(function DayColumn({
               }}
             >
               {view.kind === 'block' ? (
-                <CalendarBlock {...common} />
+                <CalendarBlock
+                  {...common}
+                  chips={facts !== undefined && showsBlockChips(box.height) ? stintChips(facts) : undefined}
+                />
               ) : (
                 <CalendarRow {...common} bodyLine={view.bodyLine} />
               )}

@@ -36,6 +36,14 @@ export function snapDown(minute: Minutes, step: number): Minutes {
   return Math.floor(minute / step) * step
 }
 
+/** The shortest block that shows its chips: the title line, the chips and their padding. */
+const CHIPS_MIN_HEIGHT = 48
+
+/** Whether a block this tall (in design pixels) has room for its chips. */
+export function showsBlockChips(height: number): boolean {
+  return height >= CHIPS_MIN_HEIGHT
+}
+
 /** Design pixels to a rem string at the 14 px root. */
 export function rem(px: number): string {
   return `${px / 14}rem`

@@ -1,7 +1,7 @@
-import { itemTypeLabel, startMinOf, type Item, type Project } from '@/data'
-import { formatMinutes } from '@/lib/dates'
+import { itemTypeLabel, startMinOf, type Item, type Project, type StintItem, type TaskCounts } from '@/data'
+import { formatLength, formatMinutes } from '@/lib/dates'
 import { richTextToPlain } from '@/lib/rich-text'
-import type { CalendarTint } from '@/ui/calendar-item'
+import type { CalendarTint, CalendarTone } from '@/ui/calendar-item'
 
 /** Which icon a calendar item shows; the grid maps each key to a component. */
 export type ItemIconKey =
@@ -112,15 +112,70 @@ export function calendarItemView(item: Item, projects: ReadonlyMap<string, Proje
   }
 }
 
-/** What a live Stint is doing, for its accessible name. */
-export type LiveState = 'running' | 'paused' | undefined
+/** The live timer's numbers for a running or paused Stint. */
+export interface LiveFocus {
+  readonly focusedMin: number
+  /** Null with no timecap. */
+  readonly plannedMin: number | null
+}
+
+/** How a Stint looks and what its focused time and tasks read as; a part is undefined when it does not apply. */
+export interface StintFacts {
+  readonly tone: CalendarTone
+  readonly focusedLabel: string | undefined
+  readonly focusedSpoken: string | undefined
+  readonly tasksLabel: string | undefined
+  readonly tasksSpoken: string | undefined
+}
+
+function toneOf(status: StintItem['status']): CalendarTone {
+  switch (status) {
+    case 'finished':
+      return 'default'
+    case 'running':
+      return 'running'
+    case 'paused':
+      return 'paused'
+    default: {
+      const unreachable: never = status
+      return unreachable
+    }
+  }
+}
+
+function focusedTexts(item: StintItem, live: LiveFocus | undefined): Pick<StintFacts, 'focusedLabel' | 'focusedSpoken'> {
+  if (item.status === 'finished') {
+    if (item.focusedMin <= 0) return { focusedLabel: undefined, focusedSpoken: undefined }
+    const focused = formatLength(item.focusedMin)
+    return { focusedLabel: focused, focusedSpoken: `${focused} focused` }
+  }
+  if (live === undefined) return { focusedLabel: undefined, focusedSpoken: undefined }
+  const focused = formatLength(live.focusedMin)
+  if (live.plannedMin === null) return { focusedLabel: focused, focusedSpoken: `${focused} focused` }
+  const planned = formatLength(live.plannedMin)
+  return { focusedLabel: `${focused}/${planned}`, focusedSpoken: `${focused} of ${planned} focused` }
+}
+
+/** The one producer of a Stint's labels, for its block, month row, accessible name and popup. `live` only counts while it is not finished. */
+export function stintFacts(item: StintItem, counts: TaskCounts | undefined, live?: LiveFocus): StintFacts {
+  const tasks = counts === undefined || counts.total === 0 ? undefined : counts
+  return {
+    tone: toneOf(item.status),
+    ...focusedTexts(item, live),
+    tasksLabel: tasks === undefined ? undefined : `${tasks.done}/${tasks.total}`,
+    tasksSpoken: tasks === undefined ? undefined : `${tasks.done} of ${tasks.total} tasks done`,
+  }
+}
 
 function joined(parts: readonly (string | false | null | undefined)[]): string {
   return parts.filter((part): part is string => typeof part === 'string' && part !== '').join(', ')
 }
 
-/** The name a screen reader hears for an item: type, title, time, state and project, parts left out when they do not apply. */
-export function itemAccessibleName(item: Item, projectName: string | undefined, live: LiveState): string {
+/**
+ * The name a screen reader hears for an item: type, title, time, state and project, parts left out when they do not
+ * apply. A Stint also says its focused time and tasks, from its `stintFacts`.
+ */
+export function itemAccessibleName(item: Item, projectName: string | undefined, stint?: StintFacts): string {
   const type = itemTypeLabel(item.type)
   const project = projectName
   const start = startMinOf(item)
@@ -134,10 +189,18 @@ export function itemAccessibleName(item: Item, projectName: string | undefined, 
         project,
       ])
     case 'stint': {
-      const title = spokenTitle(item.title)
-      if (item.endMin === null)
-        return joined([type, title, `from ${formatMinutes(item.startMin)}`, live ?? item.status, project])
-      return joined([type, title, `${formatMinutes(item.startMin)} to ${formatMinutes(item.endMin)}`, project])
+      const live = item.endMin === null
+      return joined([
+        type,
+        spokenTitle(item.title),
+        item.endMin === null
+          ? `from ${formatMinutes(item.startMin)}`
+          : `${formatMinutes(item.startMin)} to ${formatMinutes(item.endMin)}`,
+        live && item.status,
+        stint?.focusedSpoken,
+        stint?.tasksSpoken,
+        project,
+      ])
     }
     case 'task':
       return joined([type, spokenTitle(item.text), time, item.done && 'done', project])
