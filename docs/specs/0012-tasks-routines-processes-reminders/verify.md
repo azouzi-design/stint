@@ -6,7 +6,7 @@ _The app runs on fixtures and nothing is saved past a reload._
 - [ ] Click a task's checkbox on the week grid → checked and struck through; nothing is selected, no popup or create menu opens → AC-1
 - [ ] Click today's `Morning stretch` checkbox → only today's copy is checked; uncheck it → only that copy opens again → AC-2
 - [ ] Look for `Weekly review` (Friday) → `W` chip then a bell; a daily routine shows `D` and no bell; `Pay the rent` shows `M` → AC-2, AC-4
-- [ ] Find a process → percentage chip and `loader`; `Set up the home office` (100) → `circle-check`, struck text, `100%` → AC-3, row struck through source
+- [ ] Find a process → percentage chip and `loader`; `Set up the home office` (100) → `circle-check`, struck text, `100%` → AC-3
 - [ ] Find a reminder → bell, message, time such as `16:00`; clear its message → `Reminder` in gray → AC-5
 - [ ] Narrow the window until a row is under 112 px → chips and time hide, the title stays; check done and gray text on each project tint → AC-6
 - [ ] With a screen reader (or the accessibility tree) read a row of each type → `Type, text, time, state, project`; check one and hear `done` at once → AC-7
