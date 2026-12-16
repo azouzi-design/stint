@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { softTextClass } from './soft-text'
 
 /** The fill of a calendar item: a project color, or `muted` for no project. */
 export type CalendarTint = 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'pink' | 'muted'
@@ -61,11 +62,16 @@ function TitleLine({
   tone = 'default',
   titlePrefix,
   untitledClass = 'text-foreground-tertiary',
+  doneClass,
+  className,
 }: Pick<CalendarItemProps, 'icon' | 'title' | 'isUntitled' | 'tone' | 'titlePrefix'> & {
   readonly untitledClass?: string
+  /** Set for a done item: its struck through look. */
+  readonly doneClass?: string
+  readonly className?: string
 }) {
   return (
-    <span className="flex h-14 min-w-0 shrink-0 items-center gap-4">
+    <span className={cn('flex h-14 min-w-0 shrink-0 items-center gap-4', className)}>
       <span
         aria-hidden
         className={cn(
@@ -79,10 +85,12 @@ function TitleLine({
         className={cn(
           'min-w-0 flex-1 truncate leading-14',
           isUntitled === true && tone === 'default' && untitledClass,
+          doneClass,
         )}
       >
         {titlePrefix}
-        {isUntitled === true ? 'untitled' : title}
+        {/* A blank item may bring its own words (a reminder says `Reminder`). */}
+        {isUntitled === true && title.trim() === '' ? 'untitled' : title}
       </span>
     </span>
   )
@@ -124,6 +132,12 @@ export function CalendarBlock({
 export type CalendarRowProps = CalendarItemProps & {
   /** A note's body as one plain line under the title; makes the row a 40 tall note. */
   readonly bodyLine?: string
+  /** A check mark over the icon slot, beside the button (a control cannot sit inside one). */
+  readonly checkbox?: ReactNode
+  /** Chips or a time at the right edge, hidden under 112 px. Never read aloud: the name says it. */
+  readonly trailing?: ReactNode
+  /** Strikes the title through. */
+  readonly done?: boolean
 }
 
 /** A calendar item as a compact row: 20 tall, or 40 tall with a body line for a note. */
@@ -136,25 +150,52 @@ export function CalendarRow({
   titlePrefix,
   selected,
   bodyLine,
+  checkbox,
+  trailing,
+  done,
   className,
   ...props
 }: CalendarRowProps) {
-  return (
+  // `false` counts as none, so a caller can pass `condition && <part />`.
+  const hasCheckbox = checkbox !== undefined && checkbox !== false
+  const row = (
     <button
       type="button"
       {...props}
       className={cn(
         BASE,
-        'h-full px-4',
-        bodyLine === undefined ? 'flex items-center' : 'pt-3',
+        '@container h-full px-4',
+        bodyLine === undefined ? 'flex items-center gap-4' : 'pt-3',
         surfaceClass(tone, tint, selected),
         className,
       )}
     >
-      <TitleLine icon={icon} title={title} isUntitled={isUntitled} tone={tone} titlePrefix={titlePrefix} />
+      <TitleLine
+        // The checkbox covers the slot, which stays empty.
+        icon={hasCheckbox ? null : icon}
+        title={title}
+        isUntitled={isUntitled}
+        tone={tone}
+        titlePrefix={titlePrefix}
+        untitledClass={softTextClass(tint)}
+        doneClass={done === true ? cn('line-through', softTextClass(tint)) : undefined}
+        className={bodyLine === undefined ? 'flex-1 shrink' : undefined}
+      />
       {bodyLine !== undefined && (
         <span className="mt-2 block truncate pl-18 text-12 leading-14 text-foreground-tertiary">{bodyLine}</span>
       )}
+      {trailing !== undefined && trailing !== false && (
+        <span aria-hidden className="hidden shrink-0 items-center @row-chips:flex">
+          {trailing}
+        </span>
+      )}
     </button>
+  )
+  if (!hasCheckbox) return row
+  return (
+    <span className="relative block h-full w-full">
+      {row}
+      <span className="absolute top-1/2 left-4 flex size-14 -translate-y-1/2 items-center justify-center">{checkbox}</span>
+    </span>
   )
 }

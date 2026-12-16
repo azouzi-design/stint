@@ -1,7 +1,15 @@
-import { itemTypeLabel, startMinOf, type Item, type Project, type StintItem, type TaskCounts } from '@/data'
+import {
+  itemTypeLabel,
+  startMinOf,
+  type Item,
+  type Project,
+  type RepeatKind,
+  type StintItem,
+  type TaskCounts,
+} from '@/data'
 import { formatLength, formatMinutes } from '@/lib/dates'
 import { richTextToPlain } from '@/lib/rich-text'
-import type { CalendarTint, CalendarTone } from '@/ui/calendar-item'
+import type { CalendarTint, CalendarTone, RowChip } from '@/ui/calendar-item'
 
 /** Which icon a calendar item shows; the grid maps each key to a component. */
 export type ItemIconKey =
@@ -85,6 +93,8 @@ export function calendarItemView(item: Item, projects: ReadonlyMap<string, Proje
       return {
         icon: 'reminder',
         ...titled(item.text),
+        // A blank reminder reads `Reminder`, still in the untitled look.
+        ...(item.text.trim() === '' ? { title: 'Reminder' } : {}),
         tint,
         kind: 'row',
         bodyLine: undefined,
@@ -105,6 +115,78 @@ export function calendarItemView(item: Item, projects: ReadonlyMap<string, Proje
         kind: 'row',
         bodyLine: undefined,
       }
+    default: {
+      const unreachable: never = item
+      return unreachable
+    }
+  }
+}
+
+/** What a compact row shows besides its icon and title. */
+export interface RowFacts {
+  /** Set for a task or routine: they are the ones you check off. */
+  readonly check: 'open' | 'done' | undefined
+  /** Strikes the title through. */
+  readonly done: boolean
+  readonly chips: readonly RowChip[]
+  /** A reminder's time. */
+  readonly timeLabel: string | undefined
+  /** The state parts of the accessible name, in order. */
+  readonly spoken: readonly string[]
+}
+
+const PLAIN_ROW: RowFacts = { check: undefined, done: false, chips: [], timeLabel: undefined, spoken: [] }
+
+function repeatLetter(repeat: RepeatKind): 'D' | 'W' | 'M' {
+  switch (repeat) {
+    case 'daily':
+      return 'D'
+    case 'weekly':
+      return 'W'
+    case 'monthly':
+      return 'M'
+    default: {
+      const unreachable: never = repeat
+      return unreachable
+    }
+  }
+}
+
+function checkable(done: boolean): Pick<RowFacts, 'check' | 'done'> {
+  return { check: done ? 'done' : 'open', done }
+}
+
+const BELL: readonly RowChip[] = [{ kind: 'bell' }]
+
+/** The one producer of a row's checkbox, chips, time and spoken state, so the row and its name cannot disagree. */
+export function rowFacts(item: Item): RowFacts {
+  switch (item.type) {
+    case 'task':
+      return { ...PLAIN_ROW, ...checkable(item.done), spoken: item.done ? ['done'] : [] }
+    case 'routine':
+      return {
+        ...PLAIN_ROW,
+        ...checkable(item.done),
+        chips: [{ kind: 'repeat', letter: repeatLetter(item.repeat) }, ...(item.remind ? BELL : [])],
+        spoken: [...(item.done ? ['done'] : []), item.repeat, ...(item.remind ? ['reminder on'] : [])],
+      }
+    case 'process': {
+      const done = item.progress >= 100
+      const percent = `${item.progress}%`
+      return {
+        ...PLAIN_ROW,
+        done,
+        chips: [{ kind: 'percent', label: percent }, ...(item.remind ? BELL : [])],
+        spoken: [percent, ...(done ? ['done'] : []), ...(item.remind ? ['reminder on'] : [])],
+      }
+    }
+    case 'reminder':
+      return { ...PLAIN_ROW, timeLabel: formatMinutes(item.startMin) }
+    case 'event':
+    case 'stint':
+    case 'note':
+    case 'goal':
+      return PLAIN_ROW
     default: {
       const unreachable: never = item
       return unreachable
@@ -203,15 +285,14 @@ export function itemAccessibleName(item: Item, projectName: string | undefined, 
       ])
     }
     case 'task':
-      return joined([type, spokenTitle(item.text), time, item.done && 'done', project])
     case 'routine':
-      return joined([type, spokenTitle(item.text), time, item.done && 'done', item.repeat, project])
     case 'process':
-      return joined([type, spokenTitle(item.text), time, `${item.progress}%`, project])
+      return joined([type, spokenTitle(item.text), time, ...rowFacts(item).spoken, project])
     case 'note':
       return joined([type, spokenTitle(item.title), time, project])
     case 'reminder':
-      return joined([type, spokenTitle(item.text), time, project])
+      // A blank message is left out: the name is already `Reminder` and its time.
+      return joined([type, item.text.trim() !== '' && item.text, time, project])
     case 'goal':
       return joined([type, spokenTitle(item.text), item.done && 'done', project])
     default: {

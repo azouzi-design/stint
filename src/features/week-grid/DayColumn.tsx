@@ -1,9 +1,9 @@
 import { memo, useCallback, useMemo, type MouseEvent } from 'react'
-import type { Item, Project, TaskCounts } from '@/data'
-import { calendarItemView, itemAccessibleName, stintFacts, type StintFacts } from '@/lib/calendar-item'
+import { setRoutineDone, updateTask, type Item, type Project, type TaskCounts } from '@/data'
+import { calendarItemView, itemAccessibleName, rowFacts, stintFacts, type StintFacts } from '@/lib/calendar-item'
 import { dayFullLabel, type DateKey } from '@/lib/dates'
 import { GRID, DAY_HEIGHT, rem, showsBlockChips, snapDown, yToMinute } from '@/lib/time-grid'
-import { CalendarBlock, CalendarRow, ItemIcon } from '@/ui/calendar-item'
+import { CalendarBlock, CalendarRow, ItemIcon, RowCheckbox, RowTrailing } from '@/ui/calendar-item'
 import { HourglassIcon } from '@/ui/icons/HourglassIcon'
 import { SquareCheckIcon } from '@/ui/icons/SquareCheckIcon'
 import { MetaChip } from '@/ui/MetaChip'
@@ -139,6 +139,7 @@ export const DayColumn = memo(function DayColumn({
             'data-item': item.id,
             onClick: (event: MouseEvent<HTMLButtonElement>) => onSelect(date, item.id, event.currentTarget),
           }
+          const row = rowFacts(item)
           return (
             <li
               key={item.id}
@@ -157,7 +158,27 @@ export const DayColumn = memo(function DayColumn({
                   chips={facts !== undefined && showsBlockChips(box.height) ? stintChips(facts) : undefined}
                 />
               ) : (
-                <CalendarRow {...common} bodyLine={view.bodyLine} />
+                <CalendarRow
+                  {...common}
+                  bodyLine={view.bodyLine}
+                  done={row.done}
+                  checkbox={
+                    row.check !== undefined && (
+                      <RowCheckbox
+                        checked={row.check === 'done'}
+                        label={`Done: ${view.isUntitled ? 'untitled' : view.title}`}
+                        onCheckedChange={(done) =>
+                          item.type === 'routine' ? setRoutineDone(item.id, done) : updateTask(item.id, { done })
+                        }
+                      />
+                    )
+                  }
+                  trailing={
+                    (row.chips.length > 0 || row.timeLabel !== undefined) && (
+                      <RowTrailing chips={row.chips} timeLabel={row.timeLabel} tint={view.tint} />
+                    )
+                  }
+                />
               )}
             </li>
           )

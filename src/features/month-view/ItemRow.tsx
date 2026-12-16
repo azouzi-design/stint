@@ -1,8 +1,8 @@
 import type { MouseEvent } from 'react'
-import type { Item, Project, TaskCounts } from '@/data'
-import { calendarItemView, itemAccessibleName, stintFacts } from '@/lib/calendar-item'
+import { setRoutineDone, updateTask, type Item, type Project, type TaskCounts } from '@/data'
+import { calendarItemView, itemAccessibleName, rowFacts, stintFacts } from '@/lib/calendar-item'
 import type { DateKey } from '@/lib/dates'
-import { CalendarRow, ItemIcon } from '@/ui/calendar-item'
+import { CalendarRow, ItemIcon, RowCheckbox, RowTrailing } from '@/ui/calendar-item'
 
 export type ItemRowProps = {
   readonly item: Item
@@ -23,6 +23,7 @@ export function ItemRow({ item, date, projects, selected, stintCounts, tabIndex,
   const projectName = project === undefined || project.deleted ? undefined : project.name
   // No live numbers: month rows never read the clock, so a live Stint's name leaves its focused time out.
   const facts = item.type === 'stint' ? stintFacts(item, stintCounts.get(item.id)) : undefined
+  const row = rowFacts(item)
   return (
     <CalendarRow
       icon={<ItemIcon icon={view.icon} />}
@@ -37,6 +38,23 @@ export function ItemRow({ item, date, projects, selected, stintCounts, tabIndex,
       aria-current={selected ? 'true' : undefined}
       data-item={item.id}
       onClick={(event: MouseEvent<HTMLButtonElement>) => onSelect(date, item.id, event.currentTarget)}
+      done={row.done}
+      checkbox={
+        row.check !== undefined && (
+          <RowCheckbox
+            checked={row.check === 'done'}
+            label={`Done: ${view.isUntitled ? 'untitled' : view.title}`}
+            onCheckedChange={(done) =>
+              item.type === 'routine' ? setRoutineDone(item.id, done) : updateTask(item.id, { done })
+            }
+          />
+        )
+      }
+      trailing={
+        (row.chips.length > 0 || row.timeLabel !== undefined) && (
+          <RowTrailing chips={row.chips} timeLabel={row.timeLabel} tint={view.tint} />
+        )
+      }
     />
   )
 }

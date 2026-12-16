@@ -125,6 +125,8 @@ html {
   /* The date range panel (w-popup-calendar), Figma 2615:14324 */
   --container-popup-calendar: calc(298rem / 14);
 
+  /* Rows show their chips from 112 px wide: 104 of content inside 4 of padding each side (@row-chips) */
+  --container-row-chips: calc(104rem / 14);
   /* App shell: side panel width and the Stint bar's widest and narrowest (w-panel, w-stint-bar, min-w-stint-bar-min) */
   --container-panel: calc(360rem / 14);
   --container-stint-bar: calc(440rem / 14);

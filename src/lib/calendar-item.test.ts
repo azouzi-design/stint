@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Item, Project, StintItem } from '@/data'
 import { richText } from '@/lib/rich-text'
-import { calendarItemView, itemAccessibleName, stintFacts, tintOf } from './calendar-item'
+import { calendarItemView, itemAccessibleName, stintFacts, tintOf, rowFacts } from './calendar-item'
 
 const DAY = { kind: 'day', date: '2026-12-14' } as const
 const base = { id: 'a', order: 0, projectId: null } as const
@@ -87,6 +87,7 @@ describe('itemAccessibleName (AC-12)', () => {
   it('says untitled for every type whose title is empty or only spaces', () => {
     for (const item of [event, stint, task, routine, process, reminder, note]) {
       for (const blank of ['', '   ']) {
+        if (item.type === 'reminder') continue
         const unnamed: Item = 'text' in item ? { ...item, text: blank } : { ...item, title: blank }
         expect(itemAccessibleName(unnamed, undefined).split(', ')[1]).toBe('untitled')
       }
@@ -98,6 +99,42 @@ const block = stint as StintItem
 const finished: StintItem = { ...block, title: 'Write the research brief', endMin: 590, focusedMin: 47 }
 const running: StintItem = { ...block, startMin: 605, endMin: null, focusedMin: 0, status: 'running' }
 const paused: StintItem = { ...running, status: 'paused' }
+
+describe('rowFacts (spec 0012 AC-1 to AC-5)', () => {
+  it('gives a task a checkbox and no chips', () => {
+    expect(rowFacts(task)).toMatchObject({ check: 'open', done: false, chips: [], timeLabel: undefined })
+    expect(rowFacts({ ...task, done: true } as Item)).toMatchObject({ check: 'done', done: true, spoken: ['done'] })
+  })
+
+  it('gives a routine its repeat letter, then a bell when it reminds', () => {
+    for (const [repeat, letter] of [['daily', 'D'], ['weekly', 'W'], ['monthly', 'M']]) {
+      expect(rowFacts({ ...routine, repeat } as Item).chips).toEqual([{ kind: 'repeat', letter }])
+    }
+    expect(rowFacts({ ...routine, remind: true } as Item).chips.map((chip) => chip.kind)).toEqual(['repeat', 'bell'])
+  })
+
+  it('gives a process its percentage and no checkbox, struck through at 100', () => {
+    expect(rowFacts(process)).toMatchObject({ check: undefined, done: false, chips: [{ kind: 'percent', label: '40%' }] })
+    expect(rowFacts({ ...process, progress: 100 } as Item)).toMatchObject({ done: true, spoken: ['100%', 'done'] })
+  })
+
+  it('gives a reminder its time', () => {
+    expect(rowFacts(reminder)).toMatchObject({ timeLabel: '10:00', chips: [] })
+  })
+})
+
+describe('row names (spec 0012 AC-7)', () => {
+  it('reads each state in order', () => {
+    expect(itemAccessibleName({ ...routine, remind: true } as Item, 'Home')).toBe(
+      'Routine, Stretch, 07:30, done, daily, reminder on, Home',
+    )
+    expect(itemAccessibleName({ ...process, progress: 62, remind: true } as Item, undefined)).toBe(
+      'Process, Learn, 09:00, 62%, reminder on',
+    )
+    expect(itemAccessibleName({ ...reminder, text: '  ' } as Item, undefined)).toBe('Reminder, 10:00')
+    expect(calendarItemView({ ...reminder, text: '' } as Item, PROJECTS)).toMatchObject({ title: 'Reminder', isUntitled: true })
+  })
+})
 
 describe('stintFacts', () => {
   it('reads a finished Stint: its focused time and tasks', () => {
