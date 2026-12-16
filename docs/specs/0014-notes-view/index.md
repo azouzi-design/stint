@@ -1,7 +1,7 @@
 # 0014. The Notes view: every note in one place
 
 **Date**: 2026-12-17
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -142,15 +142,15 @@ URL: `note` is written after `panel` when not null and `panel` is `notes`; parse
 
 Facade: everything on fixtures, nothing persisted; the order builds the pure parts first so the screen is thin.
 
-1. **Pure helpers and the fixture.** `src/features/notes-view/notes-list.ts` with `groupNotesByMonth`, `noteRowLabel`, `noteDateLine`, `resolveSelectedNote`, `selectionAfterDelete` and their unit tests; the `notesArchive` scenario, satisfies **AC-2**, **AC-10**, **AC-12**
-2. **View store and URL.** `note` in the view store, `openNotes`, `selectNote`, `useSelectedNoteId`, the reset rules in `openPanel`, `togglePanel`, `closePanel`; `note` in `parseUrlState`, `toSearch`, `sameViewState` and url sync, with unit tests, satisfies **AC-5**, **AC-9**, **AC-12**
-3. **Move `MoreMenu` to `src/ui/`** with a `disabled` prop; update the item popup imports, satisfies **AC-10**
-4. **The dialog frame.** Resize `NotesOverlay` to the Figma frame, add the 18 icon, `NotesMenu` in the header, remember the opening note id, focus on close per AC-9; replace the `NotesBodyStub` lazy target with `NotesView` and delete the stub, satisfies **AC-1**, **AC-9**
-5. **The list.** Month groups, rows, the selected look, roving focus and keys, focus on open, scroll into view, satisfies **AC-2**, **AC-5**, **AC-6**, **AC-8**, **AC-13**
-6. **The detail and the empty state.** Title field and `RichTextField` keyed by note id, saving through `updateNote`; stale id healing; the empty state, satisfies **AC-3**, **AC-4**, **AC-11**, **AC-12**
-7. **Delete.** `NotesMenu` with `Delete note`, the next selection and focus, disabled with no notes, satisfies **AC-10**
-8. **Open from the note popup.** `Open in Notes` in `NotePopup`, the `'notes'` close reason that skips focus return, satisfies **AC-7**
-9. **Stories and docs.** The AC-14 stories with play functions and a11y; a `## Notes view` line in `design.md` (dialog size, list card, row look), satisfies **AC-14**, **AC-1**
+1. [x] **Pure helpers and the fixture.** `src/features/notes-view/notes-list.ts` with `groupNotesByMonth`, `noteRowLabel`, `noteDateLine`, `resolveSelectedNote`, `selectionAfterDelete` and their unit tests; the `notesArchive` scenario, satisfies **AC-2**, **AC-10**, **AC-12**
+2. [x] **View store and URL.** `note` in the view store, `openNotes`, `selectNote`, `useSelectedNoteId`, the reset rules in `openPanel`, `togglePanel`, `closePanel`; `note` in `parseUrlState`, `toSearch`, `sameViewState` and url sync, with unit tests, satisfies **AC-5**, **AC-9**, **AC-12**
+3. [x] **Move `MoreMenu` to `src/ui/`** with a `disabled` prop; update the item popup imports, satisfies **AC-10**
+4. [x] **The dialog frame.** Resize `NotesOverlay` to the Figma frame, add the 18 icon, `NotesMenu` in the header, remember the opening note id, focus on close per AC-9; replace the `NotesBodyStub` lazy target with `NotesView` and delete the stub, satisfies **AC-1**, **AC-9**
+5. [x] **The list.** Month groups, rows, the selected look, roving focus and keys, focus on open, scroll into view, satisfies **AC-2**, **AC-5**, **AC-6**, **AC-8**, **AC-13**
+6. [x] **The detail and the empty state.** Title field and `RichTextField` keyed by note id, saving through `updateNote`; stale id healing; the empty state, satisfies **AC-3**, **AC-4**, **AC-11**, **AC-12**
+7. [x] **Delete.** `NotesMenu` with `Delete note`, the next selection and focus, disabled with no notes, satisfies **AC-10**
+8. [x] **Open from the note popup.** `Open in Notes` in `NotePopup`, the `'notes'` close reason that skips focus return, satisfies **AC-7**
+9. [x] **Stories and docs.** The AC-14 stories with play functions and a11y; a `## Notes view` line in `design.md` (dialog size, list card, row look), satisfies **AC-14**, **AC-1**
 
 ## Consequences
 

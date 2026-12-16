@@ -286,15 +286,15 @@ spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/c
 ### 18. Notes view · in-progress
 A large panel listing every note grouped by month, with the selected note open beside it (title + body).
 **Done when:** the Notes view opens from a note, lists notes newest first by month, and editing a note updates its item on the grid.
-spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-view/`, `src/app/shell/NotesOverlay.tsx`, `src/app/view/`
+spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-view/`, `src/app/shell/NotesOverlay.tsx`, `src/app/view/`, `src/ui/MoreMenu.tsx`
 
 - [x] Design it (spec): `/architect notes view`
-- [ ] Build it: `/develop notes view`
-  - [ ] Pure list helpers, the `notesArchive` fixture, and the `note` value in the view store and URL (AC-2, AC-5, AC-9, AC-10, AC-12)
-  - [ ] The dialog frame at Figma size with its `⋯` menu (`MoreMenu` moved to `src/ui/`), focus on open and close (AC-1, AC-8, AC-9)
-  - [ ] The month grouped list with keyboard selection, the detail editor and the empty state (AC-2 to AC-6, AC-11 to AC-13)
-  - [ ] Delete from the Notes view and `Open in Notes` from the note popup (AC-7, AC-10)
-  - [ ] Stories with play functions and the `design.md` note (AC-14)
+- [x] Build it: `/develop notes view`
+  - [x] Pure list helpers, the `notesArchive` fixture, and the `note` value in the view store and URL (AC-2, AC-5, AC-9, AC-10, AC-12)
+  - [x] The dialog frame at Figma size with its `⋯` menu (`MoreMenu` moved to `src/ui/`), focus on open and close (AC-1, AC-8, AC-9)
+  - [x] The month grouped list with keyboard selection, the detail editor and the empty state (AC-2 to AC-6, AC-11 to AC-13)
+  - [x] Delete from the Notes view and `Open in Notes` from the note popup (AC-7, AC-10)
+  - [x] Stories with play functions and the `design.md` note (AC-14)
 - [ ] Verify it: `/check verify notes view`
 - [ ] Test it: `/test notes view`
 

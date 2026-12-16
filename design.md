@@ -313,6 +313,10 @@ The popups of a task, routine, process, reminder and note (spec 0012, Figma `261
 - **Reminder** (`sm`): the word `Reminder`, `⋯`, close, a 64 tall message and a `TimeSelect` with no chevron.
 - **Note** (`md`): the event popup's header (with the heart) over a `RichTextField`.
 
+## Notes view
+
+A modal dialog on the `bg-inverse/20` veil (spec 0014, Figma `Notes`): at most 1108 by 660, else the window minus 16 on each side, padding 6 and gap 6. The 36 header holds the 18 `text-edit` icon, `Notes`, then ghost `⋯` and close, 38 wide. The list card is 240 wide, outlined with radius 12, only as tall as its rows, and scrolls on its own: month headers 38 tall in `foreground-tertiary`, note rows 57 tall with a hairline between them, both lines cut with an ellipsis. The selected row has the `muted` fill and a `foreground` label, others `foreground-secondary`; a focused row draws an inset `ring` so the card does not clip it. The detail card fills the rest: a 14 semibold title and a borderless rich text body, text starting 33 from the left and 25 from the top.
+
 ## Known accessibility exceptions
 
 Chosen on purpose to match Figma (spec 0002), and revisited before public cutover (feature 33):
