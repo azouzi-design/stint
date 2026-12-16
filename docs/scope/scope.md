@@ -265,7 +265,7 @@ spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md) · code i
   - [x] Rows on both grids: the grid checkbox, repeat, percentage and bell chips, the reminder time, done look and names (AC-1 to AC-7, AC-20)
   - [x] The five popup bodies: task, routine, process, reminder and note, with `Slider` and the checkbox menu item (AC-9 to AC-16, AC-18, AC-20)
   - [x] Wired in the popup host and `useItemPopup`, `create Reminder` on `R`, flow stories and the `design.md` note (AC-8, AC-17, AC-18, AC-20)
-- [ ] Verify it: `/check verify tasks, routines, processes & reminders`
+- [x] Verify it: `/check verify tasks, routines, processes & reminders`
 - [ ] Test it: `/test tasks, routines, processes & reminders`
 
 ### 17. Stint bar · needs a decision

@@ -21,11 +21,11 @@ _The app runs on fixtures and nothing is saved past a reload._
 - [x] Note popup: rename, write, pick a project → grid shows title, first line and tint; `Delete note` → AC-16
 - [x] Empty slot, then `R` → `create Reminder` makes a reminder at the clicked day and time with the message focused → AC-17
 - [x] `Tab` through each popup → the order in AC-18; `W`, `M`, `C` with focus in a popup do nothing → AC-18
-- [ ] With a note popup open, click a task's checkbox → checked, popup stays open with focus inside → AC-1
+- [x] With a note popup open, click a task's checkbox → checked, popup stays open with focus inside → AC-1
 - [x] Reload → the fixtures are back → AC-19
 
 ## Commands
-- [ ] `npm test` → all unit and story tests pass, a11y checks included → AC-19, AC-20
+- [x] `npm test` → all unit and story tests pass, a11y checks included → AC-19, AC-20
 - [x] `npx tsc -b && npm run lint && npm run build` → clean
 
 ## Acceptance-criteria coverage
