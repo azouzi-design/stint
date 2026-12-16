@@ -6,7 +6,7 @@ export type PopupBodyProps = {
   readonly getAnchor: () => HTMLElement | null
   /** Goes up to move focus back into the text field. */
   readonly focusTitle: number
-  readonly onClose: (reason: PopupCloseReason | 'delete') => void
+  readonly onClose: (reason: PopupCloseReason | 'delete' | 'notes') => void
   readonly onPressOutside?: () => void
   readonly returnFocus?: () => HTMLElement | null
 }

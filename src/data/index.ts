@@ -33,7 +33,7 @@ export type { NotePatch } from './notes'
 export { isProcessShownOn, type ProcessPatch } from './processes'
 export type { ReminderPatch } from './reminders'
 export type { RoutinePatch } from './routines'
-export { compareDayItems, startMinOf } from './selectors'
+export { compareDayItems, noteDate, startMinOf } from './selectors'
 export { itemTypeLabel } from './types'
 export {
   focusedMinutes,

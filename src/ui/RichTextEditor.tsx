@@ -1,3 +1,4 @@
+import { useImperativeHandle, type Ref } from 'react'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { RichText } from '@/lib/rich-text'
@@ -11,12 +12,18 @@ export type RichTextEditorProps = {
   readonly 'aria-label': string
   readonly placeholder?: string
   readonly className?: string
+  readonly ref?: Ref<RichTextHandle>
+}
+
+export interface RichTextHandle {
+  /** Moves focus to the end of the text. */
+  readonly focusEnd: () => void
 }
 
 const isWebUrl = (url: string): boolean => /^https?:\/\//i.test(url)
 
 /** The TipTap editor behind `RichTextField`: import that instead, so this code stays lazy. */
-export function RichTextEditor({ value, onChange, placeholder, className, ...props }: RichTextEditorProps) {
+export function RichTextEditor({ value, onChange, placeholder, className, ref, ...props }: RichTextEditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -41,6 +48,7 @@ export function RichTextEditor({ value, onChange, placeholder, className, ...pro
     },
     onUpdate: ({ editor: current }) => onChange(current.getJSON()),
   })
+  useImperativeHandle(ref, () => ({ focusEnd: () => void editor?.commands.focus('end') }), [editor])
   const isEmpty = useEditorState({ editor, selector: ({ editor: current }) => current?.isEmpty ?? true })
 
   return (

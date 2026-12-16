@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setToday } from '@/data'
-import { closePanel, goToToday, openPanel, setDate, setView, step, togglePanel } from './hooks'
+import { closePanel, goToToday, openNotes, openPanel, selectNote, setDate, setView, step, togglePanel } from './hooks'
 import { useViewStore } from './view-store'
 
-const reset = () => useViewStore.setState({ view: 'week', date: '2026-12-16', panel: null, navigations: 0 })
+const reset = () => useViewStore.setState({ view: 'week', date: '2026-12-16', panel: null, note: null, navigations: 0 })
 const current = () => {
   const { view, date, panel } = useViewStore.getState()
   return { view, date, panel }
@@ -71,5 +71,28 @@ describe('view store actions', () => {
     setView('month')
     openPanel('plan')
     expect(current()).toEqual({ view: 'month', date: '2026-12-16', panel: 'plan' })
+  })
+})
+
+describe('the Notes view actions (spec 0014)', () => {
+  const state = () => useViewStore.getState()
+
+  beforeEach(reset)
+
+  it('opens on a note in one change, and selects only while open', () => {
+    selectNote('a')
+    expect(state().note).toBeNull()
+    openNotes('a')
+    expect(state()).toMatchObject({ panel: 'notes', note: 'a' })
+    selectNote('b')
+    expect(state().note).toBe('b')
+  })
+
+  it('forgets the note when the panel closes or changes', () => {
+    for (const leave of [closePanel, () => togglePanel('notes'), () => openPanel('plan')]) {
+      openNotes('a')
+      leave()
+      expect(state().note).toBeNull()
+    }
   })
 })

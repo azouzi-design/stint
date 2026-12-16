@@ -1,3 +1,4 @@
+import { openNotes } from '@/app'
 import { deleteItem, updateNote, type NoteItem, type NotePatch } from '@/data'
 import { CrossLargeIcon } from '@/ui/icons/CrossLargeIcon'
 import { TextEditIcon } from '@/ui/icons/TextEditIcon'
@@ -5,7 +6,7 @@ import { TrashCanIcon } from '@/ui/icons/TrashCanIcon'
 import { MenuItem } from '@/ui/Menu'
 import { PopupShell } from '@/ui/PopupShell'
 import { RichTextField } from '@/ui/RichTextField'
-import { MoreMenu } from '../MoreMenu'
+import { MoreMenu } from '@/ui/MoreMenu'
 import type { PopupBodyProps } from '../popup-props'
 import { ProjectHeart } from '../ProjectHeart'
 import { ROW_CHECK } from '../shared'
@@ -48,6 +49,15 @@ export function NotePopup({ note, open, getAnchor, focusTitle, onClose, onPressO
         <>
           <ProjectHeart projectId={note.projectId} onChange={(projectId) => save({ projectId })} />
           <MoreMenu>
+            <MenuItem
+              icon={<TextEditIcon />}
+              onSelect={() => {
+                onClose('notes')
+                openNotes(note.id)
+              }}
+            >
+              Open in Notes
+            </MenuItem>
             <MenuItem
               icon={<TrashCanIcon />}
               onSelect={() => {

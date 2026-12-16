@@ -2,7 +2,9 @@
 export {
   closePanel,
   goToToday,
+  openNotes,
   openPanel,
+  selectNote,
   setDate,
   setView,
   step,
@@ -11,6 +13,7 @@ export {
   useNavigationCount,
   usePanel,
   useRangeLabel,
+  useSelectedNoteId,
   useView,
   useVisibleRange,
 } from './view/hooks'

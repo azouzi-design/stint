@@ -13,7 +13,7 @@ import { TaskPopup } from './task/TaskPopup'
 import { StintPopup } from './stint/StintPopup'
 
 /** Why a popup closed: its own reasons, or one of the app's. */
-export type ItemCloseReason = PopupCloseReason | 'switch' | 'view' | 'gone' | 'delete'
+export type ItemCloseReason = PopupCloseReason | 'switch' | 'view' | 'gone' | 'delete' | 'notes'
 
 /** The item a popup is open on. */
 export interface ItemTarget {

@@ -2,4 +2,4 @@
 export const ROW_CHECK = '[data-row-check]'
 
 /** The most a task, routine, process, reminder or note text holds. */
-export const TEXT_MAX = 200
+export { TEXT_MAX } from '@/lib/text'

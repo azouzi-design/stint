@@ -25,11 +25,11 @@ const sameRange = (a: ViewState, b: ViewState): boolean => {
   return first.from === second.from && first.to === second.to
 }
 
-const pick = (state: ViewState): ViewState => ({ view: state.view, date: state.date, panel: state.panel })
+const pick = (state: ViewState): ViewState => ({ view: state.view, date: state.date, panel: state.panel, note: state.note })
 
 /**
  * Connects the view store to the address bar. Boot reads the URL into the store and cleans bad values;
- * after that every store change is written (a push for a new view or visible range, a replace for the panel or a day inside the same range), and back or
+ * after that every store change is written (a push for a new view or visible range, a replace for the panel, the open note or a day inside the same range), and back or
  * forward reads the URL into the store with writes held back. Returns a function that disconnects.
  */
 export function startUrlSync(adapter: HistoryAdapter): () => void {
@@ -47,7 +47,8 @@ export function startUrlSync(adapter: HistoryAdapter): () => void {
     const moved = next.view !== previous.view || !sameRange(next, previous)
     const dateChanged = next.date !== previous.date
     const panelChanged = next.panel !== previous.panel
-    if (!moved && !dateChanged && !panelChanged) return
+    const noteChanged = next.note !== previous.note
+    if (!moved && !dateChanged && !panelChanged && !noteChanged) return
     const current = adapter.read()
     if (sameViewState(pick(next), pick(parseUrlState(current, today())))) return
     const search = toSearch(next, current, today())

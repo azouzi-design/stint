@@ -24,6 +24,7 @@ describe('scenarios', () => {
         'noProjects',
         'noStint',
         'noTimecapStint',
+        'notesArchive',
         'overlapDay',
         'pausedStint',
         'runningStint',

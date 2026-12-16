@@ -116,6 +116,7 @@ export function useItemPopup(viewKey: string) {
       case 'outside':
       case 'switch':
       case 'view':
+      case 'notes':
         return null
       default: {
         const unreachable: never = reason
