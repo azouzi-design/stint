@@ -214,3 +214,61 @@ const staysOnScreen = async () => {
 export const NearRightEdge: Story = { args: { place: 'right' }, play: staysOnScreen }
 
 export const NearBottomEdge: Story = { args: { place: 'bottom' }, play: staysOnScreen }
+
+/** AC-6, AC-8: a late event: long lengths are off, and the last start stops the end at midnight. */
+export const LateEvent: Story = {
+  loaders: [withEvent({ startMin: 1380, endMin: 1440 })],
+  play: async ({ userEvent }) => {
+    await userEvent.click(await control('button', 'Length: 1h'))
+    for (const name of ['1.5h', '2h']) {
+      await expect(await screen.findByRole('menuitemradio', { name })).toHaveAttribute('aria-disabled', 'true')
+    }
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    await userEvent.click(await control('combobox', 'Start'))
+    await userEvent.click(await screen.findByRole('option', { name: '23:45' }))
+    await expect(stored()).toMatchObject({ startMin: 1425, endMin: 1440 })
+  },
+}
+
+/** AC-8, AC-7: a length that is not a preset checks nothing, and picking an end leaves the start. */
+export const OffPresetLength: Story = {
+  loaders: [withEvent({ startMin: 660, endMin: 730 })],
+  play: async ({ userEvent }) => {
+    await userEvent.click(await control('button', 'Length: 1h10m'))
+    const rows = await screen.findAllByRole('menuitemradio')
+    await expect(rows.filter((row) => row.getAttribute('aria-checked') === 'true')).toHaveLength(0)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    await userEvent.click(await control('combobox', 'End'))
+    await userEvent.click(await screen.findByRole('option', { name: '12:00 · 1h' }))
+    await expect(stored()).toMatchObject({ startMin: 660, endMin: 720 })
+  },
+}
+
+/** AC-4: a pasted link is saved trimmed and gets the open action. */
+export const PastedLink: Story = {
+  loaders: [withEvent({ link: null })],
+  play: async ({ userEvent }) => {
+    await userEvent.click(await control('textbox', 'Link'))
+    await userEvent.paste('  https://example.com/a  ')
+    await expect(stored()?.link).toBe('https://example.com/a')
+    await expect(await control('link', 'Open link')).toHaveAttribute('href', 'https://example.com/a')
+  },
+}
+
+/** AC-5: only web addresses become links, and notes with no text save nothing. */
+export const NotesLinksAndClear: Story = {
+  loaders: [withEvent({ notes: null })],
+  play: async ({ userEvent }) => {
+    const notes = await control('textbox', 'Notes')
+    await userEvent.click(notes)
+    await userEvent.keyboard('ftp://example.com/file then ')
+    await expect(notes.querySelector('a')).toBeNull()
+    await userEvent.keyboard('https://example.com/a now')
+    await waitFor(() => expect(notes.querySelectorAll('a')).toHaveLength(1))
+    // One press per character: the select all key differs between systems.
+    await userEvent.keyboard('{Backspace>80/}')
+    await waitFor(() => expect(stored()?.notes).toBeNull())
+  },
+}

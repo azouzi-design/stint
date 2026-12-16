@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { richText } from '@/lib/rich-text'
 import { deleteItem, updateEvent } from './actions'
 import { useDataStore } from './data-store'
-import { applyEventPatch, eventCopies, findEventSeries } from './events'
+import { applyEventPatch, eventCopies, eventCopyId, findEventCopy, findEventSeries } from './events'
 import { selectItem, selectItemsInRange } from './selectors'
-import type { EventItem } from './types'
+import { deepFreeze } from './test-helpers'
+import type { EventItem, Item } from './types'
 
 const weekly: EventItem = {
   type: 'event',
@@ -105,5 +106,42 @@ describe('updateEvent and deleteItem', () => {
     expect(useDataStore.getState().items).toBe(before)
     deleteItem('ev:2026-12-30')
     expect(useDataStore.getState().items).toEqual([other])
+  })
+})
+
+/** covers: AC-9, AC-15 */
+describe('copies and writes', () => {
+  const task: Item = {
+    type: 'task',
+    id: 'task',
+    order: 2,
+    projectId: null,
+    placement: { kind: 'day', date: '2026-12-16' },
+    text: 'Task',
+    startMin: 600,
+    done: false,
+  }
+
+  it('gives a copy every field of its series but the id and the day, without touching the series', () => {
+    const series = deepFreeze({ ...weekly, link: 'https://a.example', notes: richText('Hi'), projectId: 'p' })
+    expect(findEventCopy([series], 'ev:2026-12-23')).toEqual({
+      ...series,
+      id: eventCopyId('ev', '2026-12-23'),
+      placement: { kind: 'day', date: '2026-12-23' },
+    })
+  })
+
+  it('has no copy for a stored id or once the repeat is off', () => {
+    expect(findEventCopy([weekly], 'ev')).toBeUndefined()
+    expect(findEventCopy([{ ...weekly, repeat: null }], 'ev:2026-12-23')).toBeUndefined()
+  })
+
+  it('leaves the items array alone for an unknown id, another type or a patch that changes nothing', () => {
+    useDataStore.setState({ items: deepFreeze([weekly, task]) })
+    const before = useDataStore.getState().items
+    updateEvent('nope', { title: 'x' })
+    updateEvent('task', { title: 'x' })
+    updateEvent('ev', { title: 'Weekly' })
+    expect(useDataStore.getState().items).toBe(before)
   })
 })

@@ -30,7 +30,19 @@ describe('endOptions', () => {
   })
 })
 
+describe('the last slot of the day', () => {
+  it('offers only 24:00 as the end of a 23:45 start', () => {
+    expect(endOptions(1425, 1440)).toEqual([{ value: 1440, label: '24:00 · 15m' }])
+    expect(lengthOptions(1425).filter((option) => !option.disabled).map((option) => option.label)).toEqual(['15m'])
+  })
+})
+
 describe('lengthOptions', () => {
+  it('offers the six presets in order and allows one that ends at 24:00 exactly', () => {
+    expect(lengthOptions(1320).map((option) => option.label)).toEqual(['15m', '30m', '45m', '1h', '1.5h', '2h'])
+    expect(lengthOptions(1320).every((option) => !option.disabled)).toBe(true)
+  })
+
   it('disables a length that would end after midnight', () => {
     expect(lengthOptions(1380).filter((option) => option.disabled).map((option) => option.label)).toEqual(['1.5h', '2h'])
   })

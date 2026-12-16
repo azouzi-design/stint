@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, screen, waitFor, within } from 'storybook/test'
-import { busyDay } from '@/data/fixtures/scenarios'
+import { deleteItem, findEvent } from '@/data'
+import { busyDay, fullMonth } from '@/data/fixtures/scenarios'
 import { STORY_NOW } from '@/data/story-fixture'
 import App from './App'
 import { bootScenario, DESKTOP, setViewport, storyHistory } from './shell/story-helpers'
@@ -204,5 +205,197 @@ export const MonthAndDayPopover: Story = {
     await waitFor(() => expect(card('2026-12-16')).toHaveFocus())
     await userEvent.click(itemIn(card('2026-12-21'), /Everyaisle weekly/))
     await dialog('Everyaisle weekly')
+  },
+}
+
+type User = Parameters<NonNullable<Story['play']>>[0]['userEvent']
+
+const kickoff = () => itemIn(column('2026-12-16'), /^Event, Kickoff call/)
+
+/** Opens `Kickoff call` and waits until it has settled with its title focused. */
+async function openKickoff(userEvent: User): Promise<HTMLElement> {
+  await userEvent.click(kickoff())
+  const popup = await dialog('Kickoff call')
+  await waitFor(() => expect(titleBox()).toHaveFocus())
+  return popup
+}
+
+/** AC-1, AC-12: `Enter` on a focused event opens it, the close button returns focus, `Enter` on a task closes. */
+export const KeyboardOpenAndClose: Story = {
+  play: async ({ userEvent }) => {
+    const item = kickoff()
+    item.focus()
+    await userEvent.keyboard('{Enter}')
+    const popup = await dialog('Kickoff call')
+    await userEvent.click(within(popup).getByRole('button', { name: 'Close' }))
+    await noDialog()
+    await waitFor(() => expect(item).toHaveFocus())
+    await userEvent.keyboard('{Enter}')
+    await dialog('Kickoff call')
+    itemIn(column('2026-12-16'), /^Task, Send the recap/).focus()
+    await noDialog()
+  },
+}
+
+/** AC-13: no app shortcut fires from the popup, and an arrow on a grid item moves on and closes it. */
+export const EveryShortcutStaysOff: Story = {
+  play: async ({ userEvent }) => {
+    const popup = await openKickoff(userEvent)
+    within(popup).getByRole('button', { name: 'More actions' }).focus()
+    const before = storyHistory().read()
+    await userEvent.keyboard('wmtcksp{ArrowLeft}{ArrowRight}')
+    await expect(storyHistory().read()).toBe(before)
+    await expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+    await expect(document.querySelector('aside')).toBeNull()
+    const item = kickoff()
+    await userEvent.click(item)
+    await expect(item).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect(item).not.toHaveFocus()
+    await noDialog()
+  },
+}
+
+/** AC-12: a click on another control closes it and focus stays where the click put it. */
+export const OutsideClickLeavesFocus: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await openKickoff(userEvent)
+    const plan = canvas.getByRole('button', { name: /^Plan/ })
+    await userEvent.click(plan)
+    await noDialog()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await expect(plan).toHaveFocus()
+  },
+}
+
+/** AC-12: with a finger too, a tap on an empty slot only closes. */
+export const TouchTapOnlyCloses: Story = {
+  play: async ({ userEvent }) => {
+    await openKickoff(userEvent)
+    const target = column('2026-12-15')
+    const rect = target.getBoundingClientRect()
+    const coords = { clientX: rect.left + 20, clientY: rect.top + 11 * 88 }
+    await userEvent.pointer([{ keys: '[TouchA]', target, coords }])
+    await noDialog()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    noMenu()
+    await userEvent.pointer([{ keys: '[TouchA]', target, coords }])
+    await within(document.body).findByRole('menu', { name: /^Create on / })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => noMenu())
+  },
+}
+
+/** AC-12: browser back closes it. */
+export const ClosesOnBrowserBack: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.keyboard('{ArrowRight}')
+    await waitFor(() => expect(column('2026-12-21')).not.toBeNull())
+    await userEvent.click(itemIn(column('2026-12-21'), /Everyaisle weekly/))
+    await dialog('Everyaisle weekly')
+    storyHistory().back()
+    await noDialog()
+  },
+}
+
+/** AC-12: when the event disappears the popup closes and the day takes focus. */
+export const ClosesWhenEventGone: Story = {
+  play: async ({ userEvent }) => {
+    const id = kickoff().getAttribute('data-item') as string
+    await openKickoff(userEvent)
+    await expect(findEvent(id)).toBeDefined()
+    deleteItem(id)
+    await noDialog()
+    await waitFor(() => expect(column('2026-12-16')).toHaveFocus())
+  },
+}
+
+/** AC-1: the popup hides while its event is scrolled out of the grid, and comes back with it. */
+export const HidesWhileScrolledAway: Story = {
+  play: async ({ userEvent }) => {
+    const popup = await openKickoff(userEvent)
+    let scroller = column('2026-12-16').parentElement as HTMLElement
+    while (getComputedStyle(scroller).overflowY !== 'auto') scroller = scroller.parentElement as HTMLElement
+    const home = scroller.scrollTop
+    scroller.scrollTop = scroller.scrollHeight
+    await waitFor(() => expect(popup).not.toBeVisible())
+    scroller.scrollTop = home
+    await waitFor(() => expect(popup).toBeVisible())
+  },
+}
+
+/** AC-3: a title of only spaces shows as `untitled` on the grid, on screen and to a screen reader. */
+export const BlankTitle: Story = {
+  play: async ({ userEvent }) => {
+    const item = kickoff()
+    await openKickoff(userEvent)
+    await userEvent.clear(titleBox())
+    await userEvent.type(titleBox(), '   ')
+    await expect(item).toHaveTextContent('untitled')
+    await expect(item).toHaveAccessibleName(/^Event, untitled, /)
+  },
+}
+
+/** AC-10, AC-15: a picked project retints the event on the grid, and no edit is written to browser storage. */
+export const ProjectRetintsAndNothingStored: Story = {
+  play: async ({ userEvent }) => {
+    const storedKeys = () => JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage)])
+    const keysBefore = storedKeys()
+    const item = kickoff()
+    const popup = await openKickoff(userEvent)
+    const tint = getComputedStyle(item).backgroundColor
+    await userEvent.click(within(popup).getByRole('button', { name: 'Project: Product' }))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Research' }))
+    await waitFor(() => expect(getComputedStyle(item).backgroundColor).not.toBe(tint))
+    await expect(storedKeys()).toBe(keysBefore)
+  },
+}
+
+/** AC-9: a monthly event shows again on the same day of the next month, in the month view. */
+export const MonthlyInMonthView: Story = {
+  loaders: [bootScenario(busyDay, '?view=month')],
+  play: async ({ userEvent }) => {
+    await userEvent.click(card('2026-12-16').querySelector('[data-more]') as HTMLElement)
+    const list = await dialog(/Wednesday 16 December/)
+    await userEvent.click(itemIn(list, /^Event, Customer call/))
+    const popup = await dialog('Customer call')
+    await userEvent.click(within(popup).getByRole('button', { name: 'Repeat: off' }))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Monthly' }))
+    await waitFor(() => expect(within(popup).getByRole('button', { name: 'Repeat: monthly' })).toBeVisible())
+    await waitFor(() => expect(document.querySelectorAll('[role="menu"]').length).toBe(0))
+    await userEvent.keyboard('{Escape}')
+    await noDialog()
+    // Focus is back on the day card, where the arrows move between days: leave it to page to the next month.
+    await waitFor(() => expect(card('2026-12-16')).toHaveFocus())
+    card('2026-12-16').blur()
+    await userEvent.keyboard('{ArrowRight}')
+    await waitFor(() => expect(card('2027-01-16')).not.toBeNull())
+    await expect(card('2027-01-16').getAttribute('aria-label')).toMatch(/16 January/)
+    const more = card('2027-01-16').querySelector<HTMLElement>('[data-more]')
+    if (more !== null) await userEvent.click(more)
+    const scope = more === null ? card('2027-01-16') : await dialog(/16 January/)
+    await expect(itemIn(scope, /^Event, Customer call/)).toBeVisible()
+  },
+}
+
+/** AC-14: a new event counted in `+N items` opens beside its day card. */
+export const CreateOnFullMonthCard: Story = {
+  loaders: [bootScenario(fullMonth, '?view=month')],
+  play: async ({ userEvent }) => {
+    const day = card('2026-12-10')
+    const target = day.firstElementChild as HTMLElement
+    const rect = target.getBoundingClientRect()
+    const coords = { clientX: rect.right - 10, clientY: rect.top + 10 }
+    await userEvent.pointer([{ target, coords }, { keys: '[MouseLeft]', target, coords }])
+    await within(document.body).findByRole('menu', { name: /^Create on / })
+    await userEvent.keyboard('e')
+    const popup = await dialog('untitled')
+    await waitFor(() => expect(titleBox()).toHaveFocus())
+    // Beside the card: 8 to its right, or flipped to its left near the edge.
+    await waitFor(() => {
+      const box = popup.getBoundingClientRect()
+      const anchor = day.getBoundingClientRect()
+      return expect(box.left >= anchor.right || box.right <= anchor.left).toBe(true)
+    })
   },
 }

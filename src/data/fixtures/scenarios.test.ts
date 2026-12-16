@@ -28,6 +28,13 @@ describe('scenarios', () => {
     expect(scenario(NOW)).toEqual(scenario(NOW))
   })
 
+  it('checkFixture rejects a stored id with a colon, which would read as a repeat copy', () => {
+    const fixture = scenarios.busyDay(NOW)
+    const [first, ...rest] = fixture.items.filter((item) => item.type === 'event')
+    const problems = checkFixture({ ...fixture, items: [...fixture.items, { ...first, id: `${rest[0].id}:x` }] })
+    expect(problems.some((problem) => problem.includes("holds no ':'"))).toBe(true)
+  })
+
   it('emptyWeek has nothing on any day of the week', () => {
     const monday = mondayOf(TODAY)
     const week = eachDateKey(monday, addDaysToKey(monday, 6))
