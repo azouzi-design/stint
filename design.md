@@ -122,7 +122,7 @@ One base, `--spacing: calc(1rem / 14)`: any number N in a spacing or size class 
 | 20 tall | meta chips |
 | 16 tall | key chips |
 | `w-popup-sm` 280 px | process, routine and reminder popups |
-| `w-popup-md` 360 px | event popup |
+| `w-popup-md` 360 px | event and Stint popups |
 | `w-popup-calendar` 298 px | date range panel (Figma `2615:14324`) |
 | `w-panel` 360 px | side panel (Plan, Stats) |
 | `w-stint-bar` 440 px, `min-w-stint-bar-min` 240 px | Stint bar slot, widest and narrowest |
@@ -190,6 +190,8 @@ A sync run prints a note for any icon whose Figma shape has a square or butt cap
 | `KeyChip` | 16 tall, min 16 wide, px 4 when longer than one character, radius 4; `light` (`input` fill, `icon` text) or `dark` (`inverse-border` fill, `input` text); hidden from screen readers |
 | `SegmentedControl` | Radix RadioGroup; joined segments overlapping by 1, outer radius 12; selected `background` + `foreground`, others `muted` + `icon` |
 | `MetaChip` | 20 tall, px 4, gap 2, radius 4, 12 icon; `default` or `inverse` |
+| `TaskCheckbox` | `role="checkbox"`, a 14 `square-placeholder` or filled `square-check` in a 24 target; Space and click toggle |
+| `Ratio` | `done/total` with the first number softer |
 | `TextField` / `TextArea` | 36 tall field (px 10, gap 8) and a 64 minimum area (p 10) that grows with its content; radius 12, `border`, `shadow-sm`; invalid uses a `destructive` border, read only uses `subtle` and no shadow |
 | `LinkField` | 36 tall, `subtle` fill, an editable input in `foreground-tertiary` text, trailing "Open link" only for http, https and mailto |
 | `TimeSelect` | Radix Select; an outline button (`clock`, the time, `chevron-bottom`) over a list in the menu surface, 240 tall at most, rows 24 tall, the selected one checked and in view |
@@ -268,6 +270,27 @@ The popup of an event (spec 0010, Figma `overlay-event` `2618:2660`) lives in `s
 - `PopupShell` at `w-popup-md`, beside its grid item (`side="right"`, tops aligned). The title is edited in the header; then the heart, `⋯` and close. The header icon (`calendar-1`) and `hourglass` are filled, and the bottom row's icons are `foreground-secondary`. A new start or end scrolls the grid to the event, so the popup stays beside it.
 - The heart picks the project: a `muted` button with the outline heart without one, the filled heart in the project's base color with one, `muted-foreground` on a deleted project.
 - Body: `LinkField`, `RichTextField`, then one row with length, repeat (`D` `W` `M`, the icon alone when off), start and end. The two time controls share the space left.
+
+## Stint blocks
+
+The three looks of a Stint (spec 0011, Figma `2617:1226`, `2617:1450`, `2617:1250`). The look is in `src/ui/calendar-item/`, the labels come from `stintFacts` in `src/lib/calendar-item.ts`.
+
+- **Finished**: the project tint (`muted` without one), the Stint logomark in `foreground-secondary`, up to two `MetaChip`s 4 in from the bottom left, 2 apart: focused time (`hourglass`, filled) and tasks (`square-check`). No chips under 48 px.
+- **Running**: `inverse` fill, `inverse-foreground` text, `inverse` chips, and an `inverse-foreground` ring when selected. The focused chip reads `focused/planned`.
+- **Paused**: `muted` fill, `foreground-tertiary` text with `(paused) ` before the name, the logomark in `icon`. Figma draws its own gray mark here; the logomark is used instead.
+- In a ratio (`1/3`, `22m/50m`) the first number is softer: `foreground-tertiary` on light fills, `ring` on black (`src/ui/Ratio.tsx`).
+- An `untitled` block on a project tint is `foreground-secondary`, because `foreground-tertiary` falls below 4.5:1 there.
+- Month rows take the running and paused fills, with no chips.
+- Durations read `1h20m` (`formatLength`); Figma draws decimal hours.
+
+## Stint popup
+
+The popup of a Stint (spec 0011, Figma `overlay-stint` `2618:2362`) lives in `src/features/item-popup/stint/`.
+
+- `PopupShell` at `w-popup-md`; the 20 logomark, the title field, then the heart, `⋯` and close.
+- Tasks box: `background`, `border`, radius 12, `shadow-sm`, p 10. Lines are 28 tall, 2 apart, `muted`, radius 8, a 14 `TaskCheckbox` 6 in and `text-12`; a done task is struck through in `foreground-tertiary`. The add line has no fill. Eight task lines and the add line show, then it scrolls.
+- Notes: `RichTextField`.
+- Bottom row: three read only cells, 36 tall, 6 apart: focused time, tasks, time range. The range takes what it needs and the other two share the rest.
 
 ## Known accessibility exceptions
 

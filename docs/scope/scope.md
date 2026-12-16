@@ -239,18 +239,18 @@ spec [0010](../specs/0010-popup-shell-event-popup/index.md) · code in `src/feat
 ### 15. Stint block & Stint popup · in-progress
 How a Stint looks on the grid (finished, running in black, paused in grey, with focused time and tasks done) and its popup: name, tasks, notes, focused time, tasks count, time range.
 **Done when:** all three Stint states render like Figma and the popup edits name, tasks and notes on fixtures.
-spec [0011](../specs/0011-stint-block-stint-popup/index.md)
+spec [0011](../specs/0011-stint-block-stint-popup/index.md) · code in `src/features/item-popup/stint/`, `src/ui/calendar-item/`, `src/ui/TaskCheckbox.tsx`, `src/lib/calendar-item.ts`, `src/data/`, `src/app/useItemPopup.ts`
 
 
 
 
 
 - [x] Design it (spec): `/architect stint block & stint popup`
-- [ ] Build it: `/develop stint block & stint popup`
+- [x] Build it: `/develop stint block & stint popup`
   - [x] Stint and task data: counts, `updateStint`, `addStintTask`, `updateTask`, the delete cascade and guard, `findPopupItem`, the `stintDetails` scenario (AC-9, AC-10, AC-11, AC-15, AC-17)
   - [x] The three looks on the grids: tone, `(paused)`, chips, live focused time, task counts and names in week and month (AC-1 to AC-6, AC-18)
   - [x] The Stint popup body: `TaskCheckbox`, title, heart, tasks and add line, notes, read only facts, `Delete Stint` (AC-8 to AC-16, AC-18)
-  - [ ] Wired in the popup host and `useItemPopup`, the create flow and the flow stories, the `design.md` note (AC-7, AC-13, AC-15, AC-16, AC-18)
+  - [x] Wired in the popup host and `useItemPopup`, the create flow and the flow stories, the `design.md` note (AC-7, AC-13, AC-15, AC-16, AC-18)
 - [ ] Verify it: `/check verify stint block & stint popup`
 - [ ] Test it: `/test stint block & stint popup`
 
