@@ -32,7 +32,9 @@ export function useItemPopup(viewKey: string) {
 
   // Capture, so both run before a popup closes on the same press.
   useEffect(() => {
-    const onPointerDown = () => {
+    const onPointerDown = (event: PointerEvent) => {
+      // A grid checkbox leaves an open popup alone, so it is no part of closing one.
+      if (event.target instanceof Element && event.target.closest('[data-row-check]') !== null) return
       swallow.current = false
       byKeyboard.current = false
     }
@@ -57,7 +59,7 @@ export function useItemPopup(viewKey: string) {
 
   const onOpenItem = useCallback(
     (date: DateKey, id: string, getAnchor: AnchorGetter) => {
-      // Events and Stints have a popup so far; opening anything else still closes an open one.
+      // Opening something with no popup still closes an open one.
       if (findPopupItem(id) === undefined) {
         onClose('switch')
         return

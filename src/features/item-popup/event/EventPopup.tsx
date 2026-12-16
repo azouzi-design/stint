@@ -1,4 +1,3 @@
-import { useLayoutEffect, useRef } from 'react'
 import { deleteItem, updateEvent, type EventItem, type EventPatch, type RepeatKind } from '@/data'
 import { formatLength } from '@/lib/dates'
 import { cn } from '@/lib/utils'
@@ -21,6 +20,8 @@ import { PopupShell, type PopupCloseReason } from '@/ui/PopupShell'
 import { RichTextField } from '@/ui/RichTextField'
 import { TimeSelect } from '@/ui/TimeSelect'
 import { ProjectHeart } from '../ProjectHeart'
+import { ROW_CHECK } from '../shared'
+import { useFollowAnchor } from '../useFollowAnchor'
 import { useRefocusTitle } from '../useRefocusTitle'
 import { endOptions, lengthOptions, startOptions } from './times'
 
@@ -67,15 +68,7 @@ export function EventPopup({
 }: EventPopupProps) {
   const titleRef = useRefocusTitle(focusTitle)
 
-  // A new time can move the event out of the grid's view, which would hide the popup and drop its focus: follow it,
-  // before the popup measures its anchor again.
-  const times = `${event.startMin}-${event.endMin}`
-  const shownTimes = useRef(times)
-  useLayoutEffect(() => {
-    if (shownTimes.current === times) return
-    shownTimes.current = times
-    getAnchor()?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [getAnchor, times])
+  useFollowAnchor(getAnchor, `${event.startMin}-${event.endMin}`)
 
   const save = (patch: EventPatch) => updateEvent(event.id, patch)
   const length = event.endMin - event.startMin
@@ -89,6 +82,7 @@ export function EventPopup({
       }}
       getAnchor={getAnchor}
       keepOpenOnItem={openId}
+      ignoreOutside={ROW_CHECK}
       onPressOutside={onPressOutside}
       returnFocus={returnFocus}
       initialFocus="[data-title]"

@@ -9,10 +9,12 @@ export type TaskCheckboxProps = Omit<ComponentProps<'button'>, 'onChange' | 'chi
   Name & {
     readonly checked: boolean
     readonly onCheckedChange: (checked: boolean) => void
+    /** The icon size; 18 sits in a popup header. */
+    readonly size?: 14 | 18
   }
 
-/** The check mark of a task: a 14 px icon in a 24 px target that takes no more room than the icon. */
-export function TaskCheckbox({ checked, onCheckedChange, className, onClick, onKeyDown, ...props }: TaskCheckboxProps) {
+/** The check mark of a task: a 14 or 18 px icon in a 24 px target that takes no more room than the icon. */
+export function TaskCheckbox({ checked, onCheckedChange, size = 14, className, onClick, onKeyDown, ...props }: TaskCheckboxProps) {
   return (
     <button
       type="button"
@@ -29,12 +31,13 @@ export function TaskCheckbox({ checked, onCheckedChange, className, onClick, onK
         if (event.key === 'Enter') event.preventDefault()
       }}
       className={cn(
-        '-mx-5 flex size-24 shrink-0 items-center justify-center rounded-8 outline-hidden focus-visible:shadow-focus',
+        'flex size-24 shrink-0 items-center justify-center rounded-8 outline-hidden focus-visible:shadow-focus',
+        size === 14 ? '-mx-5' : '-mx-3',
         checked ? 'text-foreground-tertiary' : 'text-icon',
         className,
       )}
     >
-      {checked ? <SquareCheckIcon size={14} filled /> : <SquarePlaceholderIcon size={14} />}
+      {checked ? <SquareCheckIcon size={size} filled /> : <SquarePlaceholderIcon size={size} />}
     </button>
   )
 }

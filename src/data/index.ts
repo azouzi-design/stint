@@ -21,7 +21,7 @@ export {
 } from './actions'
 export type { CreatableType } from './create'
 export { eventSeriesId, findEventSeries, type EventPatch } from './events'
-export { useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useStint, useStintTaskCounts, useStintTasks, useToday, useUser } from './hooks'
+export { useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useRoutineRule, useStint, useStintTaskCounts, useStintTasks, useToday, useUser } from './hooks'
 export { FIXTURE_USER } from './fixtures/user'
 export type { NotePatch } from './notes'
 export { isProcessShownOn, type ProcessPatch } from './processes'

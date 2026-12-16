@@ -5,6 +5,11 @@ import type { DateKey } from '@/lib/dates'
 import type { AnchorGetter } from '@/lib/item-anchor'
 import type { PopupCloseReason } from '@/ui/PopupShell'
 import { EventPopup } from './event/EventPopup'
+import { NotePopup } from './note/NotePopup'
+import { ProcessPopup } from './process/ProcessPopup'
+import { ReminderPopup } from './reminder/ReminderPopup'
+import { RoutinePopup } from './routine/RoutinePopup'
+import { TaskPopup } from './task/TaskPopup'
 import { StintPopup } from './stint/StintPopup'
 
 /** Why a popup closed: its own reasons, or one of the app's. */
@@ -34,55 +39,50 @@ export type ItemPopupProps = {
 
 /** The one item popup host: it picks the body for the item's type. Give it a new `key` to switch items. */
 export function ItemPopup({ target, open, onClose, onRetarget, onPressOutside, returnFocus }: ItemPopupProps) {
-  const series = useItem(eventSeriesId(target.id))
   const opened = useItem(target.id)
+  const series = useItem(eventSeriesId(target.id))
+  // The opened item itself (a routine copy included); only an event copy, or one that is gone, means its series.
+  const isEventCopy = opened?.type === 'event' && opened.id !== eventSeriesId(opened.id)
+  const current = opened !== undefined && !isEventCopy ? opened : series?.type === 'event' ? series : undefined
   useScope('item-popup', open)
 
   // The last item seen stays on screen through the exit animation of a delete.
-  const [kept, setKept] = useState<Item | undefined>(series)
-  if (series !== undefined && series !== kept) setKept(series)
+  const [kept, setKept] = useState<Item | undefined>(current)
+  if (current !== undefined && current !== kept) setKept(current)
 
   const { getAnchor } = target
   useEffect(() => {
     if (!open) return
-    if (series === undefined || (opened !== undefined && getAnchor() === null)) onClose('gone')
-    else if (opened === undefined && series.type === 'event') onRetarget(series.id, series.placement.date)
-  }, [getAnchor, onClose, onRetarget, open, opened, series])
+    if (current === undefined || (opened !== undefined && getAnchor() === null)) onClose('gone')
+    else if (opened === undefined && current.type === 'event') onRetarget(current.id, current.placement.date)
+  }, [current, getAnchor, onClose, onRetarget, open, opened])
 
-  const item = series ?? kept
+  const item = current ?? kept
   if (item === undefined) return null
+  const body = {
+    open,
+    getAnchor,
+    focusTitle: target.focusTitle,
+    onClose,
+    onPressOutside,
+    returnFocus,
+  }
   switch (item.type) {
     case 'event':
-      return (
-        <EventPopup
-          event={item}
-          open={open}
-          openId={target.id}
-          getAnchor={getAnchor}
-          focusTitle={target.focusTitle}
-          onClose={onClose}
-          onPressOutside={onPressOutside}
-          returnFocus={returnFocus}
-        />
-      )
+      return <EventPopup event={item} openId={target.id} {...body} />
     case 'stint':
-      return (
-        <StintPopup
-          stint={item}
-          open={open}
-          getAnchor={getAnchor}
-          focusTitle={target.focusTitle}
-          onClose={onClose}
-          onPressOutside={onPressOutside}
-          returnFocus={returnFocus}
-        />
-      )
-    // Their popups come with feature 16.
+      return <StintPopup stint={item} {...body} />
     case 'task':
-    case 'note':
+      return <TaskPopup task={item} {...body} />
     case 'routine':
+      return <RoutinePopup copy={item} {...body} />
     case 'process':
+      return <ProcessPopup process={item} {...body} />
     case 'reminder':
+      return <ReminderPopup reminder={item} {...body} />
+    case 'note':
+      return <NotePopup note={item} {...body} />
+    // Goals live in the Plan panel, not on the grid.
     case 'goal':
       return null
     default: {

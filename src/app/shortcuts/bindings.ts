@@ -32,6 +32,7 @@ export const BINDINGS = [
   { id: 'createMenu.task', keys: 'T', scope: 'create-menu', label: 'create Task' },
   { id: 'createMenu.note', keys: 'N', scope: 'create-menu', label: 'create Note' },
   { id: 'createMenu.event', keys: 'E', scope: 'create-menu', label: 'create Event' },
+  { id: 'createMenu.reminder', keys: 'R', scope: 'create-menu', label: 'create Reminder' },
 ] as const satisfies readonly BindingDef[]
 
 export type BindingId = (typeof BINDINGS)[number]['id']

@@ -75,7 +75,7 @@ function CreateMenuRow({
   )
 }
 
-/** The modal create menu at the pointer: create Stint (only with no live Stint), Task, Note and Event, each with a key. */
+/** The modal create menu at the pointer: create Stint (only with no live Stint), Task, Note, Event and Reminder, each with a key. */
 export function CreateMenu({ request, open, onCreated, onClose, onClosed }: CreateMenuProps) {
   const live = useStint()
   // The request a row was picked for, so a second pick (a key, then Radix's own select) adds nothing.

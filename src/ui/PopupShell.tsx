@@ -39,6 +39,8 @@ type PopupShellBaseProps = {
   readonly initialFocus?: string
   /** A selector inside the anchor: a press on a match does not dismiss, so that control can toggle the popup itself. */
   readonly keepOpenOn?: string
+  /** A selector anywhere on the page whose matches are neither a press outside nor a focus outside. */
+  readonly ignoreOutside?: string
 }
 
 type PopupShellHeaderProps =
@@ -49,6 +51,8 @@ type PopupShellHeaderProps =
       readonly icon: ReactNode
       /** Overrides the icon's size or color. */
       readonly iconClassName?: string
+      /** A control shown where the icon goes (a routine's checkbox); `icon` is then unused. */
+      readonly iconControl?: ReactNode
       /** Header buttons before the close button (heart, `⋯`), from the caller. */
       readonly actions?: ReactNode
       /** The close icon, until the icon set lands (feature 7). */
@@ -59,6 +63,7 @@ type PopupShellHeaderProps =
       readonly header: 'hidden'
       readonly icon?: never
       readonly iconClassName?: never
+      readonly iconControl?: never
       readonly actions?: never
       readonly closeIcon?: never
     }
@@ -108,6 +113,7 @@ export function PopupShell(props: PopupShellProps) {
     align = 'start',
     initialFocus,
     keepOpenOn,
+    ignoreOutside,
     getAnchor,
     keepOpenOnItem,
     returnFocus,
@@ -129,7 +135,8 @@ export function PopupShell(props: PopupShellProps) {
     const target = field ?? closeRef.current ?? contentRef.current
     target?.focus({ preventScroll: true })
     // A title field starts with the caret after its text, ready to add to it.
-    if (titleField !== undefined && target instanceof HTMLInputElement) {
+    const isTextField = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+    if ((titleField !== undefined || preferred != null) && isTextField) {
       target.setSelectionRange(target.value.length, target.value.length)
     }
   }
@@ -137,6 +144,7 @@ export function PopupShell(props: PopupShellProps) {
   const keepsOpen = (event: Event): boolean => {
     const target = event.target instanceof Element ? event.target : null
     if (target === null) return false
+    if (ignoreOutside !== undefined && target.closest(ignoreOutside) !== null) return true
     if (keepOpenOnItem !== undefined && target.closest(`[data-item="${CSS.escape(keepOpenOnItem)}"]`) !== null) return true
     if (keepOpenOn === undefined) return false
     const control = target.closest(keepOpenOn)
@@ -212,15 +220,17 @@ export function PopupShell(props: PopupShellProps) {
           ) : (
             <div className="flex h-36 shrink-0 items-center gap-8">
               <div className="flex min-w-0 flex-1 items-center gap-8 pl-10">
-                <span
-                  aria-hidden
-                  className={cn(
-                    'flex size-18 shrink-0 items-center justify-center text-foreground-secondary *:size-full',
-                    props.iconClassName,
-                  )}
-                >
-                  {props.icon}
-                </span>
+                {props.iconControl ?? (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'flex size-18 shrink-0 items-center justify-center text-foreground-secondary *:size-full',
+                      props.iconClassName,
+                    )}
+                  >
+                    {props.icon}
+                  </span>
+                )}
                 <h2 id={titleId} className={titleField === undefined ? 'truncate text-14 font-semibold' : 'sr-only'}>
                   {title}
                 </h2>

@@ -97,6 +97,32 @@ export function MenuRadioItem({ icon, checkIcon, children, className, ...props }
   )
 }
 
+export type MenuCheckboxItemProps = ComponentProps<typeof DropdownMenu.CheckboxItem> & {
+  /** 14 px leading icon. */
+  readonly icon?: ReactNode
+  /** The 14 px check, shown while checked. */
+  readonly checkIcon: ReactNode
+}
+
+/** A menu row that turns something on and off. */
+export function MenuCheckboxItem({ icon, checkIcon, children, className, ...props }: MenuCheckboxItemProps) {
+  return (
+    <DropdownMenu.CheckboxItem className={cn(rowClass, className)} {...props}>
+      {icon !== undefined && (
+        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-icon *:size-full">
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span aria-hidden className="ml-8 flex size-14 shrink-0 items-center justify-center text-icon">
+        <DropdownMenu.ItemIndicator className="flex size-full items-center justify-center *:size-full">
+          {checkIcon}
+        </DropdownMenu.ItemIndicator>
+      </span>
+    </DropdownMenu.CheckboxItem>
+  )
+}
+
 /** A hairline between groups of items. */
 export function MenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenu.Separator>) {
   return <DropdownMenu.Separator className={cn('mx-4 h-1 bg-border', className)} {...props} />

@@ -80,13 +80,14 @@ export const CreateTaskInWeek: Story = {
     await clickSlot(userEvent, '2026-12-15', 11 * 60 + 20)
     const menu = await openMenu()
     await expect(menu).toHaveAccessibleName('Create on Tuesday 15 December at 11:15')
-    await expect(body().getAllByRole('menuitem')).toHaveLength(4)
+    await expect(body().getAllByRole('menuitem')).toHaveLength(5)
     await userEvent.click(body().getByRole('menuitem', { name: /create Task/ }))
     await noMenu()
     const task = await canvas.findByRole('button', { name: 'Task, untitled, 11:15' })
     await expect(column('2026-12-15').contains(task)).toBe(true)
     await expect(task).toHaveAttribute('aria-current', 'true')
-    await waitFor(() => expect(task).toHaveFocus())
+    // A task opens its popup, with the text ready to type (spec 0012 AC-8).
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Task' })).toHaveFocus(), { timeout: 10_000 })
   },
 }
 
@@ -117,7 +118,9 @@ export const CreateOnFullMonthCard: Story = {
     await openMenu()
     await userEvent.click(body().getByRole('menuitem', { name: /create Note/ }))
     await noMenu()
-    // Focus lands on the new row when the card shows it, else on the card (it joins `+N items`).
+    // Its popup opens even when it joins `+N items`, and closing it lands in the card.
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Title' })).toHaveFocus(), { timeout: 10_000 })
+    await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(card('2026-12-10').contains(document.activeElement)).toBe(true))
     await expect(card('2026-12-10').getAttribute('aria-label')).not.toBe(before)
   },
@@ -157,7 +160,7 @@ export const CreateStintOnFutureSlot: Story = {
   },
 }
 
-/** AC-3: with a running Stint the menu has three rows and `S` does nothing (no pick, no Stats panel). */
+/** AC-3: with a running Stint the menu has four rows and `S` does nothing (no pick, no Stats panel). */
 export const LiveStintHidesStintRow: Story = {
   loaders: [bootScenario(runningStint)],
   play: async ({ canvas, userEvent }) => {
@@ -168,6 +171,7 @@ export const LiveStintHidesStintRow: Story = {
       'create TaskT',
       'create NoteN',
       'create EventE',
+      'create ReminderR',
     ])
     await userEvent.keyboard('s')
     await expect(body().getByRole('menu')).toBeVisible()
@@ -308,6 +312,10 @@ export const EnterAndSpacePick: Story = {
     await userEvent.keyboard('{Enter}')
     await noMenu()
     await expect(await canvas.findByRole('button', { name: 'Task, untitled, 09:00' })).toHaveAttribute('aria-current', 'true')
+    // The new task's popup is open: close it, or the next press would only close it.
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Task' })).toHaveFocus(), { timeout: 10_000 })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body().queryByRole('dialog')).toBeNull())
 
     await clickSlot(userEvent, '2026-12-15', 14 * 60)
     await openMenu()
@@ -324,7 +332,7 @@ export const PageHoldsStillWhileOpen: Story = {
     await clickSlot(userEvent, '2026-12-15', 9 * 60)
     await openMenu()
     await waitFor(() => expect(body().getAllByRole('menuitem')[0]).toHaveFocus())
-    // S, T, N and E are left out: they are the menu's own row keys.
+    // S, T, N, E and R are left out: they are the menu's own row keys.
     await userEvent.keyboard('wmckp{ArrowLeft}{ArrowRight}')
     await expect(body().getByRole('menu')).toBeVisible()
     await expect(document.querySelector('[role="dialog"]')).toBeNull()
@@ -353,7 +361,7 @@ export const NewItemScrollsClearOfHeader: Story = {
     await userEvent.keyboard('t')
     await noMenu()
     const task = await canvas.findByRole('button', { name: 'Task, untitled, 09:00' })
-    await waitFor(() => expect(task).toHaveFocus())
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Task' })).toHaveFocus(), { timeout: 10_000 })
     await waitFor(() =>
       expect(Math.round(task.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
         Math.round(header.getBoundingClientRect().bottom),

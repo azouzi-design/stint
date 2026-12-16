@@ -18,7 +18,7 @@ import { useSessionStore } from './session-store'
 import { selectStintTasks } from './selectors'
 import { applyStintPatch, buildStintTask, type StintPatch } from './stint'
 import { applyTaskPatch, type TaskPatch } from './tasks'
-import type { EventItem, Fixture, Item, StintItem } from './types'
+import type { EventItem, Fixture, GoalItem, Item, StintItem } from './types'
 
 /** Replaces all data with a fixture and sets today from `now` (for stories and tests). */
 export function loadFixture(fixture: Fixture, now: Date): void {
@@ -64,9 +64,15 @@ export function findStint(id: string): StintItem | undefined {
   return useDataStore.getState().items.find((item): item is StintItem => item.type === 'stint' && item.id === id)
 }
 
-/** The item behind a grid id that has a popup: an event (or one of its copies) or a Stint. */
-export function findPopupItem(id: string): EventItem | StintItem | undefined {
-  return findEvent(id) ?? findStint(id)
+/**
+ * The item behind a grid id that has a popup: any day item but a goal, a routine copy (stored or generated) or an
+ * event copy (which reads as its series).
+ */
+export function findPopupItem(id: string): Exclude<Item, GoalItem> | undefined {
+  const { items, rules } = useDataStore.getState()
+  const stored = items.find((item) => item.id === id)
+  if (stored !== undefined) return stored.type !== 'goal' && stored.placement.kind === 'day' ? stored : undefined
+  return findRoutineCopy(rules, items, id) ?? findEvent(id)
 }
 
 /** Puts `next` where `current` is, unless they are the same object. */

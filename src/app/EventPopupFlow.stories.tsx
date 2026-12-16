@@ -86,7 +86,7 @@ export const TimeMovedOutOfView: Story = {
   },
 }
 
-/** AC-1: with one event open, another opens in its place with its title focused; a task closes it. */
+/** AC-1: with one event open, another opens in its place with its title focused; a task takes its place. */
 export const SwitchAndClose: Story = {
   play: async ({ userEvent }) => {
     await userEvent.click(itemIn(column('2026-12-16'), /^Event, Kickoff call/))
@@ -105,7 +105,8 @@ export const SwitchAndClose: Story = {
     await userEvent.keyboard('{Enter}')
     await waitFor(() => expect(titleBox()).toHaveFocus())
     await userEvent.click(itemIn(column('2026-12-16'), /^Task, Send the recap/))
-    await noDialog()
+    await dialog('Task, Send the recap')
+    await dialogCount(1)
   },
 }
 

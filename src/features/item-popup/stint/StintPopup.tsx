@@ -9,6 +9,7 @@ import { PopupShell, type PopupCloseReason } from '@/ui/PopupShell'
 import { RichTextField } from '@/ui/RichTextField'
 import { StintMark } from '@/ui/StintMark'
 import { ProjectHeart } from '../ProjectHeart'
+import { ROW_CHECK } from '../shared'
 import { useRefocusTitle } from '../useRefocusTitle'
 import { LiveStintFacts } from './LiveStintFacts'
 import { StintFactsRow } from './StintFactsRow'
@@ -51,6 +52,7 @@ export function StintPopup({
       }}
       getAnchor={getAnchor}
       keepOpenOnItem={stint.id}
+      ignoreOutside={ROW_CHECK}
       onPressOutside={onPressOutside}
       returnFocus={returnFocus}
       initialFocus="[data-title]"

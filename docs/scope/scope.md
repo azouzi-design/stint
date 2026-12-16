@@ -257,14 +257,14 @@ spec [0011](../specs/0011-stint-block-stint-popup/index.md) · code in `src/feat
 ### 16. Tasks, routines, processes & reminders · in-progress
 The compact items: task with checkbox, repeat chip (`D` `W` `M`) for routines, process with percentage and its progress popup, the routine repeat popup, and the new Reminder item (message + time). Includes notes as short grid items.
 **Done when:** each type renders and checks off like Figma, and the process, routine and reminder popups edit their values on fixtures.
-spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md)
+spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md) · code in `src/data/`, `src/lib/calendar-item.ts`, `src/ui/calendar-item/`, `src/features/item-popup/`
 
 - [x] Design it (spec): `/architect tasks, routines, processes & reminders`
-- [ ] Build it: `/develop tasks, routines, processes & reminders`
-  - [ ] Data: `remind` and `anchorDate`, routine check off and the rule split, stop repeating and remove this day, process, reminder and note writes, the `compactItems` scenario (AC-2, AC-11, AC-12, AC-14, AC-19)
-  - [ ] Rows on both grids: the grid checkbox, repeat, percentage and bell chips, the reminder time, done look and names (AC-1 to AC-7, AC-20)
-  - [ ] The five popup bodies: task, routine, process, reminder and note, with `Slider` and the checkbox menu item (AC-9 to AC-16, AC-18, AC-20)
-  - [ ] Wired in the popup host and `useItemPopup`, `create Reminder` on `R`, flow stories and the `design.md` note (AC-8, AC-17, AC-18, AC-20)
+- [x] Build it: `/develop tasks, routines, processes & reminders`
+  - [x] Data: `remind` and `anchorDate`, routine check off and the rule split, stop repeating and remove this day, process, reminder and note writes, the `compactItems` scenario (AC-2, AC-11, AC-12, AC-14, AC-19)
+  - [x] Rows on both grids: the grid checkbox, repeat, percentage and bell chips, the reminder time, done look and names (AC-1 to AC-7, AC-20)
+  - [x] The five popup bodies: task, routine, process, reminder and note, with `Slider` and the checkbox menu item (AC-9 to AC-16, AC-18, AC-20)
+  - [x] Wired in the popup host and `useItemPopup`, `create Reminder` on `R`, flow stories and the `design.md` note (AC-8, AC-17, AC-18, AC-20)
 - [ ] Verify it: `/check verify tasks, routines, processes & reminders`
 - [ ] Test it: `/test tasks, routines, processes & reminders`
 

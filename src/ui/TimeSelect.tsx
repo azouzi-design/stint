@@ -17,8 +17,8 @@ export type TimeSelectProps = {
   readonly 'aria-label': string
   /** Leading 16 px clock icon. */
   readonly icon: ReactNode
-  /** Trailing 16 px chevron. */
-  readonly chevron: ReactNode
+  /** Trailing 16 px chevron, left out where the design has none. */
+  readonly chevron?: ReactNode
   /** The 14 px check on the selected row. */
   readonly checkIcon: ReactNode
   readonly className?: string
@@ -40,7 +40,7 @@ export function TimeSelect({ value, options, onChange, icon, chevron, checkIcon,
         <span className="min-w-0 flex-1 truncate text-left tabular-nums">
           <Select.Value>{formatMinutes(value)}</Select.Value>
         </span>
-        <Select.Icon className={iconSlot}>{chevron}</Select.Icon>
+        {chevron !== undefined && <Select.Icon className={iconSlot}>{chevron}</Select.Icon>}
       </Select.Trigger>
       <Select.Portal>
         <Select.Content

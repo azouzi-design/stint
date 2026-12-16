@@ -292,6 +292,25 @@ The popup of a Stint (spec 0011, Figma `overlay-stint` `2618:2362`) lives in `sr
 - Notes: `RichTextField`.
 - Bottom row: three read only cells, 36 tall, 6 apart: focused time, tasks, time range. The range takes what it needs and the other two share the rest.
 
+## Task, routine, process and reminder rows
+
+The compact rows (spec 0012, Figma `2617:670`). The parts are `CalendarRow`, `RowCheckbox` and `RowTrailing` in `src/ui/calendar-item/`; the facts come from `rowFacts` in `src/lib/calendar-item.ts`.
+
+- A task or routine has a `TaskCheckbox` over the icon slot: pointer only, and a press moves no focus. Keyboard users check off in the popup.
+- Chips are `MetaChip`s flush right: routine repeat (`repeat`, `D` `W` `M`), process percentage, then `bell-2` when it reminds. A reminder shows its time in `text-12` instead. All hide under a 112 px row (`@row-chips`).
+- Done (a checked task or routine, a process at 100) is struck through.
+- Quiet text (done, the time, `untitled`) is `foreground-tertiary` on `muted` and `foreground-secondary` on a project tint, where the lighter gray falls below 4.5:1.
+
+## Compact item popups
+
+The popups of a task, routine, process, reminder and note (spec 0012, Figma `2618:2652` and `2615:14320`) live in `src/features/item-popup/<type>/`.
+
+- **Task** (`md`): no header, one 38 tall `muted` line with its checkbox and text.
+- **Routine** (`sm`): an 18 checkbox where the icon goes, the title, `⋯` (remind, stop repeating, remove this day), close, then the repeat `SegmentedControl`.
+- **Process** (`sm`): `loader` or `circle-check`, title, `⋯` (remind, delete), close, then `Slider` and the percentage.
+- **Reminder** (`sm`): the word `Reminder`, `⋯`, close, a 64 tall message and a `TimeSelect` with no chevron.
+- **Note** (`md`): the event popup's header (with the heart) over a `RichTextField`.
+
 ## Known accessibility exceptions
 
 Chosen on purpose to match Figma (spec 0002), and revisited before public cutover (feature 33):
