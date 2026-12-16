@@ -39,7 +39,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 13 | Create menu on the grid | Phase 1: Clickable shell | done |
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | done |
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | done |
-| 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | planned |
+| 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | in-progress |
 | 17 | Stint bar | Phase 1: Clickable shell | planned |
 | 18 | Notes view | Phase 1: Clickable shell | planned |
 | 19 | Projects in the new style | Phase 1: Clickable shell | planned |
@@ -254,16 +254,19 @@ spec [0011](../specs/0011-stint-block-stint-popup/index.md) · code in `src/feat
 - [x] Verify it: `/check verify stint block & stint popup`
 - [x] Test it: `/test stint block & stint popup`
 
-### 16. Tasks, routines, processes & reminders · needs a decision
+### 16. Tasks, routines, processes & reminders · in-progress
 The compact items: task with checkbox, repeat chip (`D` `W` `M`) for routines, process with percentage and its progress popup, the routine repeat popup, and the new Reminder item (message + time). Includes notes as short grid items.
 **Done when:** each type renders and checks off like Figma, and the process, routine and reminder popups edit their values on fixtures.
+spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md)
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect tasks, routines, processes & reminders`
+- [x] Design it (spec): `/architect tasks, routines, processes & reminders`
+- [ ] Build it: `/develop tasks, routines, processes & reminders`
+  - [ ] Data: `remind` and `anchorDate`, routine check off and the rule split, stop repeating and remove this day, process, reminder and note writes, the `compactItems` scenario (AC-2, AC-11, AC-12, AC-14, AC-19)
+  - [ ] Rows on both grids: the grid checkbox, repeat, percentage and bell chips, the reminder time, done look and names (AC-1 to AC-7, AC-20)
+  - [ ] The five popup bodies: task, routine, process, reminder and note, with `Slider` and the checkbox menu item (AC-9 to AC-16, AC-18, AC-20)
+  - [ ] Wired in the popup host and `useItemPopup`, `create Reminder` on `R`, flow stories and the `design.md` note (AC-8, AC-17, AC-18, AC-20)
+- [ ] Verify it: `/check verify tasks, routines, processes & reminders`
+- [ ] Test it: `/test tasks, routines, processes & reminders`
 
 ### 17. Stint bar · needs a decision
 The bar's three states: empty ("Start a Stint…"), running (black, live time) and paused. Starting from the bar starts a Stint now. Time's up is not designed yet, so the spec carries the MVP time's up flow into the new style.
@@ -491,6 +494,9 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Undo or confirm for deleting an item**: needed before Phase 3 makes data real, now also `Delete Stint` and removing a Stint's task (from specs 0010 and 0011) · needs a decision
 - **Reorder a Stint's tasks**: drag them by a grip in the popup, as in the MVP, with the drag work of feature 20 (from spec 0011)
 - **Long Stint task text wraps**: an auto growing field in the Stint popup in place of the one line field, if one line proves too tight (from spec 0011)
+- **Remove a new item left blank**: a task, note, reminder or event made from the grid and closed untouched is removed, for every type at once (from spec 0012) · needs a decision
+- **Custom routine repeats**: every two weeks, weekdays only, and similar cases Figma notes are missing (from spec 0012) · needs a decision
+- **Check off on the grid by keyboard**: a way to check a focused task or routine row without opening its popup, if two steps prove slow (from spec 0012) · needs a decision
 
 ## Legend
 
