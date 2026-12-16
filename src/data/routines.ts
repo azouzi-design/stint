@@ -1,4 +1,4 @@
-import { eachDateKey, type DateKey } from '@/lib/dates'
+import { addDaysToKey, eachDateKey, type DateKey } from '@/lib/dates'
 import { isRepeatDay } from './repeat'
 import type { Item, RoutineItem, RoutineRule } from './types'
 
@@ -15,7 +15,7 @@ export function isRoutineScheduled(rule: RoutineRule, date: DateKey): boolean {
   if (date < rule.startDate) return false
   if (rule.endDate !== null && date > rule.endDate) return false
   if (rule.skip.includes(date)) return false
-  return isRepeatDay(rule.repeat, rule.startDate, date)
+  return isRepeatDay(rule.repeat, rule.anchorDate ?? rule.startDate, date)
 }
 
 function generatedCopy(rule: RoutineRule, ruleDate: DateKey): RoutineItem {
@@ -29,6 +29,7 @@ function generatedCopy(rule: RoutineRule, ruleDate: DateKey): RoutineItem {
     done: false,
     repeat: rule.repeat,
     startMin: rule.startMin,
+    remind: rule.remind,
     ruleId: rule.id,
     ruleDate,
   }
@@ -75,4 +76,101 @@ export function findRoutineCopy(
   const stored = items.find((item) => item.id === id)
   if (stored !== undefined && stored.type === 'routine') return stored
   return isRoutineScheduled(rule, ruleDate) ? generatedCopy(rule, ruleDate) : undefined
+}
+
+/** The fields a routine edit may change. */
+export type RoutinePatch = Partial<Pick<RoutineRule, 'text' | 'repeat' | 'remind'>>
+
+/** The rules and items a routine write replaces; the same arrays when nothing changes. */
+export interface RoutineData {
+  readonly rules: readonly RoutineRule[]
+  readonly items: readonly Item[]
+}
+
+/** Stores a copy with a new done mark: the stored one is replaced, a generated one is added. */
+export function storeRoutineCopy(
+  items: readonly Item[],
+  copy: RoutineItem,
+  patch: Pick<RoutineItem, 'done'>,
+): readonly Item[] {
+  const stored = items.find((item) => item.id === copy.id)
+  if (stored === undefined) return [...items, { ...copy, ...patch }]
+  if (stored.type !== 'routine' || stored.done === patch.done) return items
+  return items.map((item) => (item === stored ? { ...stored, ...patch } : item))
+}
+
+/** The rules with one rule swapped for its replacements. */
+function replaceRule(
+  rules: readonly RoutineRule[],
+  rule: RoutineRule,
+  ...next: readonly RoutineRule[]
+): readonly RoutineRule[] {
+  return rules.flatMap((candidate) => (candidate === rule ? next : [candidate]))
+}
+
+/**
+ * Applies an edit to the opened copy and every later one. From the rule's first copy the rule changes in place; from a
+ * later one it splits: the earlier part takes the id `<ruleId>~<startDate>` and ends the day before, the later part
+ * keeps the id, so the opened copy keeps its own. A repeat change restarts from the copy's date.
+ */
+export function splitRoutineRule(
+  rules: readonly RoutineRule[],
+  items: readonly Item[],
+  copy: RoutineItem,
+  patch: RoutinePatch,
+): RoutineData {
+  const rule = rules.find((candidate) => candidate.id === copy.ruleId)
+  if (rule === undefined) return { rules, items }
+  const { text = rule.text, repeat = rule.repeat, remind = rule.remind } = patch
+  if (text === rule.text && repeat === rule.repeat && remind === rule.remind) return { rules, items }
+
+  const restarts = repeat !== rule.repeat
+  const from = copy.ruleDate
+  const inPlace = from === rule.startDate
+  const later: RoutineRule = {
+    ...rule,
+    text,
+    repeat,
+    remind,
+    startDate: from,
+    skip: inPlace ? rule.skip : rule.skip.filter((date) => date >= from),
+    anchorDate: restarts ? null : inPlace ? rule.anchorDate : (rule.anchorDate ?? rule.startDate),
+  }
+  const earlier: RoutineRule = {
+    ...rule,
+    id: `${rule.id}~${rule.startDate}`,
+    endDate: addDaysToKey(from, -1),
+    skip: rule.skip.filter((date) => date < from),
+  }
+
+  const nextItems = items.flatMap((item): readonly Item[] => {
+    if (!isStoredCopyOf(item, rule)) return [item]
+    if (item.ruleDate < from) {
+      if (inPlace) return [item]
+      return [{ ...item, ruleId: earlier.id, id: routineCopyId(earlier.id, item.ruleDate) }]
+    }
+    return isRoutineScheduled(later, item.ruleDate) ? [{ ...item, text, repeat, remind }] : []
+  })
+
+  return { rules: inPlace ? replaceRule(rules, rule, later) : replaceRule(rules, rule, earlier, later), items: nextItems }
+}
+
+/** Ends the routine on the copy's date: this and earlier copies stay, later ones are gone. */
+export function stopRoutineAfter(rules: readonly RoutineRule[], items: readonly Item[], copy: RoutineItem): RoutineData {
+  const rule = rules.find((candidate) => candidate.id === copy.ruleId)
+  if (rule === undefined || rule.endDate === copy.ruleDate) return { rules, items }
+  return {
+    rules: replaceRule(rules, rule, { ...rule, endDate: copy.ruleDate }),
+    items: items.filter((item) => !(isStoredCopyOf(item, rule) && item.ruleDate > copy.ruleDate)),
+  }
+}
+
+/** Removes one day of a routine: the date is skipped from now on and its stored copy goes. */
+export function removeRoutineDay(rules: readonly RoutineRule[], items: readonly Item[], copy: RoutineItem): RoutineData {
+  const rule = rules.find((candidate) => candidate.id === copy.ruleId)
+  if (rule === undefined || rule.skip.includes(copy.ruleDate)) return { rules, items }
+  return {
+    rules: replaceRule(rules, rule, { ...rule, skip: [...rule.skip, copy.ruleDate] }),
+    items: items.filter((item) => !(isStoredCopyOf(item, rule) && item.ruleDate === copy.ruleDate)),
+  }
 }

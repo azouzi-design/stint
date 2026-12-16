@@ -7,8 +7,15 @@ export {
   findPopupItem,
   findStint,
   loadFixture,
+  removeRoutineDay,
+  setRoutineDone,
   setToday,
+  stopRoutineAfter,
   updateEvent,
+  updateNote,
+  updateProcess,
+  updateReminder,
+  updateRoutine,
   updateStint,
   updateTask,
 } from './actions'
@@ -16,7 +23,10 @@ export type { CreatableType } from './create'
 export { eventSeriesId, findEventSeries, type EventPatch } from './events'
 export { useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useStint, useStintTaskCounts, useStintTasks, useToday, useUser } from './hooks'
 export { FIXTURE_USER } from './fixtures/user'
-export { isProcessShownOn } from './processes'
+export type { NotePatch } from './notes'
+export { isProcessShownOn, type ProcessPatch } from './processes'
+export type { ReminderPatch } from './reminders'
+export type { RoutinePatch } from './routines'
 export { compareDayItems, startMinOf } from './selectors'
 export { itemTypeLabel } from './types'
 export { focusedMinutes, liveEndMin, type StintPatch, type TaskCounts } from './stint'

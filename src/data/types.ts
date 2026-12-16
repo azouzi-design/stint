@@ -103,6 +103,8 @@ export interface RoutineItem extends BaseItem {
   readonly done: boolean
   readonly repeat: RepeatKind
   readonly startMin: Minutes
+  /** Ring at `startMin` (feature 31). */
+  readonly remind: boolean
   readonly ruleId: string
   /** The date this copy was scheduled for; stays the same when the copy is moved to another day. */
   readonly ruleDate: DateKey
@@ -126,6 +128,8 @@ export interface ProcessItem extends BaseItem {
   readonly pauses: readonly PauseRange[]
   readonly rank: number | null
   readonly startMin: Minutes
+  /** Ring at `startMin` (feature 31). */
+  readonly remind: boolean
 }
 
 export interface ReminderItem extends BaseItem {
@@ -174,6 +178,9 @@ export interface RoutineRule {
   readonly endDate: DateKey | null
   readonly startMin: Minutes
   readonly skip: readonly DateKey[]
+  readonly remind: boolean
+  /** The date that sets the weekday or day of the month; null means `startDate`. On or before `startDate`. */
+  readonly anchorDate: DateKey | null
 }
 
 /** The live timer of the running or paused Stint (session state, so a tick never redraws the grid). */

@@ -293,6 +293,7 @@ export interface ProcessSpec {
   readonly pauses?: ProcessItem['pauses']
   readonly rank?: number
   readonly project?: string
+  readonly remind?: boolean
 }
 
 /** A process item that starts on one day. */
@@ -309,5 +310,6 @@ export function processItem(spec: ProcessSpec, order: number): ProcessItem {
     pauses: spec.pauses ?? [],
     rank: spec.rank ?? null,
     startMin: spec.startMin,
+    remind: spec.remind ?? false,
   }
 }

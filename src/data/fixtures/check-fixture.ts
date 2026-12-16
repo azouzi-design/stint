@@ -65,6 +65,9 @@ function itemProblems(item: Item, fixture: Fixture, rules: ReadonlyMap<string, R
       else if (!isRoutineScheduled(rule, item.ruleDate)) {
         problems.push(`${label}: rule ${item.ruleId} does not schedule ${item.ruleDate}`)
       }
+      if (rule !== undefined && (item.text !== rule.text || item.repeat !== rule.repeat || item.remind !== rule.remind)) {
+        problems.push(`${label}: does not match the text, repeat and remind of rule ${item.ruleId}`)
+      }
       break
     }
     case 'process':
@@ -137,7 +140,10 @@ function clockProblems(fixture: Fixture): readonly string[] {
 export function checkFixture(fixture: Fixture): readonly string[] {
   const rules: ReadonlyMap<string, RoutineRule> = new Map(fixture.rules.map((rule) => [rule.id, rule]))
   const ids = [...fixture.items.map((item) => item.id), ...fixture.rules.map((rule) => rule.id), ...fixture.projects.map((p) => p.id)]
-  const orders = fixture.items.map((item) => `${placementLabel(item.placement)} #${item.order}`)
+  // Routine copies all carry the same order and sort by their rule, so they are left out.
+  const orders = fixture.items
+    .filter((item) => item.type !== 'routine')
+    .map((item) => `${placementLabel(item.placement)} #${item.order}`)
   const emptyDays: readonly DateKey[] = fixture.emptyDays
 
   return [
@@ -147,6 +153,9 @@ export function checkFixture(fixture: Fixture): readonly string[] {
     ...fixture.rules.flatMap((rule) => [
       ...(isDateKey(rule.startDate) ? [] : [`rule ${rule.id}: bad startDate`]),
       ...(rule.endDate !== null && rule.endDate < rule.startDate ? [`rule ${rule.id}: ends before it starts`] : []),
+      ...(rule.anchorDate !== null && (!isDateKey(rule.anchorDate) || rule.anchorDate > rule.startDate)
+        ? [`rule ${rule.id}: anchorDate is not on or before startDate`]
+        : []),
       ...(rule.skip.every(isDateKey) ? [] : [`rule ${rule.id}: bad skip date`]),
       ...(rule.projectId === null || fixture.projects.some((p) => p.id === rule.projectId)
         ? []

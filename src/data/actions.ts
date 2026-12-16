@@ -1,7 +1,19 @@
 import { toDateKey, type DateKey, type Minutes } from '@/lib/dates'
 import { buildNewItem, nextOrderOn, type CreatableType } from './create'
 import { useDataStore } from './data-store'
+import { applyNotePatch, type NotePatch } from './notes'
 import { applyEventPatch, findEventSeries, type EventPatch } from './events'
+import { applyProcessPatch, type ProcessPatch } from './processes'
+import { applyReminderPatch, type ReminderPatch } from './reminders'
+import {
+  findRoutineCopy,
+  removeRoutineDay as removeDay,
+  splitRoutineRule,
+  stopRoutineAfter as stopAfter,
+  storeRoutineCopy,
+  type RoutineData,
+  type RoutinePatch,
+} from './routines'
 import { useSessionStore } from './session-store'
 import { selectStintTasks } from './selectors'
 import { applyStintPatch, buildStintTask, type StintPatch } from './stint'
@@ -84,6 +96,63 @@ export function addStintTask(stintId: string, text: string): string | undefined 
 export function updateTask(id: string, patch: TaskPatch): void {
   const task = useDataStore.getState().items.find((item) => item.id === id)
   if (task?.type === 'task') replaceItem(task, applyTaskPatch(task, patch))
+}
+
+/** The routine copy behind an id and the data it was read from; undefined for anything the rules do not schedule. */
+function openedCopy(copyId: string) {
+  const { rules, items } = useDataStore.getState()
+  const copy = findRoutineCopy(rules, items, copyId)
+  return copy === undefined ? undefined : { rules, items, copy }
+}
+
+/** Saves the rules and items of a routine write, unless nothing changed. */
+function saveRoutine(next: RoutineData): void {
+  const { rules, items } = useDataStore.getState()
+  if (next.rules !== rules || next.items !== items) useDataStore.setState({ rules: next.rules, items: next.items })
+}
+
+/** Checks or unchecks one routine copy, storing it if it was only generated. */
+export function setRoutineDone(copyId: string, done: boolean): void {
+  const opened = openedCopy(copyId)
+  if (opened === undefined) return
+  const items = storeRoutineCopy(opened.items, opened.copy, { done })
+  if (items !== opened.items) useDataStore.setState({ items })
+}
+
+/** Changes a routine's text, repeat or reminder from this copy on. */
+export function updateRoutine(copyId: string, patch: RoutinePatch): void {
+  const opened = openedCopy(copyId)
+  if (opened !== undefined) saveRoutine(splitRoutineRule(opened.rules, opened.items, opened.copy, patch))
+}
+
+/** Ends a routine on this copy's date. */
+export function stopRoutineAfter(copyId: string): void {
+  const opened = openedCopy(copyId)
+  if (opened !== undefined) saveRoutine(stopAfter(opened.rules, opened.items, opened.copy))
+}
+
+/** Removes this copy's day from its routine. */
+export function removeRoutineDay(copyId: string): void {
+  const opened = openedCopy(copyId)
+  if (opened !== undefined) saveRoutine(removeDay(opened.rules, opened.items, opened.copy))
+}
+
+/** Changes a process's text, progress or reminder. An unknown id or another type does nothing. */
+export function updateProcess(id: string, patch: ProcessPatch): void {
+  const process = useDataStore.getState().items.find((item) => item.id === id)
+  if (process?.type === 'process') replaceItem(process, applyProcessPatch(process, patch, useSessionStore.getState().today))
+}
+
+/** Changes a reminder's message or time. An unknown id or another type does nothing. */
+export function updateReminder(id: string, patch: ReminderPatch): void {
+  const reminder = useDataStore.getState().items.find((item) => item.id === id)
+  if (reminder?.type === 'reminder') replaceItem(reminder, applyReminderPatch(reminder, patch))
+}
+
+/** Changes a note's title, body or project. An unknown id or another type does nothing. */
+export function updateNote(id: string, patch: NotePatch): void {
+  const note = useDataStore.getState().items.find((item) => item.id === id)
+  if (note?.type === 'note') replaceItem(note, applyNotePatch(note, patch))
 }
 
 /**

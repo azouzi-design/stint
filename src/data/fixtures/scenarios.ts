@@ -1,7 +1,8 @@
 import { eachDateKey, mondayOf, monthKeyOf, addDaysToKey, toDateKey, type DateKey } from '@/lib/dates'
-import type { Fixture, Item } from '../types'
+import { richText } from '@/lib/rich-text'
+import type { Fixture, Item, ProcessItem, RoutineRule } from '../types'
 import { buildFixtures } from './build-fixtures'
-import { at, BUSY_DAY, dayItems, FILLER_DAY, OVERLAP_DAY, stintTasks, type DaySpec } from './day-content'
+import { at, BUSY_DAY, dayItems, FILLER_DAY, OVERLAP_DAY, processItem, stintTasks, type DaySpec } from './day-content'
 
 /** A named set of mock data for a story; stories pass a fixed date so they render the same every time. */
 export type Scenario = (now: Date) => Fixture
@@ -112,5 +113,51 @@ export const noProjects: Scenario = (now) => {
     projects: [],
     items: base.items.map((item) => ({ ...item, projectId: null })),
     rules: base.rules.map((rule) => ({ ...rule, projectId: null })),
+  }
+}
+
+/** The last 31st before a day: a monthly routine started there clamps in shorter months. */
+function last31stBefore(date: DateKey): DateKey {
+  const days = eachDateKey(addDaysToKey(date, -62), addDaysToKey(date, -1)).filter((day) => day.endsWith('-31'))
+  return days[days.length - 1]
+}
+
+/**
+ * The default week plus one of each compact item's edge: a done task, a monthly routine started on a 31st
+ * (`rule-bills`), a process finished yesterday, a blank reminder and a note with a project.
+ */
+export const compactItems: Scenario = (now) => {
+  const base = buildFixtures(now)
+  const today = toDateKey(now)
+  const placement = { kind: 'day', date: today } as const
+  const rangeStart = base.rules.find((rule) => rule.id === 'rule-stretch')?.startDate ?? today
+  const bills: RoutineRule = {
+    id: 'rule-bills',
+    text: 'Send the invoices',
+    repeat: 'monthly',
+    projectId: 'proj-product',
+    startDate: last31stBefore(rangeStart),
+    endDate: null,
+    startMin: at(11),
+    skip: base.emptyDays,
+    remind: false,
+    anchorDate: null,
+  }
+  const yesterday = addDaysToKey(today, -1)
+  const shipped: ProcessItem = processItem(
+    { id: 'compact-process', text: 'Ship the changelog', progress: 100, start: yesterday, startMin: at(12), doneOn: yesterday },
+    EXTRA_ORDER,
+  )
+  const extras: readonly Item[] = [
+    { type: 'task', id: 'compact-task', order: EXTRA_ORDER + 1, projectId: 'proj-home', placement, text: 'Water the plants', done: true, startMin: at(12, 30) },
+    { type: 'reminder', id: 'compact-reminder', order: EXTRA_ORDER + 2, projectId: null, placement, text: '', startMin: at(14, 30) },
+    { type: 'note', id: 'compact-note', order: EXTRA_ORDER + 3, projectId: 'proj-writing', placement, title: 'Launch ideas', body: richText('Start with the calendar.'), startMin: at(15) },
+  ]
+  return {
+    ...base,
+    items: [...base.items, shipped, ...extras],
+    rules: [...base.rules, bills],
+    // Yesterday may be the fixture's empty day; with the finished process on it, it is not empty any more.
+    emptyDays: base.emptyDays.filter((date) => date !== yesterday),
   }
 }

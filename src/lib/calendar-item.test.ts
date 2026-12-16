@@ -19,10 +19,10 @@ const stint: Item = {
 }
 const task: Item = { ...base, type: 'task', placement: DAY, text: 'Send recap', done: false, startMin: 600 }
 const routine: Item = {
-  ...base, type: 'routine', placement: DAY, text: 'Stretch', done: true, repeat: 'daily', startMin: 450, ruleId: 'r', ruleDate: '2026-12-14',
+  ...base, type: 'routine', placement: DAY, text: 'Stretch', done: true, repeat: 'daily', startMin: 450, ruleId: 'r', ruleDate: '2026-12-14', remind: false,
 }
 const process: Item = {
-  ...base, type: 'process', placement: DAY, text: 'Learn', progress: 40, doneOn: null, pauses: [], rank: null, startMin: 540,
+  ...base, type: 'process', placement: DAY, text: 'Learn', progress: 40, doneOn: null, pauses: [], rank: null, startMin: 540, remind: false,
 }
 const reminder: Item = { ...base, type: 'reminder', placement: DAY, text: 'Call', startMin: 600 }
 const note: Item = {

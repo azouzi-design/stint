@@ -12,9 +12,9 @@ const dayMap = (fixture: ReturnType<scenarios.Scenario>, from: string, to: strin
   selectItemsInRange({ items: fixture.items, rules: fixture.rules }, from, to, TODAY)
 
 describe('scenarios', () => {
-  it('exports the eight named scenarios', () => {
+  it('exports the nine named scenarios', () => {
     expect(Object.keys(scenarios).sort()).toEqual(
-      ['busyDay', 'emptyWeek', 'fullMonth', 'noProjects', 'overlapDay', 'pausedStint', 'runningStint', 'stintDetails'].sort(),
+      ['busyDay', 'compactItems', 'emptyWeek', 'fullMonth', 'noProjects', 'overlapDay', 'pausedStint', 'runningStint', 'stintDetails'].sort(),
     )
   })
 

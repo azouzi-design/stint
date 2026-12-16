@@ -94,6 +94,7 @@ describe('nextOrderOn', () => {
     done: false,
     repeat: 'daily',
     startMin: 0,
+    remind: false,
     ruleId: 'rule',
     ruleDate: DAY,
   }
@@ -109,6 +110,7 @@ describe('nextOrderOn', () => {
     pauses: [],
     rank: null,
     startMin: 0,
+    remind: false,
   }
 
   it('is 0 on an empty day', () => {
@@ -138,6 +140,7 @@ describe('where a new item sorts among others at the same minute (covers: AC-4)'
     done: false,
     repeat: 'daily',
     startMin: 450,
+    remind: false,
     ruleId: 'rule',
     ruleDate: DAY,
   }
@@ -153,6 +156,7 @@ describe('where a new item sorts among others at the same minute (covers: AC-4)'
     pauses: [],
     rank: null,
     startMin: 450,
+    remind: false,
   }
   const sortedIds = (items: readonly Item[]) => {
     const created = buildNewItem('task', DAY, 450, 'new', nextOrderOn(items, DAY))

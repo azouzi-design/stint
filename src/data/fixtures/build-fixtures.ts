@@ -127,6 +127,8 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
       endDate: null,
       startMin: at(7, 30),
       skip: [emptyDay],
+      remind: false,
+      anchorDate: null,
     },
     {
       id: 'rule-weekly-review',
@@ -137,6 +139,8 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
       endDate: null,
       startMin: at(16, 30),
       skip: [emptyDay],
+      remind: true,
+      anchorDate: null,
     },
     {
       id: 'rule-rent',
@@ -147,6 +151,8 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
       endDate: null,
       startMin: at(8, 15),
       skip: [emptyDay],
+      remind: false,
+      anchorDate: null,
     },
     {
       id: 'rule-practice',
@@ -157,6 +163,8 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
       endDate: addDaysToKey(monday, -1),
       startMin: at(19),
       skip: [emptyDay],
+      remind: false,
+      anchorDate: null,
     },
   ]
   const stretchDay = freeDay(-1)
@@ -170,6 +178,7 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
     done: true,
     repeat: 'daily',
     startMin: at(7, 30),
+    remind: false,
     ruleId: 'rule-stretch',
     ruleDate: stretchDay,
   }
@@ -250,7 +259,7 @@ export function buildFixtures(now: Date, options: BuildOptions = {}): Fixture {
     const office = afterEmpty(addDaysToKey(today, -6))
     const trip = afterEmpty(addDaysToKey(today, -7))
     return [
-      { id: 'proc-learn', text: 'Learn the new design tool', progress: 40, start: learn, startMin: at(9), rank: 1, project: 'proj-product' },
+      { id: 'proc-learn', text: 'Learn the new design tool', progress: 40, start: learn, startMin: at(9), rank: 1, project: 'proj-product', remind: true },
       {
         id: 'proc-read',
         text: 'Read the research backlog',
