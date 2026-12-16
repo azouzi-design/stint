@@ -279,7 +279,7 @@ spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/c
   - [x] Fixtures, the dev `?stint=` switch, the second clock, the exact `useReadNow`, the fake clock story frame, and the start and length parsing (AC-3, AC-7, AC-22)
   - [x] The bar: start field, running, paused and time's up bars, the `anyScope` shortcuts and `K`, announcements, narrow widths (AC-1, AC-2, AC-4 to AC-11, AC-13, AC-19, AC-20)
   - [x] The time's up screen with extend and Done, then flow stories on the fake clock and the `design.md` note (AC-12 to AC-18, AC-22)
-- [ ] Verify it: `/check verify stint bar`
+- [x] Verify it: `/check verify stint bar`
 - [ ] Test it: `/test stint bar`
 
 ### 18. Notes view · needs a decision
