@@ -37,6 +37,11 @@ const advance = (name: 'Advance 1 second' | 'Advance 1 minute' | "Advance to tim
 }
 const stints = () => useDataStore.getState().items.filter((item): item is StintItem => item.type === 'stint')
 const newest = () => stints()[stints().length - 1]
+/** Sends the pause keys and says whether the app kept the browser from acting on them (printing). */
+const printBlocked = () =>
+  !document.body.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'p', metaKey: IS_APPLE, ctrlKey: !IS_APPLE, bubbles: true, cancelable: true }),
+  )
 const liveStint = () => stints().find((item) => item.id === useSessionStore.getState().clock?.stintId)
 const block = (id: string) => document.querySelector<HTMLElement>(`[data-item="${id}"]`)
 const dialogCount = (count: number) =>
@@ -57,6 +62,8 @@ async function openPopup(userEvent: User, id: string) {
 export const StartPauseStop: Story = {
   loaders: [bootScenario(noStint)],
   play: async ({ userEvent }) => {
+    // With no live Stint the pause keys stay the browser's own.
+    await expect(printBlocked()).toBe(false)
     await userEvent.keyboard('k')
     await expect(field()).toHaveFocus()
     await userEvent.keyboard('25 Write brief{Enter}')
@@ -91,6 +98,7 @@ export const TimeUpExtendDone: Story = {
     advance('Advance 1 second', 10)
     await timeUpScreen()
     await waitFor(() => expect(extendField()).toHaveFocus())
+    await expect(block('stint-running')).toHaveTextContent('50m/50m')
     await userEvent.keyboard('20{Enter}')
     await dialogCount(0)
     await expect(timer()).toHaveTextContent('20:00')
@@ -101,7 +109,7 @@ export const TimeUpExtendDone: Story = {
     await waitFor(() => expect(extendField()).toHaveFocus())
     await userEvent.keyboard('{Enter}')
     await dialogCount(0)
-    await expect(stints().find((item) => item.id === 'stint-running')).toMatchObject({ status: 'finished', focusedMin: 70 })
+    await expect(stints().find((item) => item.id === 'stint-running')).toMatchObject({ status: 'finished', focusedMin: 70, endMin: 650 })
     await waitFor(() => expect(field()).toHaveFocus())
     await said('Stint saved, 1 hour 10 minutes focused')
   },
@@ -118,6 +126,8 @@ export const HideReopenDone: Story = {
     await waitFor(() => expect(button('Extend')).toHaveFocus())
     await userEvent.keyboard(pauseKeys)
     await expect(liveStint()?.status).toBe('running')
+    // Still swallowed in time's up, so nothing prints.
+    await expect(printBlocked()).toBe(true)
     await userEvent.keyboard('k')
     await timeUpScreen()
     await waitFor(() => expect(extendField()).toHaveFocus())
@@ -155,6 +165,8 @@ export const ShortcutsWhileTyping: Story = {
     await expect(useSessionStore.getState().clock).toBeNull()
     await dialogCount(1)
     await expect(screen.getByRole('textbox', { name: 'Title' })).toHaveFocus()
+    // The popup is now the finished one, with the span from start to stop.
+    await expect(screen.getByRole('dialog')).toHaveTextContent(/10:05\D{1,3}10:30/)
   },
 }
 
@@ -175,5 +187,63 @@ export const StartKeyAndEscape: Story = {
     await expect(button('Plan')).toHaveFocus()
     await expect(button('Plan')).toHaveAttribute('aria-pressed', 'true')
     await expect(useSessionStore.getState().clock).toBeNull()
+  },
+}
+
+/** AC-14, AC-17: the screen keeps the app keys and clicks outside to itself, and its button finishes the Stint. */
+export const TimeUpScreenHolds: Story = {
+  loaders: [bootScenario(timeUpStint)],
+  play: async ({ userEvent }) => {
+    await timeUpScreen()
+    await waitFor(() => expect(extendField()).toHaveFocus())
+    // Focus off the field, so the keys are not just typed into it.
+    within(screen.getByRole('dialog', { name: 'Time’s up' })).getByRole('button', { name: /^Done/ }).focus()
+    await userEvent.keyboard('mck')
+    await dialogCount(1)
+    await expect(document.querySelector('[data-day]')).toBeNull()
+    fireEvent.pointerDown(document.querySelector('[data-modal-screen].inset-0') as Element)
+    await dialogCount(1)
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Time’s up' })).getByRole('button', { name: /^Done/ }))
+    await dialogCount(0)
+    await expect(stints().find((item) => item.id === 'stint-running')).toMatchObject({
+      status: 'finished',
+      focusedMin: 50,
+      endMin: 628,
+    })
+    await waitFor(() => expect(field()).toHaveFocus())
+    await said('Stint saved, 50 minutes focused')
+  },
+}
+
+/** AC-15, AC-16, AC-18: a popup open when time runs out stays behind the screen and is still there after. */
+export const TimeUpOverPopup: Story = {
+  loaders: [bootScenario(almostUpStint)],
+  play: async ({ userEvent }) => {
+    await openPopup(userEvent, 'stint-running')
+    advance('Advance 1 second', 10)
+    await timeUpScreen()
+    await waitFor(() => expect(extendField()).toHaveFocus())
+    await userEvent.keyboard('20{Enter}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Time’s up' })).toBeNull())
+    await dialogCount(1)
+    await expect(useSessionStore.getState().clock?.plannedMin).toBe(70)
+    await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true))
+    await said('20 minutes added')
+  },
+}
+
+/** AC-8, AC-9, AC-11: with the date range panel open, pause and stop work, `K` does nothing and the panel stays. */
+export const ShortcutsOverDateRange: Story = {
+  loaders: [bootScenario(runningStint)],
+  play: async ({ userEvent }) => {
+    await userEvent.keyboard('c')
+    const panel = await screen.findByRole('dialog', { name: 'Date range' })
+    await userEvent.keyboard('k')
+    await expect(panel.contains(document.activeElement)).toBe(true)
+    await userEvent.keyboard(pauseKeys)
+    await expect(liveStint()?.status).toBe('paused')
+    await userEvent.keyboard(stopKeys)
+    await expect(useSessionStore.getState().clock).toBeNull()
+    await expect(screen.getByRole('dialog', { name: 'Date range' })).toBeVisible()
   },
 }

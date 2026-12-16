@@ -26,6 +26,15 @@ describe('parseStintStart (AC-3)', () => {
     expect(parseStintStart(text)).toEqual(expected)
   })
 
+  // Unknown unit spellings are part of the name, and the compact form may run past 59 minutes.
+  it.each([
+    ['25mins', start(null, '25mins')],
+    ['1h5', start(null, '1h5')],
+    ['1h90m', start(150, null)],
+  ])('reads the edge %j', (text, expected) => {
+    expect(parseStintStart(text)).toEqual(expected)
+  })
+
   it.each(['0', '601', '2024 plan', '11h', '1.55h', '2.5', '1.5m'])('refuses %j', (text) => {
     expect(parseStintStart(text).ok).toBe(false)
   })

@@ -40,7 +40,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 14 | Popup shell & event popup | Phase 1: Clickable shell | done |
 | 15 | Stint block & Stint popup | Phase 1: Clickable shell | done |
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | done |
-| 17 | Stint bar | Phase 1: Clickable shell | in-progress |
+| 17 | Stint bar | Phase 1: Clickable shell | done |
 | 18 | Notes view | Phase 1: Clickable shell | planned |
 | 19 | Projects in the new style | Phase 1: Clickable shell | planned |
 | 20 | Move & resize on the grid | Phase 1: Clickable shell | planned |
@@ -268,7 +268,7 @@ spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md) · code i
 - [x] Verify it: `/check verify tasks, routines, processes & reminders`
 - [x] Test it: `/test tasks, routines, processes & reminders`
 
-### 17. Stint bar · in-progress
+### 17. Stint bar · done
 The bar's three states: empty ("Start a Stint…"), running (black, live time) and paused. Starting from the bar starts a Stint now. Time's up is not designed yet, so the spec carries the MVP time's up flow into the new style.
 **Done when:** `K` starts a Stint now, `⌘P` pauses and resumes, `⌘esc` stops, the matching block on the grid updates live, and the time's up state appears (on a fake clock).
 spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/clock.tsx`, `src/app/shortcuts/`, `src/features/stint-bar/`
@@ -281,7 +281,7 @@ spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/c
   - [x] The time's up screen with extend and Done, then flow stories on the fake clock and the `design.md` note (AC-12 to AC-18, AC-22)
 - [x] Verify it: `/check verify stint bar`
 - [x] Review it: `/check review stint bar`
-- [ ] Test it: `/test stint bar`
+- [x] Test it: `/test stint bar`
 
 ### 18. Notes view · needs a decision
 A large panel listing every note grouped by month, with the selected note open beside it (title + body).

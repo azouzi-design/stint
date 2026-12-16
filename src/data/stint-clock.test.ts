@@ -75,6 +75,10 @@ describe('clock changes (AC-8, AC-16)', () => {
 })
 
 describe('liveEndMin (AC-12)', () => {
+  it('grows with the current minute again after an extend, the wait included (AC-16)', () => {
+    const extended = extendClock(running(), 20, after(58))
+    expect(liveEndMin(liveItem(), extended, after(65))).toBe(670)
+  })
   it('stops growing at the minute time ran out', () => {
     expect(liveEndMin(liveItem(), running(), after(80))).toBe(655)
   })
@@ -87,6 +91,22 @@ describe('liveEndMin (AC-12)', () => {
 })
 
 describe('finishStint (AC-9, AC-10, AC-17)', () => {
+  const late = new Date(2026, 11, 16, 23, 30)
+  const nextDay = new Date(2026, 11, 17, 8, 0)
+
+  it('ends at 1440 when time ran out on a later day', () => {
+    const current = clock(late.toISOString(), { plannedMin: 50 })
+    expect(finishStint(liveItem(1410), current, nextDay, false, 'timeUp')).toMatchObject({
+      item: { endMin: 1440, focusedMin: 30 },
+    })
+  })
+  it('ends at 1440 when extended past midnight and then finished', () => {
+    const current = clock(late.toISOString(), { plannedMin: 20 })
+    const extended = extendClock(current, 30, new Date(2026, 11, 16, 23, 55))
+    expect(finishStint(liveItem(1410), extended, nextDay, false, 'timeUp')).toMatchObject({
+      item: { endMin: 1440, focusedMin: 30 },
+    })
+  })
   it('ends at the stop minute with whole focused minutes', () => {
     expect(finishStint(liveItem(), running(), after(12.9), false, 'stop')).toMatchObject({
       kind: 'save',
@@ -152,6 +172,13 @@ describe('Stint actions (AC-4, AC-11, AC-21)', () => {
     expect(stopStint(new Date(NOW.getTime() + 20_000))).toBe('saved')
     expect(stintOf(id)).toMatchObject({ status: 'finished', focusedMin: 0, endMin: 631 })
     expect(problems()).toEqual([])
+  })
+
+  it('acts as Done when stopped in time up (AC-17)', () => {
+    const id = startStint({ plannedMin: 25, title: null }, NOW) ?? ''
+    expect(stopStint(after(90, NOW))).toBe('saved')
+    expect(stintOf(id)).toMatchObject({ status: 'finished', endMin: 655, focusedMin: 25 })
+    expect(current()).toBeNull()
   })
 
   it('stays valid through pause, resume, time up, extend and finish', () => {

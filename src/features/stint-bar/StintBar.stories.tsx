@@ -105,6 +105,10 @@ export const Running: Story = {
     await expect(timer(canvas)).toHaveAccessibleName('25 minutes left')
     await expect(canvas.getByRole('button', { name: 'Pause' })).toBeVisible()
     await expect(canvas.getByRole('button', { name: 'Stop' })).toBeVisible()
+    // The bar shows the time only, never the Stint's name (AC-6), and each button names its keys (AC-19).
+    await expect(canvas.queryByText('Draft the onboarding copy')).toBeNull()
+    await expect(canvas.getByRole('button', { name: 'Pause' })).toHaveAttribute('aria-keyshortcuts', expect.stringMatching(/^(Meta|Control)\+P$/))
+    await expect(canvas.getByRole('button', { name: 'Stop' })).toHaveAttribute('aria-keyshortcuts', expect.stringMatching(/^(Meta|Control)\+Escape$/))
     await fits(canvasElement)
   },
 }
