@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Item, Project } from '@/data'
 import { richText } from '@/lib/rich-text'
-import { calendarItemView, tintOf } from './calendar-item'
+import { calendarItemView, itemAccessibleName, tintOf } from './calendar-item'
 
 const DAY = { kind: 'day', date: '2026-12-14' } as const
 const base = { id: 'a', order: 0, projectId: null } as const
@@ -80,5 +80,16 @@ describe('calendarItemView (AC-3, AC-4)', () => {
     expect(calendarItemView({ ...event, projectId: 'p1' } as Item, PROJECTS).tint).toBe('blue')
     expect(calendarItemView({ ...event, projectId: 'p2' } as Item, PROJECTS).tint).toBe('muted')
     expect(calendarItemView(event, PROJECTS).tint).toBe('muted')
+  })
+})
+
+describe('itemAccessibleName (AC-12)', () => {
+  it('says untitled for every type whose title is empty or only spaces', () => {
+    for (const item of [event, stint, task, routine, process, reminder, note]) {
+      for (const blank of ['', '   ']) {
+        const unnamed: Item = 'text' in item ? { ...item, text: blank } : { ...item, title: blank }
+        expect(itemAccessibleName(unnamed, undefined, undefined).split(', ')[1]).toBe('untitled')
+      }
+    }
   })
 })

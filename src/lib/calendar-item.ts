@@ -31,6 +31,12 @@ function titled(title: string | null): Pick<CalendarItemView, 'title' | 'isUntit
   return { title: text, isUntitled: text.trim() === '' }
 }
 
+/** The title part of an accessible name: `untitled` for exactly the titles the base look draws as untitled. */
+function spokenTitle(title: string | null): string {
+  const view = titled(title)
+  return view.isUntitled ? 'untitled' : view.title
+}
+
 /** Maps an item to what the base look needs; an exhaustive switch, so a new item type must be handled here. */
 export function calendarItemView(item: Item, projects: ReadonlyMap<string, Project>): CalendarItemView {
   const tint = tintOf(item.projectId, projects)
@@ -123,28 +129,28 @@ export function itemAccessibleName(item: Item, projectName: string | undefined, 
     case 'event':
       return joined([
         type,
-        item.title || 'untitled',
+        spokenTitle(item.title),
         `${formatMinutes(item.startMin)} to ${formatMinutes(item.endMin)}`,
         project,
       ])
     case 'stint': {
-      const title = item.title === null || item.title === '' ? 'untitled' : item.title
+      const title = spokenTitle(item.title)
       if (item.endMin === null)
         return joined([type, title, `from ${formatMinutes(item.startMin)}`, live ?? item.status, project])
       return joined([type, title, `${formatMinutes(item.startMin)} to ${formatMinutes(item.endMin)}`, project])
     }
     case 'task':
-      return joined([type, item.text || 'untitled', time, item.done && 'done', project])
+      return joined([type, spokenTitle(item.text), time, item.done && 'done', project])
     case 'routine':
-      return joined([type, item.text || 'untitled', time, item.done && 'done', item.repeat, project])
+      return joined([type, spokenTitle(item.text), time, item.done && 'done', item.repeat, project])
     case 'process':
-      return joined([type, item.text || 'untitled', time, `${item.progress}%`, project])
+      return joined([type, spokenTitle(item.text), time, `${item.progress}%`, project])
     case 'note':
-      return joined([type, item.title || 'untitled', time, project])
+      return joined([type, spokenTitle(item.title), time, project])
     case 'reminder':
-      return joined([type, item.text || 'untitled', time, project])
+      return joined([type, spokenTitle(item.text), time, project])
     case 'goal':
-      return joined([type, item.text || 'untitled', item.done && 'done', project])
+      return joined([type, spokenTitle(item.text), item.done && 'done', project])
     default: {
       const unreachable: never = item
       return unreachable
