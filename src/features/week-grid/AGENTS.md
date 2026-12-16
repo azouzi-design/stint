@@ -10,7 +10,7 @@ The week view: seven day columns on a 24 hour grid, 88 px per hour. Spec: [0006]
 - `layout.ts`: pure cascade layout (`layoutDay`), AC-5 and AC-6.
 - `navigation.ts`: pure keyboard targets (`nextFocus`), AC-10.
 - `labels.ts`: pure day, hour and accessible name labels (AC-7, AC-12).
-- The item map (`calendarItemView`, `tintOf`, `itemAccessibleName`) lives in `src/lib/calendar-item.ts`, shared with the month view (AC-4). So does `stintFacts`, the one source of a Stint's look and labels (spec [0011](../../../docs/specs/0011-stint-block-stint-popup/index.md)).
+- The item map (`calendarItemView`, `tintOf`, `itemAccessibleName`) lives in `src/lib/calendar-item.ts`, shared with the month view (AC-4). So do `rowFacts` (the chips, time and done look of a compact row) and `stintFacts`, the one source of a Stint's look and labels (spec [0011](../../../docs/specs/0011-stint-block-stint-popup/index.md)).
 - `scroll.ts`: pure `initialScrollTop` (AC-8).
 - Sizes and the minute to pixel maps live in `src/lib/time-grid.ts`. The item look and `ItemIcon` live in `src/ui/calendar-item/`.
 
@@ -20,6 +20,7 @@ The week view: seven day columns on a 24 hour grid, 88 px per hour. Spec: [0006]
 - The grid is one Tab stop (roving `tabIndex`); `←` and `→` in the grid must never also step the week through the app wide shortcut.
 - Time comes from `useMinuteNow()` (`src/app/clock.tsx`); stories mount `NowProvider` with a fixed `STORY_NOW`.
 - `onEmptyClick(request)` opens the create menu (`src/features/create-menu/`), and a new item comes back as the `reveal` prop (types in `src/lib/create-request.ts`). `onOpenItem(date, id, getAnchor)` opens the item popup (`src/features/item-popup/`); the getter comes from `anchorFor`.
+- Compact rows are `CalendarRow` with `RowCheckbox` and `RowTrailing` (`src/ui/calendar-item/`), here and in the month view. The grid checkbox is pointer only and moves no focus; keyboard users check off in the popup (spec [0012](../../../docs/specs/0012-tasks-routines-processes-reminders/index.md)).
 - Pure files get `*.test.ts`; the grid gets stories with play functions (`WeekGrid.stories.tsx`).
 
 _Drafted by /sync from the introducing change, worth a quick human pass._
