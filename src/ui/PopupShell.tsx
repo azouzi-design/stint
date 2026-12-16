@@ -47,6 +47,8 @@ type PopupShellHeaderProps =
       readonly header?: 'shown'
       /** 18 px item type icon. */
       readonly icon: ReactNode
+      /** Overrides the icon's size or color. */
+      readonly iconClassName?: string
       /** Header buttons before the close button (heart, `⋯`), from the caller. */
       readonly actions?: ReactNode
       /** The close icon, until the icon set lands (feature 7). */
@@ -56,6 +58,7 @@ type PopupShellHeaderProps =
       /** No header row: the title only names the popup for screen readers, and Esc, `C` or a click outside close it. */
       readonly header: 'hidden'
       readonly icon?: never
+      readonly iconClassName?: never
       readonly actions?: never
       readonly closeIcon?: never
     }
@@ -209,7 +212,13 @@ export function PopupShell(props: PopupShellProps) {
           ) : (
             <div className="flex h-36 shrink-0 items-center gap-8">
               <div className="flex min-w-0 flex-1 items-center gap-8 pl-10">
-                <span aria-hidden className="flex size-18 shrink-0 items-center justify-center text-foreground-secondary *:size-full">
+                <span
+                  aria-hidden
+                  className={cn(
+                    'flex size-18 shrink-0 items-center justify-center text-foreground-secondary *:size-full',
+                    props.iconClassName,
+                  )}
+                >
                   {props.icon}
                 </span>
                 <h2 id={titleId} className={titleField === undefined ? 'truncate text-14 font-semibold' : 'sr-only'}>

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { deleteItem, updateEvent, type EventItem, type EventPatch, type RepeatKind } from '@/data'
 import { formatLength } from '@/lib/dates'
 import { cn } from '@/lib/utils'
@@ -21,6 +21,7 @@ import { PopupShell, type PopupCloseReason } from '@/ui/PopupShell'
 import { RichTextField } from '@/ui/RichTextField'
 import { TimeSelect } from '@/ui/TimeSelect'
 import { ProjectHeart } from '../ProjectHeart'
+import { useRefocusTitle } from '../useRefocusTitle'
 import { endOptions, lengthOptions, startOptions } from './times'
 
 export type EventPopupProps = {
@@ -64,15 +65,7 @@ export function EventPopup({
   onPressOutside,
   returnFocus,
 }: EventPopupProps) {
-  const titleRef = useRef<HTMLInputElement>(null)
-  const askedFocus = useRef(focusTitle)
-  useEffect(() => {
-    if (askedFocus.current === focusTitle) return
-    askedFocus.current = focusTitle
-    const input = titleRef.current
-    input?.focus()
-    input?.setSelectionRange(input.value.length, input.value.length)
-  }, [focusTitle])
+  const titleRef = useRefocusTitle(focusTitle)
 
   // A new time can move the event out of the grid's view, which would hide the popup and drop its focus: follow it,
   // before the popup measures its anchor again.

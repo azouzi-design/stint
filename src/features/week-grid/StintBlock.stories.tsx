@@ -4,8 +4,7 @@ import { expect, within } from 'storybook/test'
 import { NowProvider } from '@/app/clock'
 import { CalendarStoryFrame } from '@/app/shell/CalendarStoryFrame'
 import { bootScenario, DESKTOP, setViewport } from '@/app/shell/story-helpers'
-import { useDataStore } from '@/data/data-store'
-import { runningStint } from '@/data/fixtures/scenarios'
+import { runningStint, type Scenario } from '@/data/fixtures/scenarios'
 import { PROJECTS } from '@/data/fixtures/build-fixtures'
 import { STORY_NOW } from '@/data/story-fixture'
 import type { StintItem, TaskCounts } from '@/data'
@@ -210,11 +209,13 @@ export const Paused: Story = {
 /** How often each item's title has been read, which only happens while its column renders. */
 const reads = new Map<string, number>()
 
-/** Swaps every titled item for one that counts its title reads. */
-function countTitleReads(): void {
+/** The running Stint week, every titled item counting its title reads. */
+const countingTitleReads: Scenario = (now) => {
   reads.clear()
-  useDataStore.setState({
-    items: useDataStore.getState().items.map((item) => {
+  const fixture = runningStint(now)
+  return {
+    ...fixture,
+    items: fixture.items.map((item) => {
       if (!('title' in item)) return item
       const { title } = item
       return Object.defineProperty({ ...item }, 'title', {
@@ -225,7 +226,7 @@ function countTitleReads(): void {
         },
       })
     }),
-  })
+  }
 }
 
 function Ticking() {
@@ -245,7 +246,7 @@ function Ticking() {
 
 /** AC-2 and spec 0006 AC-13: a minute moves the live chip and renders the live column only. */
 export const LiveTick: Story = {
-  loaders: [bootScenario(runningStint), countTitleReads],
+  loaders: [bootScenario(countingTitleReads)],
   parameters: { a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } } },
   beforeEach: async () => {
     await setViewport(DESKTOP.width, DESKTOP.height)

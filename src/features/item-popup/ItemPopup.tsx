@@ -5,6 +5,7 @@ import type { DateKey } from '@/lib/dates'
 import type { AnchorGetter } from '@/lib/item-anchor'
 import type { PopupCloseReason } from '@/ui/PopupShell'
 import { EventPopup } from './event/EventPopup'
+import { StintPopup } from './stint/StintPopup'
 
 /** Why a popup closed: its own reasons, or one of the app's. */
 export type ItemCloseReason = PopupCloseReason | 'switch' | 'view' | 'gone' | 'delete'
@@ -64,8 +65,19 @@ export function ItemPopup({ target, open, onClose, onRetarget, onPressOutside, r
           returnFocus={returnFocus}
         />
       )
-    // Their popups come with features 15 and 16.
     case 'stint':
+      return (
+        <StintPopup
+          stint={item}
+          open={open}
+          getAnchor={getAnchor}
+          focusTitle={target.focusTitle}
+          onClose={onClose}
+          onPressOutside={onPressOutside}
+          returnFocus={returnFocus}
+        />
+      )
+    // Their popups come with feature 16.
     case 'task':
     case 'note':
     case 'routine':

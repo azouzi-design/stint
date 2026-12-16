@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { findEvent } from '@/data'
+import { findPopupItem } from '@/data'
 import type { ItemCloseReason, ItemTarget } from '@/features/item-popup'
 import type { DateKey } from '@/lib/dates'
 import type { AnchorGetter } from '@/lib/item-anchor'
@@ -57,8 +57,8 @@ export function useItemPopup(viewKey: string) {
 
   const onOpenItem = useCallback(
     (date: DateKey, id: string, getAnchor: AnchorGetter) => {
-      // Only events have a popup so far; opening anything else still closes an open one.
-      if (findEvent(id) === undefined) {
+      // Events and Stints have a popup so far; opening anything else still closes an open one.
+      if (findPopupItem(id) === undefined) {
         onClose('switch')
         return
       }

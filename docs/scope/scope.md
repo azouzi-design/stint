@@ -249,7 +249,7 @@ spec [0011](../specs/0011-stint-block-stint-popup/index.md)
 - [ ] Build it: `/develop stint block & stint popup`
   - [x] Stint and task data: counts, `updateStint`, `addStintTask`, `updateTask`, the delete cascade and guard, `findPopupItem`, the `stintDetails` scenario (AC-9, AC-10, AC-11, AC-15, AC-17)
   - [x] The three looks on the grids: tone, `(paused)`, chips, live focused time, task counts and names in week and month (AC-1 to AC-6, AC-18)
-  - [ ] The Stint popup body: `TaskCheckbox`, title, heart, tasks and add line, notes, read only facts, `Delete Stint` (AC-8 to AC-16, AC-18)
+  - [x] The Stint popup body: `TaskCheckbox`, title, heart, tasks and add line, notes, read only facts, `Delete Stint` (AC-8 to AC-16, AC-18)
   - [ ] Wired in the popup host and `useItemPopup`, the create flow and the flow stories, the `design.md` note (AC-7, AC-13, AC-15, AC-16, AC-18)
 - [ ] Verify it: `/check verify stint block & stint popup`
 - [ ] Test it: `/test stint block & stint popup`
