@@ -1,7 +1,7 @@
 import { eachDateKey, mondayOf, monthKeyOf, addDaysToKey, toDateKey, type DateKey } from '@/lib/dates'
 import type { Fixture, Item } from '../types'
 import { buildFixtures } from './build-fixtures'
-import { at, BUSY_DAY, dayItems, FILLER_DAY, OVERLAP_DAY, type DaySpec } from './day-content'
+import { at, BUSY_DAY, dayItems, FILLER_DAY, OVERLAP_DAY, stintTasks, type DaySpec } from './day-content'
 
 /** A named set of mock data for a story; stories pass a fixed date so they render the same every time. */
 export type Scenario = (now: Date) => Fixture
@@ -73,6 +73,36 @@ export const runningStint: Scenario = (now) => buildFixtures(now, { stint: 'runn
 
 /** The default week with the same Stint paused. */
 export const pausedStint: Scenario = (now) => buildFixtures(now, { stint: 'paused' })
+
+const MORE_TASKS = [
+  'Pull the themes into a table',
+  'Pick three quotes for the summary',
+  'Draft the open questions',
+  'Check the numbers against the notes',
+  'Add the screenshots',
+  'Ask a teammate to read it',
+  'Fold in the comments',
+  'Write the next steps',
+  'Share the brief with the team',
+] as const
+
+/** The default week with one finished Stint holding twelve tasks and another left on the deleted project. */
+export const stintDetails: Scenario = (now) => {
+  const base = buildFixtures(now)
+  // Numbered after the three tasks the Stint already holds, so ids and orders stay unique.
+  const extra = stintTasks(
+    'stint-done-tasks',
+    MORE_TASKS.map((text, index) => ({ text, done: index % 3 === 0 })),
+    'proj-research',
+  ).map((task, index): Item => ({ ...task, id: `stint-done-tasks-task-${index + 4}`, order: (index + 4) * 1000 }))
+  return {
+    ...base,
+    items: [
+      ...base.items.map((item) => (item.id === 'stint-done-3' ? { ...item, projectId: 'proj-archive' } : item)),
+      ...extra,
+    ],
+  }
+}
 
 /** Nothing belongs to a project: no projects exist and every item and rule is unassigned. */
 export const noProjects: Scenario = (now) => {

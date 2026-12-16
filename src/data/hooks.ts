@@ -10,6 +10,7 @@ import {
   selectStintTasks,
 } from './selectors'
 import { useSessionStore } from './session-store'
+import { selectStintTaskCounts, type TaskCounts } from './stint'
 import type { Item, LiveStint, NoteItem, PlanScope, Project, TaskItem, User } from './types'
 
 // Every hook selects stable slices from the stores and builds its answer in `useMemo`, so it returns
@@ -61,6 +62,12 @@ export function useStintTasks(stintId: string): readonly TaskItem[] {
   const items = useDataStore((state) => state.items)
   const rules = useDataStore((state) => state.rules)
   return useMemo(() => selectStintTasks({ items, rules }, stintId), [items, rules, stintId])
+}
+
+/** The done and total tasks of every Stint that has tasks, by Stint id. */
+export function useStintTaskCounts(): ReadonlyMap<string, TaskCounts> {
+  const items = useDataStore((state) => state.items)
+  return useMemo(() => selectStintTaskCounts(items), [items])
 }
 
 /** Every note, newest first. */
