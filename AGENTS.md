@@ -22,7 +22,7 @@ npm install
 npm run dev              # main app, http://localhost:5173/ (runs on fixtures with no .env.local)
 npm run build            # tsc -b + vite build → dist/
 npm run lint
-npm test                 # vitest: unit (Node) + storybook (browser) projects
+npm test                 # vitest: unit (Node) + hooks and storybook (browser) projects
 npm run test:unit        # pure logic only, fast
 npm run storybook        # http://localhost:6006
 npm run proto            # prototype, http://localhost:5174/prototype/

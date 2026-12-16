@@ -39,6 +39,22 @@ export default defineConfig({
         },
       },
       {
+        // Hooks that need a real DOM (timers, visibility, focus), compiled like the app. The `.tsx` ending keeps
+        // these files out of the Node `unit` project.
+        extends: true,
+        optimizeDeps: { include: ['react-dom/client'] },
+        test: {
+          name: 'hooks',
+          include: ['src/**/*.browser.test.tsx'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({}),
+            instances: [{ browser: 'chromium' }],
+          },
+        },
+      },
+      {
         // Pure logic in Node. No `extends`: React Compiler and svgr stay out of unit tests.
         resolve: { alias },
         test: {
