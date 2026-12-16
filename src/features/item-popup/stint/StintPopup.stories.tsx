@@ -208,9 +208,12 @@ export const LongTaskList: Story = {
 export const DeletedProject: Story = {
   args: { id: 'stint-done-3' },
   loaders: [load(stintDetails)],
-  play: async () => {
+  play: async ({ userEvent }) => {
     await settled()
-    await expect(await control('button', 'Project: ~deleted-Old pilot')).toBeVisible()
+    await userEvent.click(await control('button', 'Project: ~deleted-Old pilot'))
+    const deleted = await screen.findByRole('menuitemradio', { name: '~deleted-Old pilot' })
+    await expect(deleted).toBeChecked()
+    await expect(deleted).toHaveAttribute('aria-disabled', 'true')
   },
 }
 
