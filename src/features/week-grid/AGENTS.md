@@ -18,7 +18,7 @@ The week view: seven day columns on a 24 hour grid, 88 px per hour. Spec: [0006]
 
 - Selection and focus identity is `(date, id)`, not `id`: a process shows on several days with the same id.
 - The grid is one Tab stop (roving `tabIndex`); `←` and `→` in the grid must never also step the week through the app wide shortcut.
-- Time comes from `useMinuteNow()` (`src/app/clock.tsx`); stories mount `NowProvider` with a fixed `STORY_NOW`.
+- Time comes from `useMinuteNow()` (`src/app/clock-context.ts`); the live Stint column uses `useNowFor`, which also reads again when the clock changes or time runs out; stories mount `NowProvider` with a fixed `STORY_NOW`.
 - `onEmptyClick(request)` opens the create menu (`src/features/create-menu/`), and a new item comes back as the `reveal` prop (types in `src/lib/create-request.ts`). `onOpenItem(date, id, getAnchor)` opens the item popup (`src/features/item-popup/`); the getter comes from `anchorFor`.
 - Compact rows are `CalendarRow` with `RowCheckbox` and `RowTrailing` (`src/ui/calendar-item/`), here and in the month view. The grid checkbox is pointer only and moves no focus; keyboard users check off in the popup (spec [0012](../../../docs/specs/0012-tasks-routines-processes-reminders/index.md)).
 - Pure files get `*.test.ts`; the grid gets stories with play functions (`WeekGrid.stories.tsx`).

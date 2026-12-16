@@ -45,7 +45,7 @@ Stored in `docs/specs/NNNN-title/index.md` (plus `rationale.md`, `verify.md`). S
 - **Data access.** Screens never import a store; they call hooks from `src/data` or `src/app`. A TipTap editor mounts only on the item being edited.
 - **Named exports only**, except where a tool needs a default (Storybook meta, `React.lazy` targets). One line `/** */` doc comment on exported hooks, store actions and pure helpers; not on every component.
 - **Accessibility (WCAG AA).** Visible focus, every control reachable by keyboard, labels on icon only buttons, contrast checked; stories run the a11y addon.
-- **Tests.** Pure logic gets Vitest unit tests (`src/**/*.test.ts`); components get stories with play functions; `/check verify` drives real flows. Workflow default is Beta: `/check verify`, then `/test`.
+- **Tests.** Pure logic gets Vitest unit tests (`src/**/*.test.ts`); components get stories with play functions; hooks that need a real DOM get `*.browser.test.tsx`; `/check verify` drives real flows. Workflow default is Beta: `/check verify`, then `/test`.
 - **Never touch `prototype/` from main app work** (it has its own frozen styles in `prototype/shared/`), and never read or write the prototype's device storage.
 - **Commits**: plain sentence saying what the user gets, optional `Area:` prefix (`Event popup: pick the end time from a list`). Not conventional commits.
 
@@ -85,6 +85,7 @@ MCP servers: Supabase (recommended, read only), Sentry (recommended), Cloudflare
 - [src/features/date-range/AGENTS.md](src/features/date-range/AGENTS.md): the date range panel, mini calendar, its pure helpers and keyboard rules (spec 0008)
 - [src/features/create-menu/AGENTS.md](src/features/create-menu/AGENTS.md): the create menu on an empty grid click, its focus and click away rules (spec 0009)
 - [src/features/item-popup/AGENTS.md](src/features/item-popup/AGENTS.md): the popup beside a grid item, one body per item type, close reasons and focus rules (specs 0010, 0011, 0012)
+- [src/features/stint-bar/AGENTS.md](src/features/stint-bar/AGENTS.md): the Stint bar, its states, shortcuts, clock and time's up screen (spec 0013)
 - [scripts/icons/AGENTS.md](scripts/icons/AGENTS.md): the Figma to React icon sync script, its rules and tests
 - [prototype/AGENTS.md](prototype/AGENTS.md): the live MVP sandbox; its own run, data and icon rules, throwaway code bar
 

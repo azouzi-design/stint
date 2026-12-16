@@ -18,7 +18,7 @@ The popup that opens beside a grid item. Every day item but a goal has a body. S
 - Stint block, row and popup labels come from `stintFacts` (`src/lib/calendar-item.ts`). Only `LiveStintFacts` reads the minute clock.
 - The position comes from an `AnchorGetter` (`src/lib/item-anchor.ts`) that looks the element up at call time. Never keep a DOM element.
 - Every close has a reason, and the reason decides where focus goes. A new reason goes in the `returnFocus` switch.
-- A click outside only closes the popup: the empty grid click that follows is swallowed.
+- A click outside only closes the popup: the empty grid click that follows is swallowed. A press on a modal screen over it (`[data-modal-screen]`, the time's up screen) does not close it.
 - A press on a grid checkbox (`[data-row-check]`) is the exception: it neither closes the popup nor moves its focus. `PopupShell` and `useItemPopup` both skip it.
 
 _Drafted by /sync from the introducing change, worth a quick human pass._
