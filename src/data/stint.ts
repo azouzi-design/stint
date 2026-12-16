@@ -1,21 +1,154 @@
-import { minutesOfDay, type Minutes } from '@/lib/dates'
+import { minutesOfDay, toDateKey, type DateKey, type Minutes } from '@/lib/dates'
 import { richTextToPlain } from '@/lib/rich-text'
 import type { Item, StintClock, StintItem, TaskItem } from './types'
 
 const MS_PER_MINUTE = 60_000
 
-/** Whole minutes focused so far, from the clock alone: time since the start, minus paused time, never below 0. */
-export function focusedMinutes(clock: StintClock, now: Date): number {
-  const start = Date.parse(clock.startedAt)
-  const end = clock.pausedAt === null ? now.getTime() : Date.parse(clock.pausedAt)
-  const focusedMs = end - start - clock.pausedMs
-  return Number.isFinite(focusedMs) ? Math.max(0, Math.floor(focusedMs / MS_PER_MINUTE)) : 0
+/** A title as long as the popup allows (spec 0011). */
+const TITLE_MAX = 80
+
+/** When the current run of a clock ends: the pause instant, else `now`. */
+const runEnd = (clock: StintClock, now: Date): number => (clock.pausedAt === null ? now.getTime() : Date.parse(clock.pausedAt))
+
+/** Milliseconds focused so far: time since the start minus paused time, never below 0 and never past the timecap. */
+export function focusedMs(clock: StintClock, now: Date): number {
+  const ms = runEnd(clock, now) - Date.parse(clock.startedAt) - clock.pausedMs
+  if (!Number.isFinite(ms)) return 0
+  const cap = clock.plannedMin === null ? Infinity : clock.plannedMin * MS_PER_MINUTE
+  return Math.min(cap, Math.max(0, ms))
 }
 
-/** The minute a Stint block is drawn to: its end when finished, else the current minute (at most 1440, always after the start). */
-export function liveEndMin(item: StintItem, _clock: StintClock | null, now: Date): Minutes {
+/** Whole minutes focused so far, from the clock alone. */
+export function focusedMinutes(clock: StintClock, now: Date): number {
+  return Math.floor(focusedMs(clock, now) / MS_PER_MINUTE)
+}
+
+/** The instant (ms) a running countdown reaches zero; undefined with no timecap or while paused. */
+export function timeUpInstant(clock: StintClock): number | undefined {
+  if (clock.plannedMin === null || clock.pausedAt !== null) return undefined
+  const instant = Date.parse(clock.startedAt) + clock.pausedMs + clock.plannedMin * MS_PER_MINUTE
+  return Number.isFinite(instant) ? instant : undefined
+}
+
+export type StintPhase = 'running' | 'paused' | 'timeUp'
+
+/** Which state a live Stint is in; time's up is read from the clock, never stored. */
+export function stintPhase(clock: StintClock, now: Date): StintPhase {
+  if (clock.pausedAt !== null) return 'paused'
+  const instant = timeUpInstant(clock)
+  return instant !== undefined && now.getTime() >= instant ? 'timeUp' : 'running'
+}
+
+/** The time the bar shows: what is left of the timecap, or the focused time when there is none. */
+export function stintTime(clock: StintClock, now: Date): { readonly mode: 'left' | 'focused'; readonly ms: number } {
+  const focused = focusedMs(clock, now)
+  return clock.plannedMin === null
+    ? { mode: 'focused', ms: focused }
+    : { mode: 'left', ms: clock.plannedMin * MS_PER_MINUTE - focused }
+}
+
+/** The minute of an instant on a Stint's day: 1440 when the instant fell on a later day. */
+function minuteOnDay(instant: Date, date: DateKey): Minutes {
+  return toDateKey(instant) > date ? 1440 : minutesOfDay(instant)
+}
+
+/** An end minute that is always after the start and never past midnight. */
+const endAfter = (startMin: Minutes, minute: Minutes): Minutes => Math.min(1440, Math.max(minute, startMin + 1))
+
+/**
+ * The minute a Stint block is drawn to: its end when finished, the minute time ran out in time's up, else the current
+ * minute (1440 once the day has changed). Always after the start.
+ */
+export function liveEndMin(item: StintItem, clock: StintClock | null, now: Date): Minutes {
   if (item.endMin !== null) return item.endMin
-  return Math.min(1440, Math.max(minutesOfDay(now), item.startMin + 1))
+  const date = item.placement.kind === 'day' ? item.placement.date : toDateKey(now)
+  const ranOut = clock !== null && stintPhase(clock, now) === 'timeUp' ? timeUpInstant(clock) : undefined
+  const until = ranOut !== undefined && toDateKey(now) <= date ? new Date(ranOut) : now
+  return endAfter(item.startMin, minuteOnDay(until, date))
+}
+
+/** What `Enter` in the Stint bar starts. */
+export interface StintStart {
+  /** Null means no timecap. */
+  readonly plannedMin: number | null
+  readonly title: string | null
+}
+
+/** A Stint that starts now and its clock. */
+export function buildLiveStint(
+  date: DateKey,
+  minute: Minutes,
+  now: Date,
+  start: StintStart,
+  id: string,
+  order: number,
+): { readonly item: StintItem; readonly clock: StintClock } {
+  const title = start.title?.slice(0, TITLE_MAX) ?? ''
+  return {
+    item: {
+      type: 'stint',
+      id,
+      order,
+      projectId: null,
+      placement: { kind: 'day', date },
+      title: title === '' ? null : title,
+      startMin: minute,
+      endMin: null,
+      focusedMin: 0,
+      status: 'running',
+      notes: null,
+    },
+    clock: { stintId: id, plannedMin: start.plannedMin, startedAt: now.toISOString(), pausedAt: null, pausedMs: 0, timeUpAt: null },
+  }
+}
+
+/** The clock paused at `now`; the same clock when it is not running (paused already, or in time's up). */
+export function pauseClock(clock: StintClock, now: Date): StintClock {
+  return stintPhase(clock, now) === 'running' ? { ...clock, pausedAt: now.toISOString() } : clock
+}
+
+/** The clock running again, with the pause added to the paused time; the same clock when it is not paused. */
+export function resumeClock(clock: StintClock, now: Date): StintClock {
+  if (clock.pausedAt === null) return clock
+  const paused = Math.max(0, now.getTime() - Date.parse(clock.pausedAt))
+  return { ...clock, pausedAt: null, pausedMs: clock.pausedMs + paused }
+}
+
+/**
+ * The clock with `minutes` more on its timecap, counting the wait since time ran out as paused; the same clock when
+ * it is not in time's up.
+ */
+export function extendClock(clock: StintClock, minutes: number, now: Date): StintClock {
+  const instant = timeUpInstant(clock)
+  if (clock.plannedMin === null || instant === undefined || now.getTime() < instant) return clock
+  return { ...clock, plannedMin: clock.plannedMin + minutes, pausedMs: clock.pausedMs + (now.getTime() - instant) }
+}
+
+/** True when stopping now would throw the Stint away: under a minute focused and nothing typed into it. */
+export function isDiscardable(clock: StintClock, now: Date, hasContent: boolean): boolean {
+  return !hasContent && focusedMs(clock, now) < MS_PER_MINUTE
+}
+
+export type FinishedStint = { readonly kind: 'save'; readonly item: StintItem } | { readonly kind: 'discard' }
+
+/**
+ * A live Stint as it ends. `stop` ends it now (or throws it away, see `isDiscardable`); `timeUp` ends it at the
+ * moment time ran out. A Stint never crosses midnight, and its focused time never exceeds its length.
+ */
+export function finishStint(
+  item: StintItem,
+  clock: StintClock,
+  now: Date,
+  hasContent: boolean,
+  mode: 'stop' | 'timeUp',
+): FinishedStint {
+  const ranOut = mode === 'timeUp' ? timeUpInstant(clock) : undefined
+  if (ranOut === undefined && isDiscardable(clock, now, hasContent)) return { kind: 'discard' }
+  const until = ranOut === undefined ? now : new Date(ranOut)
+  const date = item.placement.kind === 'day' ? item.placement.date : toDateKey(until)
+  const endMin = endAfter(item.startMin, minuteOnDay(until, date))
+  const focused = focusedMinutes(clock, until)
+  return { kind: 'save', item: { ...item, status: 'finished', endMin, focusedMin: Math.min(focused, endMin - item.startMin) } }
 }
 
 /** How many of one Stint's tasks are done. */

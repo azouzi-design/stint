@@ -1,4 +1,4 @@
-import { toDateKey, type DateKey, type Minutes } from '@/lib/dates'
+import { minutesOfDay, toDateKey, type DateKey, type Minutes } from '@/lib/dates'
 import { buildNewItem, nextOrderOn, type CreatableType } from './create'
 import { useDataStore } from './data-store'
 import { applyNotePatch, type NotePatch } from './notes'
@@ -16,9 +16,20 @@ import {
 } from './routines'
 import { useSessionStore } from './session-store'
 import { selectStintTasks } from './selectors'
-import { applyStintPatch, buildStintTask, type StintPatch } from './stint'
+import {
+  applyStintPatch,
+  buildLiveStint,
+  buildStintTask,
+  extendClock,
+  finishStint,
+  pauseClock,
+  resumeClock,
+  stintPhase,
+  type StintPatch,
+  type StintStart,
+} from './stint'
 import { applyTaskPatch, type TaskPatch } from './tasks'
-import type { EventItem, Fixture, GoalItem, Item, StintItem } from './types'
+import type { EventItem, Fixture, GoalItem, Item, StintClock, StintItem } from './types'
 
 /** Replaces all data with a fixture and sets today from `now` (for stories and tests). */
 export function loadFixture(fixture: Fixture, now: Date): void {
@@ -178,4 +189,79 @@ export function deleteItem(id: string): void {
       !(stint !== undefined && item.placement.kind === 'stint' && item.placement.stintId === stint.id),
   )
   if (next.length !== items.length) useDataStore.setState({ items: next })
+}
+
+/** The Stint the clock points at, with its clock, read at the moment of an action. */
+function liveStint(): { readonly item: StintItem; readonly clock: StintClock } | undefined {
+  const { clock } = useSessionStore.getState()
+  const item = clock === null ? undefined : findStint(clock.stintId)
+  return clock === null || item === undefined ? undefined : { item, clock }
+}
+
+/** Starts a Stint now on today and returns its id; nothing while another one is live. */
+export function startStint(start: StintStart, now: Date): string | undefined {
+  if (useSessionStore.getState().clock !== null) return undefined
+  const { items } = useDataStore.getState()
+  const date = toDateKey(now)
+  const { item, clock } = buildLiveStint(date, minutesOfDay(now), now, start, crypto.randomUUID(), nextOrderOn(items, date))
+  useDataStore.setState({ items: [...items, item] })
+  useSessionStore.setState({ clock })
+  return item.id
+}
+
+/** Saves a changed clock and the status that goes with it; nothing when the clock did not change. */
+function setClock(item: StintItem, current: StintClock, clock: StintClock, status: StintItem['status']): void {
+  if (clock === current) return
+  replaceItem(item, { ...item, status })
+  useSessionStore.setState({ clock })
+}
+
+/** Pauses the running Stint. In time's up, or with no live Stint, nothing changes. */
+export function pauseStint(now: Date): void {
+  const live = liveStint()
+  if (live !== undefined) setClock(live.item, live.clock, pauseClock(live.clock, now), 'paused')
+}
+
+/** Resumes the paused Stint. */
+export function resumeStint(now: Date): void {
+  const live = liveStint()
+  if (live !== undefined) setClock(live.item, live.clock, resumeClock(live.clock, now), 'running')
+}
+
+/** Adds minutes to a Stint in time's up and runs it on; otherwise nothing changes. */
+export function extendStint(minutes: number, now: Date): void {
+  const live = liveStint()
+  if (live === undefined) return
+  const clock = extendClock(live.clock, minutes, now)
+  if (clock !== live.clock) useSessionStore.setState({ clock })
+}
+
+/** Ends the live Stint: saved as finished, or removed with its tasks. */
+function endStint(now: Date, mode: 'stop' | 'timeUp'): 'saved' | 'discarded' | undefined {
+  const live = liveStint()
+  if (live === undefined) return undefined
+  const { item, clock } = live
+  const { items } = useDataStore.getState()
+  const isTask = (other: Item) => other.placement.kind === 'stint' && other.placement.stintId === item.id
+  const finished = finishStint(item, clock, now, item.notes !== null || items.some(isTask), mode)
+  useSessionStore.setState({ clock: null })
+  if (finished.kind === 'discard') {
+    useDataStore.setState({ items: items.filter((other) => other !== item && !isTask(other)) })
+    return 'discarded'
+  }
+  replaceItem(item, finished.item)
+  return 'saved'
+}
+
+/** Ends a Stint in time's up at the moment time ran out; otherwise nothing changes. */
+export function finishTimeUp(now: Date): void {
+  const live = liveStint()
+  if (live !== undefined && stintPhase(live.clock, now) === 'timeUp') endStint(now, 'timeUp')
+}
+
+/** Stops the live Stint. In time's up it ends it at the moment time ran out, like Done. */
+export function stopStint(now: Date): 'saved' | 'discarded' | undefined {
+  const live = liveStint()
+  if (live === undefined) return undefined
+  return endStint(now, stintPhase(live.clock, now) === 'timeUp' ? 'timeUp' : 'stop')
 }

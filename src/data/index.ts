@@ -3,14 +3,20 @@ export {
   addStintTask,
   createItem,
   deleteItem,
+  extendStint,
   findEvent,
   findPopupItem,
   findStint,
+  finishTimeUp,
   loadFixture,
+  pauseStint,
   removeRoutineDay,
+  resumeStint,
   setRoutineDone,
   setToday,
+  startStint,
   stopRoutineAfter,
+  stopStint,
   updateEvent,
   updateNote,
   updateProcess,
@@ -29,6 +35,18 @@ export type { ReminderPatch } from './reminders'
 export type { RoutinePatch } from './routines'
 export { compareDayItems, startMinOf } from './selectors'
 export { itemTypeLabel } from './types'
-export { focusedMinutes, liveEndMin, type StintPatch, type TaskCounts } from './stint'
+export {
+  focusedMinutes,
+  focusedMs,
+  isDiscardable,
+  liveEndMin,
+  stintPhase,
+  stintTime,
+  timeUpInstant,
+  type StintPatch,
+  type StintPhase,
+  type StintStart,
+  type TaskCounts,
+} from './stint'
 export type { TaskPatch } from './tasks'
 export type * from './types'
