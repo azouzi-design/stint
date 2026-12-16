@@ -20,7 +20,11 @@ ARCH_MODEL=${ARCH_MODEL:-opus}
 BUILD_MODEL=${BUILD_MODEL:-sonnet}
 LIMIT_WAIT=${LIMIT_WAIT:-1800}     # seconds to wait when a usage limit is hit
 LIMIT_TRIES=${LIMIT_TRIES:-24}     # 24 waits of 30 minutes = 12 hours
-FIX_PASSES=${FIX_PASSES:-2}        # /debug passes after a failing verify, review or gate
+FIX_PASSES=${FIX_PASSES:-2}        # /debug passes after a failing gate (lint, build, tests)
+CHECK_FIX_PASSES=${CHECK_FIX_PASSES:-1}  # /debug passes after a failing verify or review; what stays open is noted
+# Plugins and claude.ai connectors these steps never use. Each one adds tools and text to every turn of every
+# session, so autopilot sessions start without them. Figma and Claude in Chrome stay.
+PLUGINS_OFF=${PLUGINS_OFF:-"vercel@claude-plugins-official skill-creator@claude-plugins-official everyaisle-design@synced product-hunt-prospecting@synced prospect-research@synced icp-description@synced azouzi-design-context@synced hiring-signal-prospecting@synced my-skill-creator@synced ahmed-voice@synced paper-desktop@synced design@synced cowork-plugin-management@synced"}
 DEVELOP_RUNS=${DEVELOP_RUNS:-6}    # /develop sessions per feature, as long as each one makes progress
 
 while [ $# -gt 0 ]; do
@@ -110,17 +114,38 @@ commit_leftovers() { # message
 
 # Runs one headless session and sets STATUS to its AUTOPILOT line.
 # Silently retries a usage limit (waits) and a crash or a missing status line (once).
+plugin_settings() {
+  local p list=""
+  for p in $PLUGINS_OFF; do list="$list${list:+,}\"$p\":false"; done
+  printf '{"enabledPlugins":{%s}}' "$list"
+}
+SETTINGS=$(plugin_settings)
+
+# Seconds until the reset time a usage limit message names ("resets 8:50pm"), plus 5 minutes; else LIMIT_WAIT.
+limit_wait() { # log files...
+  local t h m ap target now
+  t=$(grep -ohE 'resets [0-9]{1,2}(:[0-9]{2})?(am|pm)' "$@" | tail -1 | sed 's/resets //')
+  [ -z "$t" ] && { echo "$LIMIT_WAIT"; return; }
+  h=$(printf '%s' "$t" | sed -E 's/^([0-9]+).*/\1/'); m=$(printf '%s' "$t" | sed -nE 's/^[0-9]+:([0-9]{2}).*/\1/p')
+  ap=$(printf '%s' "$t" | grep -oE '(am|pm)$'); m=${m:-00}
+  h=$((10#$h % 12)); [ "$ap" = pm ] && h=$((h + 12))
+  target=$(date -j -f '%H:%M:%S' "$h:$m:00" +%s 2>/dev/null) || { echo "$LIMIT_WAIT"; return; }
+  now=$(date +%s); [ "$target" -le "$now" ] && target=$((target + 86400))
+  echo $((target - now + 300))
+}
+
 STATUS=""
-run_claude() { # label model prompt
-  local label=$1 model=$2 prompt=$3 limits=0 crashes=0
+run_claude() { # label model prompt [chrome]: Claude in Chrome loads only when the step drives the app
+  local label=$1 model=$2 prompt=$3 chrome=${4:-} limits=0 crashes=0 wait
   local log="$LOG_DIR/$label.jsonl" result
   while :; do
     say "→ $label on $model: $prompt"
-    claude -p "$prompt" \
+    ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p "$prompt" \
       --model "$model" \
       --permission-mode bypassPermissions \
       --append-system-prompt "$(cat "$RULES")" \
-      --chrome \
+      --settings "$SETTINGS" \
+      ${chrome:+--chrome} \
       --output-format stream-json --verbose \
       >"$log" 2>"$log.err"
     result=$(jq -rR 'fromjson? | select(.type == "result") | .result // ""' "$log")
@@ -129,9 +154,10 @@ run_claude() { # label model prompt
 
     if grep -qiE 'usage limit|rate limit|overloaded|limit reached|429' "$log" "$log.err"; then
       limits=$((limits + 1))
-      [ "$limits" -gt "$LIMIT_TRIES" ] && stop "$label kept hitting a usage limit for $((LIMIT_TRIES * LIMIT_WAIT / 3600)) hours"
-      say "  usage limit, waiting $((LIMIT_WAIT / 60)) minutes ($limits of $LIMIT_TRIES)"
-      sleep "$LIMIT_WAIT"
+      [ "$limits" -gt "$LIMIT_TRIES" ] && stop "$label hit a usage limit $LIMIT_TRIES times in a row"
+      wait=$(limit_wait "$log" "$log.err")
+      say "  usage limit, waiting $((wait / 60)) minutes for it to reset ($limits of $LIMIT_TRIES)"
+      sleep "$wait"
       continue
     fi
     crashes=$((crashes + 1))
@@ -186,24 +212,28 @@ develop() { # n name
   stop "feature $n ($name): /develop is still not finished after $DEVELOP_RUNS sessions"
 }
 
-# /check verify and /check review: failures get up to FIX_PASSES /debug passes. Whatever is still open
+# /check verify and /check review: failures get up to CHECK_FIX_PASSES /debug passes, and the check after a fix
+# looks again only at what failed, not the whole feature. Whatever is still open
 # afterwards, or a check that could not run at all (say Chrome was closed), is noted and the run goes on.
 check() { # n name verify|review
-  local n=$1 name=$2 kind=$3 pass=0 blocked=0
+  local n=$1 name=$2 kind=$3 pass=0 blocked=0 chrome="" prompt
   is_done "$n" "$kind" && return 0
+  [ "$kind" = verify ] && chrome=1
+  prompt="/check $kind $name"
   while :; do
-    run_claude "$n-$kind-$pass" "$BUILD_MODEL" "/check $kind $name"
+    run_claude "$n-$kind-$pass" "$BUILD_MODEL" "$prompt" "$chrome"
     commit_leftovers "$(feature_title "$n"): $kind notes"
     case $STATUS in
       "AUTOPILOT: OK"*) break ;;
       "AUTOPILOT: NEEDS_FIX"*)
-        if [ "$pass" -ge "$FIX_PASSES" ]; then
-          note "$n" "$kind" "still open after $FIX_PASSES fix passes: $(reason) (log $LOG_DIR/$n-$kind-$pass.jsonl)"
+        if [ "$pass" -ge "$CHECK_FIX_PASSES" ]; then
+          note "$n" "$kind" "still open after $CHECK_FIX_PASSES fix pass(es): $(reason) (log $LOG_DIR/$n-$kind-$pass.jsonl)"
           break
         fi
         pass=$((pass + 1))
-        run_claude "$n-$kind-fix-$pass" "$BUILD_MODEL" "/debug Fix what the last \`/check $kind\` for $name reported (its newest report is under docs/specs or docs/reviews): $(reason)"
-        commit_leftovers "$(feature_title "$n"): fixes from $kind" ;;
+        run_claude "$n-$kind-fix-$pass" "$BUILD_MODEL" "/debug Fix what the last \`/check $kind\` for $name reported (its newest report is under docs/specs or docs/reviews): $(reason)" "$chrome"
+        commit_leftovers "$(feature_title "$n"): fixes from $kind"
+        prompt="/check $kind $name (a recheck after a fix: look again only at the items the newest $kind report marks failing or must fix, and keep everything else that report already passed)" ;;
       *)
         if [ "$blocked" = 1 ]; then
           note "$n" "$kind" "could not run: $(reason) (log $LOG_DIR/$n-$kind-$pass.jsonl)"
