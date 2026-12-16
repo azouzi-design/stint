@@ -92,6 +92,16 @@ export const CheckOffBehindAPopup: Story = {
   },
 }
 
+/** AC-1: a press on the icon targets the button. The icon is swapped on toggle, and a press on it closed the popup. */
+export const CheckIconLeavesThePressToItsButton: Story = {
+  play: async () => {
+    const box = checkOf(TODAY, /^Task, Water the plants/)
+    box.scrollIntoView({ block: 'center' })
+    const icon = (box.querySelector('svg') as SVGSVGElement).getBoundingClientRect()
+    await expect(document.elementFromPoint(icon.x + icon.width / 2, icon.y + icon.height / 2)).toBe(box)
+  },
+}
+
 /** AC-8, AC-9: open, rename, `Enter` back to the row; an untouched task stays; a cleared one goes. */
 export const TaskPopupFlow: Story = {
   play: async ({ userEvent }) => {

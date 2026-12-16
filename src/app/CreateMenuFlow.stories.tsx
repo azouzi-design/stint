@@ -3,7 +3,7 @@ import { expect, fireEvent, waitFor, within } from 'storybook/test'
 import { busyDay, emptyWeek, fullMonth, runningStint } from '@/data/fixtures/scenarios'
 import { STORY_NOW } from '@/data/story-fixture'
 import App from './App'
-import { bootScenario, DESKTOP, setReducedMotion, setViewport, storyHistory } from './shell/story-helpers'
+import { bootScenario, DESKTOP, setViewport, storyHistory } from './shell/story-helpers'
 
 // The create menu in the real app (spec 0009): a click on an empty slot, a pick, the new item selected in place.
 // Today is Wed 16 Dec 2026 and the clock is fixed at 10:30 (`STORY_NOW`). Tuesday 15 December is empty in these
@@ -16,9 +16,6 @@ const meta = {
   loaders: [bootScenario(busyDay)],
   beforeEach: async () => {
     await setViewport(DESKTOP.width, DESKTOP.height)
-    return async () => {
-      await setReducedMotion(false)
-    }
   },
 } satisfies Meta<typeof App>
 
@@ -236,8 +233,15 @@ export const ClickAwayCreatesNothing: Story = {
 
 /** AC-8 with no exit animation, so the menu leaves the page before the click of the same press lands. */
 export const ClickAwayCreatesNothingReducedMotion: Story = {
+  // The same token reduced motion clears. Not emulated through CDP: that call can stall past the test timeout while
+  // other test files run, and a timed out story leaves every animation after it paused.
+  beforeEach: () => {
+    const still = document.createElement('style')
+    still.textContent = ':root { --animate-popup-out: none; }'
+    document.head.append(still)
+    return () => still.remove()
+  },
   play: async ({ userEvent }) => {
-    await setReducedMotion(true)
     await clickAwayCreatesNothing(userEvent)
   },
 }

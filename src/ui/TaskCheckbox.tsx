@@ -32,6 +32,8 @@ export function TaskCheckbox({ checked, onCheckedChange, size = 14, className, o
       }}
       className={cn(
         'flex size-24 shrink-0 items-center justify-center rounded-8 outline-hidden focus-visible:shadow-focus',
+        // The icon is swapped on toggle, and a popup judges a press outside after that: keep the button the target.
+        '*:pointer-events-none',
         size === 14 ? '-mx-5' : '-mx-3',
         checked ? 'text-foreground-tertiary' : 'text-icon',
         className,
