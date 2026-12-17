@@ -5,7 +5,7 @@ The popup that opens beside a grid item. Every day item but a goal has a body. S
 ## Files
 
 - `ItemPopup.tsx`: the one host. It switches on the item type (with a `never` check), pushes the `item-popup` shortcut scope, and closes or retargets when the opened item stops existing.
-- `ProjectHeart.tsx`: the project picker behind the heart.
+- `ProjectHeart.tsx`: the project picker behind the heart, with `ProjectList.tsx` (search, pencil per row) and `ProjectForm.tsx` (create and edit, delete). Esc steps back from the form to the list before it closes the picker. Project rules are pure, in `src/data/projects.ts`.
 - `event/EventPopup.tsx`: the event body. `event/times.ts`: pure start, end and length options.
 - `stint/StintPopup.tsx`: the Stint body, with `StintTaskList.tsx` and the read only `StintFactsRow.tsx`. `stint/labels.ts`: pure popup labels.
 - `task/`, `routine/`, `process/`, `reminder/`, `note/`: one body per type. Shared by bodies: `popup-props.ts`, `TitleInput.tsx`, `useFollowAnchor.ts` (scrolls to an item that a new time moved), `useRefocusTitle.ts`, and `shared.ts` (`TEXT_MAX`, `ROW_CHECK`).
