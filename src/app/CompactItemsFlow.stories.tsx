@@ -225,7 +225,7 @@ export const NoteFlow: Story = {
     await userEvent.click(await control('textbox', 'Note'))
     await userEvent.keyboard('{Control>}a{/Control}Ship it')
     await userEvent.click(await control('button', /^Project/))
-    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Home' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Home' }))
     const note = row(TODAY, /^Note, Launch ideas v2/)
     await expect(note).toHaveAccessibleName('Note, Launch ideas v2, 15:00, Home')
     await expect(note).toHaveTextContent('Ship it')

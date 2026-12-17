@@ -42,7 +42,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | done |
 | 17 | Stint bar | Phase 1: Clickable shell | done |
 | 18 | Notes view | Phase 1: Clickable shell | done |
-| 19 | Projects in the new style | Phase 1: Clickable shell | planned |
+| 19 | Projects in the new style | Phase 1: Clickable shell | in-progress |
 | 20 | Move & resize on the grid | Phase 1: Clickable shell | planned |
 | 21 | Phone day list | Phase 1: Clickable shell | planned |
 | 22 | Plan panel (carried over) | Phase 1: Clickable shell | planned |
@@ -299,16 +299,16 @@ spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-vi
 - [x] Review it: `/check review notes view`
 - [x] Test it: `/test notes view`
 
-### 19. Projects in the new style
+### 19. Projects in the new style · in-progress
 Projects keep their MVP behavior (one per item, picker, create, rename, recolor, delete) and now show as a soft tint fill on items.
 **Done when:** items take their project's tint on both views, and the project picker works from items and popups in the new style.
+code in `src/features/item-popup/` (`ProjectHeart.tsx`, `ProjectList.tsx`, `ProjectForm.tsx`), `src/data/projects.ts` · no spec, built from the MVP behavior in `prototype/MVP-SPECS.md` (Projects)
 
-
-
-
-
-
-- [ ] Build it: `/develop projects in the new style`
+- [x] Build it: `/develop projects in the new style`
+  - [x] Project rules and actions: create, rename, recolor, delete and search as pure functions and store actions
+  - [x] The picker: search, pencil per row, create and edit form, delete, Esc steps back, stories
+- [ ] Verify it: `/check verify projects in the new style`
+- [ ] Test it: `/test projects in the new style`
 
 ### 20. Move & resize on the grid · needs a decision
 Drag items to another day or time, stretch events and Stints to change their length, plus the right click menu with copy, cut, paste and clear.

@@ -235,9 +235,9 @@ export const DeletedProject: Story = {
   play: async ({ userEvent }) => {
     await settled()
     await userEvent.click(await control('button', 'Project: ~deleted-Old pilot'))
-    const deleted = await screen.findByRole('menuitemradio', { name: '~deleted-Old pilot' })
-    await expect(deleted).toBeChecked()
-    await expect(deleted).toHaveAttribute('aria-disabled', 'true')
+    const deleted = await screen.findByRole('button', { name: '~deleted-Old pilot' })
+    await expect(deleted).toHaveAttribute('aria-pressed', 'true')
+    await expect(deleted).toBeDisabled()
   },
 }
 

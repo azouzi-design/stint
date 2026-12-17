@@ -147,7 +147,7 @@ export const NotesKeptAcrossReopen: Story = {
 
 const pickProject = async (userEvent: User, from: string, to: string) => {
   await userEvent.click(inDialog().getByRole('button', { name: from }))
-  await userEvent.click(await screen.findByRole('menuitemradio', { name: to }))
+  await userEvent.click(await screen.findByRole('button', { name: to }))
   await waitFor(() => expect(inDialog().getByRole('button', { name: `Project: ${to}` })).toBeVisible())
 }
 

@@ -4,6 +4,7 @@ import { useDataStore } from './data-store'
 import { applyNotePatch, type NotePatch } from './notes'
 import { applyEventPatch, findEventSeries, type EventPatch } from './events'
 import { applyProcessPatch, type ProcessPatch } from './processes'
+import { applyProjectPatch, buildProject, type ProjectPatch } from './projects'
 import { applyReminderPatch, type ReminderPatch } from './reminders'
 import {
   findRoutineCopy,
@@ -29,7 +30,7 @@ import {
   type StintStart,
 } from './stint'
 import { applyTaskPatch, type TaskPatch } from './tasks'
-import type { EventItem, Fixture, GoalItem, Item, StintClock, StintItem } from './types'
+import type { EventItem, Fixture, GoalItem, Item, ProjectColorKey, StintClock, StintItem } from './types'
 
 /** Replaces all data with a fixture and sets today from `now` (for stories and tests). */
 export function loadFixture(fixture: Fixture, now: Date): void {
@@ -264,4 +265,26 @@ export function stopStint(now: Date): 'saved' | 'discarded' | undefined {
   const live = liveStint()
   if (live === undefined) return undefined
   return endStint(now, stintPhase(live.clock, now) === 'timeUp' ? 'timeUp' : 'stop')
+}
+
+/** Adds a project and returns its id; an empty name adds nothing and returns undefined. */
+export function createProject(name: string, colorKey: ProjectColorKey): string | undefined {
+  const project = buildProject(crypto.randomUUID(), name, colorKey)
+  if (project === undefined) return undefined
+  useDataStore.setState((state) => ({ projects: [...state.projects, project] }))
+  return project.id
+}
+
+/** Renames or recolors a project; every item of it follows. An unknown id does nothing. */
+export function updateProject(id: string, patch: ProjectPatch): void {
+  useDataStore.setState((state) => ({
+    projects: state.projects.map((project) => (project.id === id ? applyProjectPatch(project, patch) : project)),
+  }))
+}
+
+/** Deletes a project: its items stay and show a grey `~deleted-<name>` dot. An unknown id does nothing. */
+export function deleteProject(id: string): void {
+  useDataStore.setState((state) => ({
+    projects: state.projects.map((project) => (project.id === id ? { ...project, deleted: true } : project)),
+  }))
 }

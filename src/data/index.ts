@@ -2,7 +2,9 @@
 export {
   addStintTask,
   createItem,
+  createProject,
   deleteItem,
+  deleteProject,
   extendStint,
   findEvent,
   findPopupItem,
@@ -20,6 +22,7 @@ export {
   updateEvent,
   updateNote,
   updateProcess,
+  updateProject,
   updateReminder,
   updateRoutine,
   updateStint,
@@ -30,6 +33,7 @@ export { eventSeriesId, findEventSeries, type EventPatch } from './events'
 export { useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useRoutineRule, useStint, useStintTaskCounts, useStintTasks, useToday, useUser } from './hooks'
 export { FIXTURE_USER } from './fixtures/user'
 export type { NotePatch } from './notes'
+export { PROJECT_COLORS, PROJECT_NAME_MAX, searchProjects, type ProjectPatch } from './projects'
 export { isProcessShownOn, type ProcessPatch } from './processes'
 export type { ReminderPatch } from './reminders'
 export type { RoutinePatch } from './routines'

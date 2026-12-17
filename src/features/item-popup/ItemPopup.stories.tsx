@@ -189,13 +189,13 @@ export const DeletedProject: Story = {
   loaders: [withEvent({ projectId: 'proj-archive' })],
   play: async ({ userEvent }) => {
     await userEvent.click(await control('button', 'Project: ~deleted-Old pilot'))
-    const deleted = await screen.findByRole('menuitemradio', { name: '~deleted-Old pilot' })
-    await expect(deleted).toBeChecked()
-    await expect(deleted).toHaveAttribute('aria-disabled', 'true')
-    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Research' }))
+    const deleted = await screen.findByRole('button', { name: '~deleted-Old pilot' })
+    await expect(deleted).toHaveAttribute('aria-pressed', 'true')
+    await expect(deleted).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Research' }))
     await expect(stored()?.projectId).toBe('proj-research')
     await userEvent.click(await control('button', 'Project: Research'))
-    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'No project' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'No project' }))
     await expect(stored()?.projectId).toBeNull()
     await expect(await control('button', 'Add to a project')).toBeVisible()
   },
@@ -270,5 +270,46 @@ export const NotesLinksAndClear: Story = {
     // One press per character: the select all key differs between systems.
     await userEvent.keyboard('{Backspace>80/}')
     await waitFor(() => expect(stored()?.notes).toBeNull())
+  },
+}
+
+/** Projects: create one from the picker, rename and recolor it, then delete it; the item keeps a grey `~deleted-` dot. */
+export const CreateEditDeleteProject: Story = {
+  loaders: [withEvent({ projectId: null })],
+  play: async ({ userEvent }) => {
+    await userEvent.click(await control('button', 'Add to a project'))
+    await userEvent.click(await screen.findByRole('button', { name: 'Create project' }))
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Project name' }), 'Garden')
+    await userEvent.click(screen.getByRole('radio', { name: 'teal' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }))
+    await expect(await control('button', 'Project: Garden')).toBeVisible()
+    await expect(stored()?.projectId).not.toBeNull()
+
+    await userEvent.click(await control('button', 'Project: Garden'))
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Garden' }))
+    const name = await screen.findByRole('textbox', { name: 'Project name' })
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Allotment')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Allotment' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await userEvent.keyboard('{Escape}')
+    await expect(await control('button', 'Project: ~deleted-Allotment')).toBeVisible()
+  },
+}
+
+/** Search narrows the list; Esc in the form goes back to the list before it closes the picker. */
+export const SearchAndEscape: Story = {
+  loaders: [withEvent({ projectId: null })],
+  play: async ({ userEvent }) => {
+    await userEvent.click(await control('button', 'Add to a project'))
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Search projects' }), 'res')
+    await expect(screen.getByRole('button', { name: 'Research' })).toBeVisible()
+    await expect(screen.queryByRole('button', { name: 'Home' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Research' }))
+    await userEvent.keyboard('{Escape}')
+    await expect(await screen.findByRole('textbox', { name: 'Search projects' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Search projects' })).toBeNull())
   },
 }

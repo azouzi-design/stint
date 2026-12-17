@@ -346,7 +346,7 @@ export const ProjectRetintsAndNothingStored: Story = {
     const popup = await openKickoff(userEvent)
     const tint = getComputedStyle(item).backgroundColor
     await userEvent.click(within(popup).getByRole('button', { name: 'Project: Product' }))
-    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Research' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Research' }))
     await waitFor(() => expect(getComputedStyle(item).backgroundColor).not.toBe(tint))
     await expect(storedKeys()).toBe(keysBefore)
   },
