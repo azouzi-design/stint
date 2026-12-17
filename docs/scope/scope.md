@@ -308,7 +308,7 @@ code in `src/features/item-popup/` (`ProjectHeart.tsx`, `ProjectList.tsx`, `Proj
   - [x] Project rules and actions: create, rename, recolor, delete and search as pure functions and store actions
   - [x] The picker: search, pencil per row, create and edit form, delete, Esc steps back, stories
 - [ ] Verify it: `/check verify projects in the new style`
-- [ ] Test it: `/test projects in the new style`
+- [x] Test it: `/test projects in the new style`
 
 ### 20. Move & resize on the grid · needs a decision
 Drag items to another day or time, stretch events and Stints to change their length, plus the right click menu with copy, cut, paste and clear.
