@@ -3,6 +3,8 @@ import { step, useNowFor, useOverlayOpen, useRangeLabel, useVisibleRange } from 
 import {
   focusedMinutes,
   liveEndMin,
+  moveItem,
+  resizeItem,
   timeUpInstant,
   startMinOf,
   useItemsInRange,
@@ -16,8 +18,10 @@ import {
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import type { AnchorGetter } from '@/lib/item-anchor'
 import { eachDateKey, type DateKey } from '@/lib/dates'
+import type { DragOutcome } from '@/lib/drag'
 import { DAY_HEIGHT, GRID, rem } from '@/lib/time-grid'
 import { cn } from '@/lib/utils'
+import { DragLayer } from '@/ui/drag'
 import { COLUMN_ENTRY, DayColumn } from './DayColumn'
 import { dayHeaderLabel } from './labels'
 import { entryPosition, nearestInColumn, nextFocus, type NavColumn, type NavKey, type NavPosition } from './navigation'
@@ -32,6 +36,8 @@ export type WeekGridProps = {
   readonly reveal?: RevealTarget
   /** Called once `reveal` has been acted on, so the owner can clear it. */
   readonly onRevealed?: () => void
+  /** Called when a press on an item turns into a drag, so an open popup can close. */
+  readonly onDragStart?: () => void
 }
 
 const NAV_KEYS: readonly string[] = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
@@ -70,7 +76,7 @@ function LiveColumn(
 }
 
 /** The week view: seven day columns on a 24 hour grid, items at their time, a now line, one Tab stop with arrow keys inside. */
-export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRevealed = noop }: WeekGridProps) {
+export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRevealed = noop, onDragStart }: WeekGridProps) {
   const { from, to } = useVisibleRange()
   const label = useRangeLabel()
   const today = useToday()
@@ -225,6 +231,31 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
     onRevealed()
   }, [anchorFor, find, onOpenItem, onRevealed, reveal, revealReady])
 
+  // A moved or resized item is selected and focused where it landed, once the grid has drawn it there.
+  const landed = useRef<{ readonly date: DateKey; readonly id: string } | null>(null)
+  useEffect(() => {
+    const target = landed.current
+    if (target === null) return
+    const button = find(target.date, target.id)
+    if (button === null) return
+    landed.current = null
+    button.focus({ preventScroll: true })
+    button.scrollIntoView({ block: 'nearest' })
+  })
+
+  const handleDrag = useCallback(
+    (outcome: Exclude<DragOutcome, { kind: 'click' }>) => {
+      if (outcome.kind === 'cancel') return
+      const result = outcome.kind === 'move' ? moveItem(outcome.ref, outcome.target) : resizeItem(outcome.ref, outcome.endMin)
+      if (!result.ok) return
+      const { date, id } = result.value
+      landed.current = { date, id }
+      setSelectedMark({ from, date, id })
+      setFocusedMark({ from, date, id })
+    },
+    [from],
+  )
+
   const handleFocus = useCallback(
     (event: FocusEvent<HTMLElement>) => {
       hadFocus.current = true
@@ -340,6 +371,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
             ))}
           </div>
           <NowLine dates={dates} today={today} />
+          <DragLayer kind="week" bodyRef={bodyRef} scrollRef={scrollRef} onFinish={handleDrag} onStart={onDragStart} />
           <div className="relative grid" style={{ gridTemplateColumns: COLUMNS_TEMPLATE }}>
             <HourGutter weekHasToday={weekHasToday} />
             {dates.map((date) => {

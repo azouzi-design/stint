@@ -301,3 +301,19 @@ export function itemAccessibleName(item: Item, projectName: string | undefined, 
     }
   }
 }
+
+/**
+ * The data attributes the drag controller reads off an item's button (spec 0015): its start, the length of a block,
+ * whether it can move (a running or paused Stint cannot) and whether it can be stretched (events and finished Stints).
+ */
+export function dragFacts(item: Item): Readonly<Record<string, string>> {
+  const start = startMinOf(item)
+  const live = item.type === 'stint' && item.status !== 'finished'
+  const block = item.type === 'event' || (item.type === 'stint' && item.endMin !== null)
+  return {
+    'data-start': start === null ? '' : String(start),
+    'data-length': block && start !== null && item.endMin !== null ? String(item.endMin - start) : '',
+    'data-movable': String(start !== null && !live),
+    'data-resizable': String(block && !live),
+  }
+}

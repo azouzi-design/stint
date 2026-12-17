@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, type MouseEvent } from 'react'
 import { setRoutineDone, updateTask, type Item, type Project, type TaskCounts } from '@/data'
-import { calendarItemView, itemAccessibleName, rowFacts, stintFacts, type StintFacts } from '@/lib/calendar-item'
+import { calendarItemView, dragFacts, itemAccessibleName, rowFacts, stintFacts, type StintFacts } from '@/lib/calendar-item'
 import { dayFullLabel, type DateKey } from '@/lib/dates'
 import { GRID, DAY_HEIGHT, rem, showsBlockChips, snapDown, yToMinute } from '@/lib/time-grid'
 import { CalendarBlock, CalendarRow, ItemIcon, RowCheckbox, RowTrailing } from '@/ui/calendar-item'
@@ -137,6 +137,7 @@ export const DayColumn = memo(function DayColumn({
             'aria-label': itemAccessibleName(item, projectName, facts),
             'aria-current': selectedId === item.id ? ('true' as const) : undefined,
             'data-item': item.id,
+            ...dragFacts(item),
             onClick: (event: MouseEvent<HTMLButtonElement>) => onSelect(date, item.id, event.currentTarget),
           }
           const row = rowFacts(item)
@@ -156,6 +157,7 @@ export const DayColumn = memo(function DayColumn({
                 <CalendarBlock
                   {...common}
                   chips={facts !== undefined && showsBlockChips(box.height) ? stintChips(facts) : undefined}
+                  resizable={dragFacts(item)['data-resizable'] === 'true'}
                 />
               ) : (
                 <CalendarRow

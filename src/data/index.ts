@@ -11,8 +11,10 @@ export {
   findStint,
   finishTimeUp,
   loadFixture,
+  moveItem,
   pauseStint,
   removeRoutineDay,
+  resizeItem,
   resumeStint,
   setRoutineDone,
   setToday,
@@ -32,6 +34,7 @@ export type { CreatableType } from './create'
 export { eventSeriesId, findEventSeries, type EventPatch } from './events'
 export { useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useRoutineRule, useStint, useStintTaskCounts, useStintTasks, useToday, useUser } from './hooks'
 export { FIXTURE_USER } from './fixtures/user'
+export { moveErrorMessage, type DayRef, type MoveError, type MoveTarget, type PasteTarget } from './move-types'
 export type { NotePatch } from './notes'
 export { PROJECT_COLORS, PROJECT_NAME_MAX, searchProjects, type ProjectPatch } from './projects'
 export { isProcessShownOn, type ProcessPatch } from './processes'

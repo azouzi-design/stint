@@ -1,4 +1,4 @@
-import { eachDateKey, isDateKey, type DateKey, type Minutes } from '@/lib/dates'
+import { addDaysToKey, eachDateKey, isDateKey, type DateKey, type Minutes } from '@/lib/dates'
 import { richTextToPlain } from '@/lib/rich-text'
 import { isRepeatDay } from './repeat'
 import type { EventItem, Item } from './types'
@@ -77,4 +77,23 @@ export function applyEventPatch(event: EventItem, patch: EventPatch): EventItem 
   }
   const changed = (Object.keys(next) as (keyof EventItem)[]).some((key) => next[key] !== event[key])
   return changed ? next : event
+}
+
+const dayNumber = (key: DateKey) => Math.round(Date.parse(`${key}T00:00:00Z`) / 86_400_000)
+
+/**
+ * The series moved to new times, and by as many days as the dragged copy moved (`fromDate` to `target.date`): a weekly
+ * event moves weekday, a monthly one day of month, a daily one starts later. The new id of the copy now on the target
+ * day comes back too.
+ */
+export function shiftSeries(
+  event: EventItem,
+  fromDate: DateKey,
+  target: { readonly date: DateKey; readonly startMin: Minutes },
+  endMin: Minutes,
+): { readonly event: EventItem; readonly id: string } {
+  const days = dayNumber(target.date) - dayNumber(fromDate)
+  const moved = addDaysToKey(event.placement.date, days)
+  const next: EventItem = { ...event, placement: { kind: 'day', date: moved }, startMin: target.startMin, endMin }
+  return { event: next, id: moved === target.date ? event.id : eventCopyId(event.id, target.date) }
 }

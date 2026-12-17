@@ -106,9 +106,10 @@ export function CalendarBlock({
   titlePrefix,
   selected,
   chips,
+  resizable,
   className,
   ...props
-}: CalendarItemProps & { readonly chips?: ReactNode }) {
+}: CalendarItemProps & { readonly chips?: ReactNode; readonly resizable?: boolean }) {
   return (
     <button
       type="button"
@@ -125,6 +126,8 @@ export function CalendarBlock({
         untitledClass={tint === 'muted' ? undefined : 'text-foreground-secondary'}
       />
       {chips !== undefined && <span className="absolute bottom-4 left-4 flex gap-2">{chips}</span>}
+      {/* The stretch zone along the bottom edge (spec 0015); the drag controller finds it by `data-resize`. */}
+      {resizable === true && <span aria-hidden data-resize className="absolute inset-x-0 bottom-0 h-6 cursor-ns-resize" />}
     </button>
   )
 }

@@ -1,7 +1,7 @@
 # 0015. Move and resize items on the grid, with a copy, cut, paste and clear menu
 
 **Date**: 2026-12-17
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

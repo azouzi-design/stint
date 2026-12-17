@@ -234,3 +234,94 @@ export const RevealsNewItem: Story = {
     await expect(args.onRevealed).toHaveBeenCalledTimes(1)
   },
 }
+
+/** Scrolls an item to the middle of the grid and waits until the grid stops moving. */
+async function centerItem(item: HTMLElement) {
+  item.scrollIntoView({ block: 'center' })
+  let last = NaN
+  for (let i = 0; i < 20 && item.getBoundingClientRect().top !== last; i += 1) {
+    last = item.getBoundingClientRect().top
+    await new Promise((resolve) => setTimeout(resolve, 30))
+  }
+}
+
+const planning = () => document.querySelector<HTMLElement>('[data-item][aria-label^="Event, Planning check in"]')
+const dateOf = (element: Element | null) => element?.closest<HTMLElement>('[data-column]')?.dataset.column
+
+/** Spec 0015 AC-1, AC-2: dragging an event to the next day and 30 minutes later moves it there and selects it. */
+export const DragMovesAnEvent: Story = {
+  loaders: [bootScenario(busyDay)],
+  play: async ({ args, canvas, userEvent }) => {
+    const item = await canvas.findByRole('button', { name: /^Event, Planning check in/ })
+    await centerItem(item)
+    const start = Number(item.dataset.start)
+    const length = item.dataset.length
+    const from = dateOf(item) ?? ''
+    const box = item.getBoundingClientRect()
+    const next = document.querySelector<HTMLElement>(`[data-column="${from.slice(0, 8)}${String(Number(from.slice(8)) + 1).padStart(2, '0')}"]`)
+    if (next === null) throw new Error('no next column')
+    const nextBox = next.getBoundingClientRect()
+    const y = box.top + 8
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: item, coords: { clientX: box.left + 20, clientY: y } },
+      { target: next, coords: { clientX: nextBox.left + 30, clientY: y + 44 } },
+      { target: next, coords: { clientX: nextBox.left + 30, clientY: y + 44 } },
+    ])
+    await waitFor(() => expect(document.querySelector('[data-dragging]')).not.toBeNull())
+    await userEvent.pointer({ keys: '[/MouseLeft]', target: next, coords: { clientX: nextBox.left + 30, clientY: y + 44 } })
+    const moved = document.querySelector<HTMLElement>('[data-item][aria-label^="Event, Planning check in"]')
+    await waitFor(() => expect(dateOf(document.querySelector('[data-item][aria-label^="Event, Planning check in"]'))).toBe(next.dataset.column))
+    await expect(moved).toHaveAttribute('data-start', String(start + 30))
+    await expect(moved).toHaveAttribute('data-length', length ?? '')
+    await expect(args.onOpenItem).not.toHaveBeenCalled()
+    await waitFor(() => expect(document.querySelector('[data-item][aria-label^="Event, Planning check in"]')).toHaveFocus())
+  },
+}
+
+/** Spec 0015 AC-3: Escape during a drag puts the item back. */
+export const DragEscapeRestores: Story = {
+  loaders: [bootScenario(busyDay)],
+  play: async ({ canvas, userEvent }) => {
+    const item = await canvas.findByRole('button', { name: /^Event, Planning check in/ })
+    await centerItem(item)
+    const start = item.dataset.start
+    const box = item.getBoundingClientRect()
+    const y = box.top + 8
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: item, coords: { clientX: box.left + 20, clientY: y } },
+      { target: item, coords: { clientX: box.left + 20, clientY: y + 60 } },
+      { target: item, coords: { clientX: box.left + 20, clientY: y + 61 } },
+    ])
+    await waitFor(() => expect(document.querySelector('[data-dragging]')).not.toBeNull())
+    await userEvent.keyboard('{Escape}')
+    await userEvent.pointer({ keys: '[/MouseLeft]', target: item })
+    await waitFor(() => expect(document.querySelector('[data-dragging]')).toBeNull())
+    await expect(planning()).toHaveAttribute('data-start', start ?? '')
+  },
+}
+
+/** Spec 0015 AC-8: stretching an event from its bottom edge lengthens it in 15 minute steps. */
+export const ResizeLengthensAnEvent: Story = {
+  loaders: [bootScenario(busyDay)],
+  play: async ({ canvas, userEvent }) => {
+    const item = await canvas.findByRole('button', { name: /^Event, Planning check in/ })
+    await centerItem(item)
+    const length = Number(item.dataset.length)
+    const zone = item.querySelector<HTMLElement>('[data-resize]')
+    if (zone === null) throw new Error('no resize zone')
+    const box = zone.getBoundingClientRect()
+    const x = box.left + 20
+    const y = box.top + 3
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: zone, coords: { clientX: x, clientY: y } },
+      { target: zone, coords: { clientX: x, clientY: y + 30 } },
+      { target: zone, coords: { clientX: x, clientY: y + 44 } },
+    ])
+    await userEvent.pointer({ keys: '[/MouseLeft]', target: zone, coords: { clientX: x, clientY: y + 44 } })
+    // The end is the 15 minute step nearest the pointer, counted from the top of the column.
+    const top = item.closest('[data-column]')?.getBoundingClientRect().top ?? 0
+    const end = Math.round((((y + 44 - top) / 88) * 60) / 15) * 15
+    await waitFor(() => expect(planning()).toHaveAttribute('data-length', String(end - Number(item.dataset.start))))
+    await expect(length).not.toBe(end - Number(item.dataset.start))
+  },
+}

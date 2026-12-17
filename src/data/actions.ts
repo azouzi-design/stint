@@ -15,6 +15,7 @@ import {
   type RoutineData,
   type RoutinePatch,
 } from './routines'
+import { applyMove, applyResize, type DayRef, type MoveError, type MoveTarget } from './move'
 import { useSessionStore } from './session-store'
 import { selectStintTasks } from './selectors'
 import {
@@ -287,4 +288,23 @@ export function deleteProject(id: string): void {
   useDataStore.setState((state) => ({
     projects: state.projects.map((project) => (project.id === id ? { ...project, deleted: true } : project)),
   }))
+}
+
+/** Moves an item to a day and start (one write); returns where it shows now, or why it was refused. */
+export function moveItem(ref: DayRef, target: MoveTarget): { readonly ok: true; readonly value: DayRef } | { readonly ok: false; readonly error: MoveError } {
+  const { items, rules } = useDataStore.getState()
+  const result = applyMove({ items, rules }, ref, target, useSessionStore.getState().today)
+  if (!result.ok) return result
+  const next = result.value
+  if (next.items !== items || next.rules !== rules) useDataStore.setState({ items: next.items, rules: next.rules })
+  return { ok: true, value: next.ref }
+}
+
+/** Changes the end of an event or a finished Stint (one write); returns the item's ref, or why it was refused. */
+export function resizeItem(ref: DayRef, endMin: Minutes): { readonly ok: true; readonly value: DayRef } | { readonly ok: false; readonly error: MoveError } {
+  const { items, rules } = useDataStore.getState()
+  const result = applyResize({ items, rules }, ref, endMin)
+  if (!result.ok) return result
+  if (result.value.items !== items) useDataStore.setState({ items: result.value.items, rules: result.value.rules })
+  return { ok: true, value: ref }
 }

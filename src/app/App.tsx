@@ -106,10 +106,12 @@ export default function App({ now }: AppProps = {}) {
     reveal: create.reveal,
     onRevealed: create.onRevealed,
   }
+  const { onClose: closePopup } = popup
+  const closeOnDrag = useCallback(() => closePopup('outside'), [closePopup])
   return (
     <NowProvider now={now}>
       <AppShell
-        calendar={view === 'week' ? <WeekGrid {...grid} /> : <MonthGrid {...grid} />}
+        calendar={view === 'week' ? <WeekGrid {...grid} onDragStart={closeOnDrag} /> : <MonthGrid {...grid} />}
         sidePanel={<SidePanel />}
         overlay={<NotesOverlay />}
         bottomBar={

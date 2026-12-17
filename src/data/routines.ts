@@ -174,3 +174,26 @@ export function removeRoutineDay(rules: readonly RoutineRule[], items: readonly 
     items: items.filter((item) => !(isStoredCopyOf(item, rule) && item.ruleDate === copy.ruleDate)),
   }
 }
+
+/**
+ * Stores a copy at a new day and time with its own `ruleId` and `ruleDate`, so the rule never generates a second one.
+ * A date that was skipped (a cut copy being pasted) is un-skipped.
+ */
+export function moveRoutineCopy(
+  rules: readonly RoutineRule[],
+  items: readonly Item[],
+  copy: RoutineItem,
+  target: { readonly date: DateKey; readonly startMin: number },
+): RoutineData {
+  const moved: RoutineItem = { ...copy, placement: { kind: 'day', date: target.date }, startMin: target.startMin }
+  const rule = rules.find((candidate) => candidate.id === copy.ruleId)
+  const nextRules =
+    rule === undefined || !rule.skip.includes(copy.ruleDate)
+      ? rules
+      : replaceRule(rules, rule, { ...rule, skip: rule.skip.filter((date) => date !== copy.ruleDate) })
+  const stored = items.some((item) => item.id === copy.id)
+  return {
+    rules: nextRules,
+    items: stored ? items.map((item) => (item.id === copy.id ? moved : item)) : [...items, moved],
+  }
+}

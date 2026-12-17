@@ -48,3 +48,33 @@ export function showsBlockChips(height: number): boolean {
 export function rem(px: number): string {
   return `${px / 14}rem`
 }
+
+const STEP = 15
+const DAY_END = 1440
+
+/** Design pixels of vertical travel as minutes, not rounded. */
+export function pxToMinutes(designPx: number): number {
+  return (designPx / GRID.hour) * 60
+}
+
+const roundTo = (value: number, step: number) => Math.round(value / step) * step
+
+/**
+ * The start of a dragged item: with less than half a step of travel it stays, otherwise the start plus the travel
+ * rounded to 15 minutes. A block (`lengthMin` set) stays inside the day; a row's start stays within 00:00 to 23:45.
+ */
+export function snapMoveStart(startMin: Minutes, travelMin: number, lengthMin: number | null): Minutes {
+  if (roundTo(travelMin, STEP) === 0) return startMin
+  const latest = lengthMin === null ? DAY_END - STEP : Math.max(0, DAY_END - lengthMin)
+  return Math.min(latest, Math.max(0, roundTo(startMin + travelMin, STEP)))
+}
+
+/**
+ * The end of a resized block: the multiple of 15 nearest the pointer, at least 15 minutes after the start (rounded up
+ * to a multiple of 15) and at most 24:00. A start after 23:45 ends at 24:00.
+ */
+export function snapResizeEnd(startMin: Minutes, pointerMin: number): Minutes {
+  const earliest = Math.ceil((startMin + STEP) / STEP) * STEP
+  if (earliest >= DAY_END) return DAY_END
+  return Math.min(DAY_END, Math.max(earliest, roundTo(pointerMin, STEP)))
+}

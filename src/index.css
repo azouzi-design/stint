@@ -219,3 +219,26 @@ html {
     padding-left: calc(var(--spacing) * 16);
   }
 }
+
+/* Drag and resize (spec 0015): the dragged item stays at half opacity, the month card under the pointer shows the focus ring. */
+[data-item][data-dragging] {
+  opacity: 0.5;
+}
+[data-day][data-drop-target] {
+  box-shadow: var(--shadow-focus);
+}
+[data-resize]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  translate: -50% 0;
+  background: var(--color-foreground-tertiary);
+  opacity: 0;
+}
+[data-item]:hover [data-resize]::after {
+  opacity: 1;
+}
