@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import type { DateKey } from '@/lib/dates'
+import type { Clipboard } from './clipboard'
 import { useDataStore } from './data-store'
 import {
   selectItem,
@@ -91,4 +92,9 @@ export function useUser(): User | null {
 /** The current day, moved at midnight by the app's midnight timer. */
 export function useToday(): DateKey {
   return useSessionStore((state) => state.today)
+}
+
+/** What Copy or Cut holds, or null when nothing; for the context menu's enabled states. */
+export function useClipboard(): Clipboard | null {
+  return useSessionStore((state) => state.clipboard)
 }

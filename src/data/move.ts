@@ -30,7 +30,7 @@ const replace = (items: readonly Item[], current: Item, next: Item): readonly It
   items.map((item) => (item === current ? next : item))
 
 /** The item a ref names as the grid shows it: stored, a routine copy or an event copy. */
-function lookup(data: ItemsState, ref: DayRef): Item | undefined {
+export function lookupItem(data: ItemsState, ref: DayRef): Item | undefined {
   const stored = data.items.find((item) => item.id === ref.id)
   if (stored !== undefined) return stored.placement.kind === 'day' || stored.type === 'process' ? stored : undefined
   const copy = findRoutineCopy(data.rules, data.items, ref.id)
@@ -69,7 +69,7 @@ function moveTimed(data: ItemsState, current: TimedItem, ref: DayRef, target: Mo
  * block keeps its length; a routine copy, an event copy (the whole series) and a process follow their own rules.
  */
 export function applyMove(data: ItemsState, ref: DayRef, target: MoveTarget, today: DateKey): Result<Moved, MoveError> {
-  const item = lookup(data, ref)
+  const item = lookupItem(data, ref)
   if (item === undefined) return { ok: false, error: 'not-found' }
   switch (item.type) {
     case 'goal':
@@ -124,7 +124,7 @@ export function applyMove(data: ItemsState, ref: DayRef, target: MoveTarget, tod
  * 24:00. A finished Stint's focused time drops to the new length when it is longer.
  */
 export function applyResize(data: ItemsState, ref: DayRef, endMin: Minutes): Result<ItemsState, MoveError> {
-  const item = lookup(data, ref)
+  const item = lookupItem(data, ref)
   if (item === undefined) return { ok: false, error: 'not-found' }
   if (item.type === 'stint') {
     if (item.status !== 'finished' || item.endMin === null) return { ok: false, error: 'live-stint' }

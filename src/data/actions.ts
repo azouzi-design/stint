@@ -15,7 +15,8 @@ import {
   type RoutineData,
   type RoutinePatch,
 } from './routines'
-import { applyMove, applyResize, type DayRef, type MoveError, type MoveTarget } from './move'
+import { applyClear, applyCopy, applyCut, applyPaste } from './clipboard'
+import { applyMove, applyResize, type DayRef, type MoveError, type MoveTarget, type PasteTarget, type Result } from './move'
 import { useSessionStore } from './session-store'
 import { selectStintTasks } from './selectors'
 import {
@@ -24,6 +25,7 @@ import {
   buildStintTask,
   extendClock,
   finishStint,
+  liveEndMin,
   pauseClock,
   resumeClock,
   stintPhase,
@@ -307,4 +309,48 @@ export function resizeItem(ref: DayRef, endMin: Minutes): { readonly ok: true; r
   if (!result.ok) return result
   if (result.value.items !== items) useDataStore.setState({ items: result.value.items, rules: result.value.rules })
   return { ok: true, value: ref }
+}
+
+const NOT_FOUND = { ok: false, error: 'not-found' } as const
+
+/** Holds a snapshot of an item as a copy; false when the item is gone or cannot be copied. */
+export function copyItem(ref: DayRef, now: Date): boolean {
+  const { items, rules } = useDataStore.getState()
+  const stint = items.find((item): item is StintItem => item.type === 'stint' && item.id === ref.id)
+  const live = stint !== undefined && stint.endMin === null ? liveEndMin(stint, useSessionStore.getState().clock, now) : null
+  const clipboard = applyCopy({ items, rules }, ref, live)
+  if (clipboard === undefined) return false
+  useSessionStore.setState({ clipboard })
+  return true
+}
+
+/** Removes an item and holds it for its first paste. */
+export function cutItem(ref: DayRef): Result<null, MoveError> {
+  const { items, rules } = useDataStore.getState()
+  const result = applyCut({ items, rules }, ref)
+  if (!result.ok) return result
+  useDataStore.setState({ items: result.value.items, rules: result.value.rules })
+  useSessionStore.setState({ clipboard: result.value.clipboard })
+  return { ok: true, value: null }
+}
+
+/** Pastes the clipboard at a target; returns where the item shows now. */
+export function pasteItem(target: PasteTarget): Result<DayRef, MoveError> {
+  const { clipboard, today } = useSessionStore.getState()
+  if (clipboard === null) return NOT_FOUND
+  const { items, rules } = useDataStore.getState()
+  const result = applyPaste({ items, rules }, clipboard, target, today, () => crypto.randomUUID())
+  if (!result.ok) return result
+  useDataStore.setState({ items: result.value.items, rules: result.value.rules })
+  useSessionStore.setState({ clipboard: result.value.clipboard })
+  return { ok: true, value: result.value.ref }
+}
+
+/** Clears an item the way the popup's delete does. */
+export function clearItem(ref: DayRef): Result<null, MoveError> {
+  const { items, rules } = useDataStore.getState()
+  const result = applyClear({ items, rules }, ref)
+  if (!result.ok) return result
+  useDataStore.setState({ items: result.value.items, rules: result.value.rules })
+  return { ok: true, value: null }
 }

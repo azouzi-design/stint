@@ -1,6 +1,10 @@
 // What screens import from the data layer: hooks, types and the pure helpers. Never the stores.
 export {
   addStintTask,
+  clearItem,
+  copyItem,
+  cutItem,
+  pasteItem,
   createItem,
   createProject,
   deleteItem,
@@ -30,9 +34,10 @@ export {
   updateStint,
   updateTask,
 } from './actions'
+export { itemMenuState, type Clipboard, type ItemMenuState } from './clipboard'
 export type { CreatableType } from './create'
 export { eventSeriesId, findEventSeries, type EventPatch } from './events'
-export { useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useRoutineRule, useStint, useStintTaskCounts, useStintTasks, useToday, useUser } from './hooks'
+export { useClipboard, useItem, useItemsInRange, useNotes, usePlanItems, useProject, useProjects, useRoutineRule, useStint, useStintTaskCounts, useStintTasks, useToday, useUser } from './hooks'
 export { FIXTURE_USER } from './fixtures/user'
 export { moveErrorMessage, type DayRef, type MoveError, type MoveTarget, type PasteTarget } from './move-types'
 export type { NotePatch } from './notes'
