@@ -111,7 +111,7 @@ export default function App({ now }: AppProps = {}) {
   return (
     <NowProvider now={now}>
       <AppShell
-        calendar={view === 'week' ? <WeekGrid {...grid} onDragStart={closeOnDrag} /> : <MonthGrid {...grid} />}
+        calendar={view === 'week' ? <WeekGrid {...grid} onDragStart={closeOnDrag} /> : <MonthGrid {...grid} onDragStart={closeOnDrag} />}
         sidePanel={<SidePanel />}
         overlay={<NotesOverlay />}
         bottomBar={

@@ -9,7 +9,9 @@ import {
   useScope,
   useVisibleRange,
 } from '@/app'
-import { useItemsInRange, useProjects, useStintTaskCounts, useToday, type Item } from '@/data'
+import { moveItem, useItemsInRange, useProjects, useStintTaskCounts, useToday, type Item } from '@/data'
+import type { DragOutcome } from '@/lib/drag'
+import { DragLayer } from '@/ui/drag'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import type { AnchorGetter } from '@/lib/item-anchor'
 import { minutesOfDay, monthGridWeeks, monthKeyOf, type DateKey } from '@/lib/dates'
@@ -28,6 +30,8 @@ export type MonthGridProps = {
   readonly reveal?: RevealTarget
   /** Called once `reveal` has been acted on, so the owner can clear it. */
   readonly onRevealed?: () => void
+  /** Called when a press on an item turns into a drag, so an open popup can close. */
+  readonly onDragStart?: () => void
 }
 
 /** Days without a list share this one array, so a memoized card does not render again for a new `[]`. */
@@ -51,7 +55,7 @@ interface PopoverMark {
 function noop(): void {}
 
 /** The month view: rows of seven day cards, the items that fit in each, `+N items` for the rest and a day popover. */
-export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRevealed = noop }: MonthGridProps) {
+export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRevealed = noop, onDragStart }: MonthGridProps) {
   const { from } = useVisibleRange()
   const label = useRangeLabel()
   const date = useDate()
@@ -179,6 +183,29 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
     onRevealed()
   }, [anchorFor, itemsByDate, onOpenItem, onRevealed, reveal, revealIndex, slots])
 
+  // A moved item is selected and focused on its new card once it is drawn there (when the card has room for its row).
+  const landed = useRef<{ readonly date: DateKey; readonly id: string } | null>(null)
+  useEffect(() => {
+    const target = landed.current
+    if (target === null) return
+    const row = areaRef.current?.querySelector<HTMLElement>(
+      `[data-day="${CSS.escape(target.date)}"] [data-item="${CSS.escape(target.id)}"]`,
+    )
+    landed.current = null
+    row?.focus({ preventScroll: true })
+  })
+
+  const handleDrag = useCallback(
+    (outcome: Exclude<DragOutcome, { kind: 'click' }>) => {
+      if (outcome.kind !== 'move') return
+      const result = moveItem(outcome.ref, outcome.target)
+      if (!result.ok) return
+      landed.current = result.value
+      setSelectionMark({ from: latest.current.from, date: result.value.date, id: result.value.id })
+    },
+    [],
+  )
+
   const openPopover = useCallback((day: DateKey) => {
     const { from: month, date: current, navigations: count } = latest.current
     setPopoverMark({ from: month, navigations: count, date: current, day })
@@ -268,6 +295,7 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
             </div>
           ))}
         </div>
+        <DragLayer kind="month" bodyRef={areaRef} scrollRef={areaRef} onFinish={handleDrag} onStart={onDragStart} />
       </div>
     </div>
   )

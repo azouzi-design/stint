@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 import { setRoutineDone, updateTask, type Item, type Project, type TaskCounts } from '@/data'
-import { calendarItemView, itemAccessibleName, rowFacts, stintFacts } from '@/lib/calendar-item'
+import { calendarItemView, dragFacts, itemAccessibleName, rowFacts, stintFacts } from '@/lib/calendar-item'
 import type { DateKey } from '@/lib/dates'
 import { CalendarRow, ItemIcon, RowCheckbox, RowTrailing } from '@/ui/calendar-item'
 
@@ -37,6 +37,7 @@ export function ItemRow({ item, date, projects, selected, stintCounts, tabIndex,
       aria-label={itemAccessibleName(item, projectName, facts)}
       aria-current={selected ? 'true' : undefined}
       data-item={item.id}
+      {...dragFacts(item)}
       onClick={(event: MouseEvent<HTMLButtonElement>) => onSelect(date, item.id, event.currentTarget)}
       done={row.done}
       checkbox={

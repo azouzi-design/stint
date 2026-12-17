@@ -548,3 +548,32 @@ export const PausedStintRow: Story = {
     await expect(liveRow()).toHaveAccessibleName(/from 10:05, paused, /);
   },
 };
+
+/** Spec 0015 AC-9: a row dragged to another card changes only its day, and the card shows the ring while it is the target. */
+export const DragRowToAnotherCard: Story = {
+  play: async ({ args, canvasElement, userEvent }) => {
+    const row = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>('[data-day="2026-12-15"] [data-item][data-movable="true"]')
+      if (found === null) throw new Error('no row')
+      return found
+    })
+    const start = row.dataset.start
+    const id = row.dataset.item
+    const target = canvasElement.querySelector<HTMLElement>('[data-day="2026-12-17"]')
+    if (target === null) throw new Error('no target card')
+    const from = row.getBoundingClientRect()
+    const to = target.getBoundingClientRect()
+    const y = from.top + 8
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: row, coords: { clientX: from.left + 30, clientY: y } },
+      { target, coords: { clientX: to.left + 40, clientY: to.top + 60 } },
+      { target, coords: { clientX: to.left + 41, clientY: to.top + 61 } },
+    ])
+    await waitFor(() => expect(target).toHaveAttribute('data-drop-target'))
+    await userEvent.pointer({ keys: '[/MouseLeft]', target, coords: { clientX: to.left + 41, clientY: to.top + 61 } })
+    await waitFor(() => expect(canvasElement.querySelector(`[data-day="2026-12-17"] [data-item="${id}"]`)).not.toBeNull())
+    await expect(canvasElement.querySelector(`[data-day="2026-12-17"] [data-item="${id}"]`)).toHaveAttribute('data-start', start ?? '')
+    await expect(target).not.toHaveAttribute('data-drop-target')
+    await expect(args.onOpenItem).not.toHaveBeenCalled()
+  },
+}
