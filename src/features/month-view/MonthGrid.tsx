@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import {
   setDate,
   useDate,
@@ -9,9 +9,9 @@ import {
   useScope,
   useVisibleRange,
 } from '@/app'
-import { moveItem, useItemsInRange, useProjects, useStintTaskCounts, useToday, type Item } from '@/data'
+import { useItemsInRange, useProjects, useStintTaskCounts, useToday, type Item } from '@/data'
 import type { DragOutcome } from '@/lib/drag'
-import { DragLayer } from '@/ui/drag'
+import { applyDrop, DragLayer } from '@/ui/drag'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import type { AnchorGetter } from '@/lib/item-anchor'
 import { minutesOfDay, monthGridWeeks, monthKeyOf, type DateKey } from '@/lib/dates'
@@ -179,7 +179,7 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
     const target = revealIndex < fitDay(count, slots).shown ? row : card
     target?.focus({ preventScroll: true })
     target?.scrollIntoView({ block: 'nearest' })
-    onOpenItem(reveal.date, reveal.id, anchorFor(reveal.date, reveal.id, false))
+    if (reveal.open !== false) onOpenItem(reveal.date, reveal.id, anchorFor(reveal.date, reveal.id, false))
     onRevealed()
   }, [anchorFor, itemsByDate, onOpenItem, onRevealed, reveal, revealIndex, slots])
 
@@ -197,11 +197,10 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
 
   const handleDrag = useCallback(
     (outcome: Exclude<DragOutcome, { kind: 'click' }>) => {
-      if (outcome.kind !== 'move') return
-      const result = moveItem(outcome.ref, outcome.target)
-      if (!result.ok) return
-      landed.current = result.value
-      setSelectionMark({ from: latest.current.from, date: result.value.date, id: result.value.id })
+      const landedRef = applyDrop(outcome, true)
+      if (landedRef === undefined) return
+      landed.current = landedRef
+      setSelectionMark({ from: latest.current.from, date: landedRef.date, id: landedRef.id })
     },
     [],
   )
@@ -220,6 +219,16 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
   )
 
   const closePopover = useCallback(() => setPopoverMark(null), [])
+
+  // A right click on a row selects and focuses it (no popup) before the context menu shows.
+  const handleContextMenu = useCallback((event: MouseEvent<HTMLElement>) => {
+    const target = event.target instanceof Element ? event.target : null
+    const item = target?.closest<HTMLElement>('[data-item]')
+    const card = target?.closest<HTMLElement>('[data-day]')
+    if (item === null || item === undefined || card === null || card === undefined) return
+    setSelectionMark({ from: latest.current.from, date: card.dataset.day ?? '', id: item.dataset.item ?? '' })
+    item.focus({ preventScroll: true })
+  }, [])
 
   const handleFocus = useCallback(() => {
     hadFocus.current = true
@@ -263,6 +272,7 @@ export function MonthGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRe
         role="grid"
         aria-label={label}
         onKeyDown={handleKeyDown}
+        onContextMenu={handleContextMenu}
         onFocus={handleFocus}
         onBlur={handleBlur}
         className="h-full overflow-x-hidden overflow-y-auto bg-muted"

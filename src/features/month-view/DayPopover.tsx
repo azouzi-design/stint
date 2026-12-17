@@ -32,6 +32,7 @@ export function DayPopover({ date, items, projects, selectedId, stintCounts, onS
 
   return (
     <ul
+      data-popover-day={date}
       onKeyDown={handleKeyDown}
       className="m-0 flex max-h-[min(calc(480rem/14),70vh)] list-none flex-col gap-2 overflow-y-auto p-0"
     >

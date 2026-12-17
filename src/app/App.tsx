@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CreateMenu } from '@/features/create-menu'
 import { DateRangePopover } from '@/features/date-range'
+import { ItemContextMenu } from '@/features/item-menu'
 import { ItemPopup } from '@/features/item-popup'
 import { MonthGrid } from '@/features/month-view'
 import { StintBar } from '@/features/stint-bar'
@@ -90,6 +91,13 @@ export default function App({ now }: AppProps = {}) {
   const view = useView()
   const viewKey = useViewKey()
   const create = useCreateMenu(viewKey)
+  // A pasted item is revealed like a created one: selected, focused and scrolled into view, with no popup.
+  const [pasted, setPasted] = useState<RevealTarget | undefined>(undefined)
+  const { onRevealed: clearCreated } = create
+  const clearReveal = useCallback(() => {
+    setPasted(undefined)
+    clearCreated()
+  }, [clearCreated])
   const popup = useItemPopup(viewKey)
   const { takeEmptyClick } = popup
   const { onEmptyClick } = create
@@ -103,15 +111,19 @@ export default function App({ now }: AppProps = {}) {
   const grid = {
     onOpenItem: popup.onOpenItem,
     onEmptyClick: handleEmptyClick,
-    reveal: create.reveal,
-    onRevealed: create.onRevealed,
+    reveal: pasted ?? create.reveal,
+    onRevealed: clearReveal,
   }
   const { onClose: closePopup } = popup
   const closeOnDrag = useCallback(() => closePopup('outside'), [closePopup])
   return (
     <NowProvider now={now}>
       <AppShell
-        calendar={view === 'week' ? <WeekGrid {...grid} onDragStart={closeOnDrag} /> : <MonthGrid {...grid} onDragStart={closeOnDrag} />}
+        calendar={
+          <ItemContextMenu onReveal={setPasted}>
+            {view === 'week' ? <WeekGrid {...grid} onDragStart={closeOnDrag} /> : <MonthGrid {...grid} onDragStart={closeOnDrag} />}
+          </ItemContextMenu>
+        }
         sidePanel={<SidePanel />}
         overlay={<NotesOverlay />}
         bottomBar={

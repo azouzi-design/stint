@@ -121,7 +121,7 @@ export const PlannedZeroFocus: Story = {
   args: { counts: undefined, stint: { title: null, focusedMin: 0, projectId: null, endMin: 60 } },
   play: async ({ canvas }) => {
     const [block] = await blocks(canvas, 'Stint, untitled, 00:00 to 01:00')
-    await expect(block.querySelectorAll('[data-item] span.absolute')).toHaveLength(0)
+    await expect(block.querySelectorAll('[data-item] span.absolute:not([data-resize])')).toHaveLength(0)
     await expect(within(block).getByText('untitled')).toBeVisible()
   },
 }

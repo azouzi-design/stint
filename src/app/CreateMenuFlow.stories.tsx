@@ -275,15 +275,17 @@ export const BackClosesMenu: Story = {
   },
 }
 
-/** AC-1: a right click opens nothing, and a late minute rounds down to its quarter hour. */
+/** AC-1: a right click opens no create menu (spec 0015: it opens the Paste only item menu), and a late minute rounds down to its quarter hour. */
 export const RightClickAndQuarterRounding: Story = {
   play: async ({ userEvent }) => {
     const target = column('2026-12-15')
     const rect = target.getBoundingClientRect()
     const coords = { clientX: rect.left + 20, clientY: rect.top + 9 * 88 }
     await userEvent.pointer([{ target, coords }, { keys: '[MouseRight]', target, coords }])
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).toHaveAccessibleName('Item'))
+    await userEvent.keyboard('{Escape}')
+    await noMenu()
     await new Promise((resolve) => setTimeout(resolve, 300))
-    await expect(document.querySelector('[role="menu"]')).toBeNull()
     await clickSlot(userEvent, '2026-12-15', 9 * 60 + 59)
     await expect(await openMenu()).toHaveAccessibleName('Create on Tuesday 15 December at 09:45')
     await userEvent.keyboard('{Escape}')

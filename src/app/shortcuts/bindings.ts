@@ -37,6 +37,12 @@ export const BINDINGS = [
   { id: 'createMenu.note', keys: 'N', scope: 'create-menu', label: 'create Note' },
   { id: 'createMenu.event', keys: 'E', scope: 'create-menu', label: 'create Event' },
   { id: 'createMenu.reminder', keys: 'R', scope: 'create-menu', label: 'create Reminder' },
+  { id: 'item.copy', keys: 'Mod+C', scope: 'app', label: 'Copy' },
+  { id: 'item.cut', keys: 'Mod+X', scope: 'app', label: 'Cut' },
+  { id: 'item.paste', keys: 'Mod+V', scope: 'app', label: 'Paste' },
+  { id: 'item.clear', keys: 'Backspace', scope: 'app', label: 'Clear' },
+  { id: 'item.delete', keys: 'Delete', scope: 'app', label: 'Clear' },
+  { id: 'item.menu', keys: 'Shift+F10', scope: 'app', label: 'Open the item menu' },
 ] as const satisfies readonly BindingDef[]
 
 export type BindingId = (typeof BINDINGS)[number]['id']

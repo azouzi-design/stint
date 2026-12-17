@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import { step, useNowFor, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
 import {
   focusedMinutes,
   liveEndMin,
-  moveItem,
-  resizeItem,
   timeUpInstant,
   startMinOf,
   useItemsInRange,
@@ -17,12 +15,13 @@ import {
 } from '@/data'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
 import type { AnchorGetter } from '@/lib/item-anchor'
-import { eachDateKey, type DateKey } from '@/lib/dates'
+import { addDaysToKey, eachDateKey, type DateKey } from '@/lib/dates'
 import type { DragOutcome } from '@/lib/drag'
 import { DAY_HEIGHT, GRID, rem } from '@/lib/time-grid'
 import { cn } from '@/lib/utils'
-import { DragLayer } from '@/ui/drag'
+import { applyDrop, DragLayer } from '@/ui/drag'
 import { COLUMN_ENTRY, DayColumn } from './DayColumn'
+import { keyboardMove } from './keyboard-move'
 import { dayHeaderLabel } from './labels'
 import { entryPosition, nearestInColumn, nextFocus, type NavColumn, type NavKey, type NavPosition } from './navigation'
 import { HourGutter, InitialScroll, NowLine } from './NowLine'
@@ -227,7 +226,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
     const button = find(reveal.date, reveal.id)
     button?.focus({ preventScroll: true })
     button?.scrollIntoView({ block: 'nearest' })
-    onOpenItem(reveal.date, reveal.id, anchorFor(reveal.date, reveal.id))
+    if (reveal.open !== false) onOpenItem(reveal.date, reveal.id, anchorFor(reveal.date, reveal.id))
     onRevealed()
   }, [anchorFor, find, onOpenItem, onRevealed, reveal, revealReady])
 
@@ -245,13 +244,27 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
 
   const handleDrag = useCallback(
     (outcome: Exclude<DragOutcome, { kind: 'click' }>) => {
-      if (outcome.kind === 'cancel') return
-      const result = outcome.kind === 'move' ? moveItem(outcome.ref, outcome.target) : resizeItem(outcome.ref, outcome.endMin)
-      if (!result.ok) return
-      const { date, id } = result.value
+      const landedRef = applyDrop(outcome, false)
+      if (landedRef === undefined) return
+      const { date, id } = landedRef
       landed.current = { date, id }
       setSelectedMark({ from, date, id })
       setFocusedMark({ from, date, id })
+    },
+    [from],
+  )
+
+  // A right click on an item selects and focuses it (no popup) before the context menu shows.
+  const handleContextMenu = useCallback(
+    (event: MouseEvent<HTMLElement>) => {
+      const target = event.target instanceof Element ? event.target : null
+      const item = target?.closest<HTMLElement>('[data-item]')
+      const column = target?.closest<HTMLElement>('[data-column]')
+      if (item === null || item === undefined || column === null || column === undefined) return
+      const mark = { from, date: column.dataset.column ?? '', id: item.dataset.item ?? '' }
+      setSelectedMark(mark)
+      setFocusedMark(mark)
+      item.focus({ preventScroll: true })
     },
     [from],
   )
@@ -289,9 +302,25 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
         }
         return
       }
-      if (event.metaKey || event.ctrlKey || event.altKey || !isNavKey(event.key)) return
-      event.preventDefault()
       const itemElement = target.closest<HTMLElement>('[data-item]')
+      const change = keyboardMove(event.key, { shift: event.shiftKey, mod: event.metaKey || event.ctrlKey, alt: event.altKey })
+      if (change !== undefined) {
+        event.preventDefault()
+        if (itemElement === null || itemElement.dataset.start === undefined) return
+        const ref = { date: column.dataset.column ?? '', id: itemElement.dataset.item ?? '' }
+        const start = Number(itemElement.dataset.start)
+        if (change.kind === 'resize') {
+          const length = itemElement.dataset.length === '' ? 0 : Number(itemElement.dataset.length)
+          handleDrag({ kind: 'resize', ref, endMin: start + length + change.minutes })
+          return
+        }
+        const date = addDaysToKey(ref.date, change.days)
+        // Nothing at the edge of the shown week: a drag never changes the week.
+        if (dates.includes(date)) handleDrag({ kind: 'move', ref, target: { date, startMin: start + change.minutes } })
+        return
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !isNavKey(event.key)) return
+      event.preventDefault()
       const current: NavPosition = {
         date: column.dataset.column ?? '',
         id: itemElement?.dataset.item ?? null,
@@ -319,7 +348,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
         }
       }
     },
-    [find, overlayOpen, readColumns, selected],
+    [dates, find, handleDrag, overlayOpen, readColumns, selected],
   )
 
   const liveDate = live?.item.placement.date ?? null
@@ -330,6 +359,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
       <div
         ref={scrollRef}
         onKeyDown={handleKeyDown}
+        onContextMenu={handleContextMenu}
         onFocus={handleFocus}
         onBlur={handleBlur}
         className="h-full overflow-x-hidden overflow-y-auto scroll-pt-48"

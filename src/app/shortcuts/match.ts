@@ -37,12 +37,13 @@ const matchesKey = (event: KeyEventRecord, binding: BindingDef, apple: boolean):
   const parts = binding.keys.split('+')
   const key = parts[parts.length - 1]
   const needsMod = parts.slice(0, -1).includes('Mod')
+  const needsShift = parts.slice(0, -1).includes('Shift')
   if (event.altKey) return false
   if (event.metaKey !== (needsMod && apple)) return false
   if (event.ctrlKey !== (needsMod && !apple)) return false
   const isLetter = Array.from(key).length === 1
-  // Shift is ignored for letters (Caps Lock, Shift + letter); with a named key it means another shortcut.
-  if (!isLetter && event.shiftKey) return false
+  // Shift is ignored for letters (Caps Lock, Shift + letter); with a named key it must match the binding (`Shift+F10`).
+  if (!isLetter && event.shiftKey !== needsShift) return false
   return isLetter ? event.key.toLowerCase() === key.toLowerCase() : event.key === key
 }
 

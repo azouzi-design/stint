@@ -11,7 +11,7 @@ interface ScopeEntry {
 interface HandlerEntry {
   readonly id: BindingId
   readonly token: symbol
-  readonly ref: { readonly current: () => void }
+  readonly ref: { readonly current: () => void | false }
 }
 
 interface RegistryState {
@@ -39,7 +39,7 @@ export function removeScope(token: symbol): void {
 }
 
 /** Adds a handler. A second live handler for the same id logs in dev; the last one added wins. */
-export function addHandler(id: BindingId, token: symbol, ref: { readonly current: () => void }): void {
+export function addHandler(id: BindingId, token: symbol, ref: { readonly current: () => void | false }): void {
   if (import.meta.env.DEV && useRegistry.getState().handlers.some((entry) => entry.id === id)) {
     console.error(`Shortcut ${id} has more than one live handler. The last one added wins.`)
   }
@@ -88,8 +88,8 @@ function handlerFor(record: KeyEventRecord, table: readonly BindingDef[]): Handl
 const onKeyDown = (event: KeyboardEvent): void => {
   const handler = handlerFor(toRecord(event), BINDINGS)
   if (handler === undefined) return
-  event.preventDefault()
-  handler.ref.current()
+  // A handler that returns false declines: the key goes on to the page (copying selected text, for one).
+  if (handler.ref.current() !== false) event.preventDefault()
 }
 
 // Runs before anything on the page: Radix would close a popup on Escape with a modifier held, and the event must

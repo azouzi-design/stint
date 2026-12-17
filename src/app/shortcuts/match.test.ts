@@ -48,9 +48,9 @@ describe('resolveBinding', () => {
     expect(resolve(press('x'))).toBeUndefined()
   })
   it('does not fire with Meta, Control or Alt held, so copy still works (covers: AC-8)', () => {
-    expect(resolve(press('c', { metaKey: true }))).toBeUndefined()
-    expect(resolve(press('c', { ctrlKey: true }))).toBeUndefined()
-    expect(resolve(press('c', { altKey: true }))).toBeUndefined()
+    expect(resolve(press('t', { metaKey: true }))).toBeUndefined()
+    expect(resolve(press('t', { ctrlKey: true }))).toBeUndefined()
+    expect(resolve(press('t', { altKey: true }))).toBeUndefined()
   })
   it('does not fire during composition or on key repeat (covers: AC-8)', () => {
     expect(resolve(press('c', { isComposing: true }))).toBeUndefined()

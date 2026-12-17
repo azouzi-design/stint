@@ -125,9 +125,9 @@ export function CalendarBlock({
         // The tertiary gray is below 4.5:1 on a project tint, so a tinted block steps one shade darker.
         untitledClass={tint === 'muted' ? undefined : 'text-foreground-secondary'}
       />
-      {chips !== undefined && <span className="absolute bottom-4 left-4 flex gap-2">{chips}</span>}
       {/* The stretch zone along the bottom edge (spec 0015); the drag controller finds it by `data-resize`. */}
       {resizable === true && <span aria-hidden data-resize className="absolute inset-x-0 bottom-0 h-6 cursor-ns-resize" />}
+      {chips !== undefined && <span className="absolute bottom-4 left-4 flex gap-2">{chips}</span>}
     </button>
   )
 }
