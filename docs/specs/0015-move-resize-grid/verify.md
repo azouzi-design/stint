@@ -18,9 +18,9 @@ _Steps derived from spec 0015 acceptance criteria. `/check verify` runs these; `
 - [ ] A screen reader or the live region says the words of AC-16 after each action → AC-16
 
 ## Commands
-- [ ] `npm run test:unit` → pass → AC-2, AC-5 to AC-8, AC-11 to AC-15
-- [ ] `npx vitest run --project hooks src/features/week-grid/drag-render.browser.test.tsx` → no `DayColumn` renders on pointer moves → AC-17
-- [ ] `npx vitest run --project storybook src/features/week-grid src/features/month-view src/features/item-menu` → pass → AC-1 to AC-16
+- [x] `npm run test:unit` → pass → AC-2, AC-5 to AC-8, AC-11 to AC-15
+- [x] `npx vitest run --project hooks src/features/week-grid/drag-render.browser.test.tsx` → no `DayColumn` renders on pointer moves → AC-17
+- [x] `npx vitest run --project storybook src/features/week-grid src/features/month-view src/features/item-menu` → pass → AC-1 to AC-16
 
 ## Acceptance-criteria coverage
 - AC-1 to AC-4 · week drag stories and unit tests · AC-5 to AC-7 · `move.test.ts` · AC-8 · resize story and `move.test.ts` · AC-9 · month story · AC-10 to AC-14 · `clipboard.test.ts`, item menu stories · AC-15 · `keyboard-move.test.ts`, item menu stories · AC-16 · `announcements.test.ts`, story · AC-17 · `drag-render.browser.test.tsx`
