@@ -21,6 +21,7 @@ The week view: seven day columns on a 24 hour grid, 88 px per hour. Spec: [0006]
 - Time comes from `useMinuteNow()` (`src/app/clock-context.ts`); the live Stint column uses `useNowFor`, which also reads again when the clock changes or time runs out; stories mount `NowProvider` with a fixed `STORY_NOW`.
 - `onEmptyClick(request)` opens the create menu (`src/features/create-menu/`), and a new item comes back as the `reveal` prop (types in `src/lib/create-request.ts`). `onOpenItem(date, id, getAnchor)` opens the item popup (`src/features/item-popup/`); the getter comes from `anchorFor`.
 - Compact rows are `CalendarRow` with `RowCheckbox` and `RowTrailing` (`src/ui/calendar-item/`), here and in the month view. The grid checkbox is pointer only and moves no focus; keyboard users check off in the popup (spec [0012](../../../docs/specs/0012-tasks-routines-processes-reminders/index.md)).
+- Drag and resize (spec [0015](../../../docs/specs/0015-move-resize-grid/index.md)): the pointer math is pure in `src/lib/drag.ts`, driven by `use-drag-controller.ts`; `src/ui/drag/` draws the preview and `applyDrop` writes the result. Keyboard moves are pure in `keyboard-move.ts`. The right click menu wraps the grid from `src/features/item-menu/`. A drag must not re-render the other columns (`drag-render.browser.test.tsx`).
 - Pure files get `*.test.ts`; the grid gets stories with play functions (`WeekGrid.stories.tsx`).
 
 _Drafted by /sync from the introducing change, worth a quick human pass._

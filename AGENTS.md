@@ -85,6 +85,7 @@ MCP servers: Supabase (recommended, read only), Sentry (recommended), Cloudflare
 - [src/features/date-range/AGENTS.md](src/features/date-range/AGENTS.md): the date range panel, mini calendar, its pure helpers and keyboard rules (spec 0008)
 - [src/features/create-menu/AGENTS.md](src/features/create-menu/AGENTS.md): the create menu on an empty grid click, its focus and click away rules (spec 0009)
 - [src/features/item-popup/AGENTS.md](src/features/item-popup/AGENTS.md): the popup beside a grid item, one body per item type, close reasons and focus rules (specs 0010, 0011, 0012)
+- [src/features/item-menu/AGENTS.md](src/features/item-menu/AGENTS.md): the right click menu and clipboard keys on both grids (spec 0015)
 - [src/features/stint-bar/AGENTS.md](src/features/stint-bar/AGENTS.md): the Stint bar, its states, shortcuts, clock and time's up screen (spec 0013)
 - [src/features/notes-view/AGENTS.md](src/features/notes-view/AGENTS.md): the Notes view, its month list, note editor, selection and focus rules (spec 0014)
 - [scripts/icons/AGENTS.md](scripts/icons/AGENTS.md): the Figma to React icon sync script, its rules and tests
