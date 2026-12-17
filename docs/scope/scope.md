@@ -323,7 +323,7 @@ code in `src/features/week-grid/`, `src/features/month-view/`, `src/features/ite
   - [x] Copy, cut, paste and clear, with the right click menu (AC-10 to AC-14)
   - [x] Keys, keyboard moves and spoken announcements (AC-15, AC-16)
 - [ ] Verify it: `/check verify move & resize on the grid`
-- [ ] Test it: `/test move & resize on the grid`
+- [x] Test it: `/test move & resize on the grid`
 
 ### 21. Phone day list
 On phones, the week as a stacked list of days in the new style, enough to read and add items. A stopgap until mobile is designed. Stints stay computer only, as in the MVP.
