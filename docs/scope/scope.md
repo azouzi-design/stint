@@ -43,7 +43,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 17 | Stint bar | Phase 1: Clickable shell | done |
 | 18 | Notes view | Phase 1: Clickable shell | done |
 | 19 | Projects in the new style | Phase 1: Clickable shell | in-progress |
-| 20 | Move & resize on the grid | Phase 1: Clickable shell | planned |
+| 20 | Move & resize on the grid | Phase 1: Clickable shell | in-progress |
 | 21 | Phone day list | Phase 1: Clickable shell | planned |
 | 22 | Plan panel (carried over) | Phase 1: Clickable shell | planned |
 | 23 | Stats panel (carried over) | Phase 1: Clickable shell | planned |
@@ -310,16 +310,20 @@ code in `src/features/item-popup/` (`ProjectHeart.tsx`, `ProjectList.tsx`, `Proj
 - [ ] Verify it: `/check verify projects in the new style`
 - [x] Test it: `/test projects in the new style`
 
-### 20. Move & resize on the grid · needs a decision
+### 20. Move & resize on the grid · in-progress
 Drag items to another day or time, stretch events and Stints to change their length, plus the right click menu with copy, cut, paste and clear.
 **Done when:** dragging moves an item and its time follows, resizing changes length in clean steps, and cut and paste can move an item to another week or month.
+code in `src/features/week-grid/`, `src/features/month-view/`, `src/features/item-menu/`, `src/data/move.ts`, `src/data/clipboard.ts`, `src/lib/drag.ts` · spec [0015](../specs/0015-move-resize-grid/index.md)
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect move & resize on the grid`
+- [x] Design it (spec): `/architect move & resize on the grid`
+- [ ] Build it: `/develop move & resize on the grid`
+  - [ ] Week drag: the pointer controller, the preview and the simple types, with the render budget test (AC-1 to AC-4, AC-17)
+  - [ ] Routine copies, repeating series and processes move by their own rules (AC-5 to AC-7)
+  - [ ] Resize from the bottom edge, and drag between month cards (AC-8, AC-9)
+  - [ ] Copy, cut, paste and clear, with the right click menu (AC-10 to AC-14)
+  - [ ] Keys, keyboard moves and spoken announcements (AC-15, AC-16)
+- [ ] Verify it: `/check verify move & resize on the grid`
+- [ ] Test it: `/test move & resize on the grid`
 
 ### 21. Phone day list
 On phones, the week as a stacked list of days in the new style, enough to read and add items. A stopgap until mobile is designed. Stints stay computer only, as in the MVP.
@@ -502,11 +506,13 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Repeating events, this day only**: edit, move or delete one day of a repeating event, and an end date (`skip` and `endDate` on the event) (from spec 0010) · needs a decision
 - **Stop shortcut off Apple**: `Ctrl+Esc` opens the Windows Start menu before the page sees it; the stop button still works, pick another key if testers hit it (from spec 0013) · needs a decision
 - **Undo or confirm for deleting an item**: needed before Phase 3 makes data real, now also `Delete Stint` and removing a Stint's task (from specs 0010 and 0011) · needs a decision
-- **Reorder a Stint's tasks**: drag them by a grip in the popup, as in the MVP, with the drag work of feature 20 (from spec 0011)
+- **Reorder a Stint's tasks**: drag them by a grip in the popup, as in the MVP, with `@dnd-kit/sortable` (feature 20 uses its own pointer controller) (from specs 0011 and 0015)
 - **Long Stint task text wraps**: an auto growing field in the Stint popup in place of the one line field, if one line proves too tight (from spec 0011)
 - **Remove a new item left blank**: a task, note, reminder or event made from the grid and closed untouched is removed, for every type at once (from spec 0012) · needs a decision
 - **Custom routine repeats**: every two weeks, weekdays only, and similar cases Figma notes are missing (from spec 0012) · needs a decision
 - **Notes view extras**: a key to open Notes (`Shift+N` is free), a `New note` control, and search once there are many notes (from spec 0014) · needs a decision
+- **Drop a task onto a Stint, routine or processes row**: the MVP's drop that adds a task to a Stint, makes it a routine or a process; needs a drop target that is an item, not a time (from spec 0015) · needs a decision
+- **More ways to drag**: from the month day popover, past the week's edge into the next week, and press and hold on touch screens (from spec 0015)
 - **Check off on the grid by keyboard**: a way to check a focused task or routine row without opening its popup, if two steps prove slow (from spec 0012) · needs a decision
 
 ## Legend
