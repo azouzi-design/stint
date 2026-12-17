@@ -76,6 +76,14 @@ function itemProblems(item: Item, fixture: Fixture, rules: ReadonlyMap<string, R
         problems.push(`${label}: doneOn must be set exactly when progress is 100`)
       }
       if (item.doneOn !== null && item.doneOn < item.placement.date) problems.push(`${label}: done before it started`)
+      item.pauses.forEach((pause, index) => {
+        const before = item.pauses[index - 1]
+        if (pause.from < item.placement.date) problems.push(`${label}: a pause starts before the start day`)
+        if (pause.to !== null && pause.to < pause.from) problems.push(`${label}: a pause ends before it starts`)
+        if (before !== undefined && (before.to === null || before.to > pause.from)) {
+          problems.push(`${label}: pauses must be in order and not overlap`)
+        }
+      })
       break
     case 'task':
     case 'note':

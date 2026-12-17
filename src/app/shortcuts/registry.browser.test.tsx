@@ -60,3 +60,23 @@ describe('anyScope shortcuts in the capture phase (covers: AC-8, AC-9, AC-11)', 
     expect(behind).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('a handler that declines (spec 0015 AC-15)', () => {
+  const token = Symbol('decline')
+  let stop: () => void
+  beforeEach(() => {
+    stop = startKeyListener()
+  })
+  afterEach(() => {
+    removeHandler(token)
+    stop()
+  })
+
+  it('leaves the key to the page when it returns false, and takes it otherwise', () => {
+    addHandler('item.copy', token, { current: () => false })
+    expect(press('c').defaultPrevented).toBe(false)
+    removeHandler(token)
+    addHandler('item.copy', token, { current: () => undefined })
+    expect(press('c').defaultPrevented).toBe(true)
+  })
+})

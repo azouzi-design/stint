@@ -256,6 +256,15 @@ The month view (spec 0007) lives in `src/features/month-view/`; items are the sa
 - Rows are 20 tall, 2 apart, 3 in from each side. A card shows `max(2, floor((height - 44 + 2) / 22))` rows; a longer day shows one fewer and `+N items` in the last slot (`muted` fill, `foreground-tertiary` text).
 - Figma draws month rows with a 6 radius and 12 text; the shared `CalendarRow` keeps its 4 radius and 13 text, because the radius scale has no 6.
 
+## Moving, stretching and the item menu
+
+Spec 0015. The look comes from the item itself; nothing here has its own Figma frame yet.
+
+- While dragging, the pressed item stays in place at `opacity-50`. A preview of it (its own `CalendarBlock` or `CalendarRow`, with `shadow-overlay`) sits at the drop slot, full column width, and shows its new time at the right of the title line (`text-12`, `foreground-secondary`). In the month view a `CalendarRow` follows the pointer and the card under it takes the `shadow-focus` ring.
+- Events and finished Stints have a 6 tall stretch zone along the bottom edge (`cursor-ns-resize`); on hover a 16 by 2 bar in `foreground-tertiary` shows in it. While stretching, the block shows its range the same way as the preview.
+- The right click menu is the `Menu` look (`src/ui/ContextMenu.tsx`): Copy, Cut, Paste, a separator, Clear, each with a `KeyChip`. Rows that do not apply are left out (a running Stint offers Copy only); Paste is dimmed while the clipboard is empty.
+- Spoken status messages go through the one `LiveAnnouncer` region in the app shell (`announce(text)` from `src/ui/announce.ts`).
+
 ## Date range panel
 
 The date range button's panel (spec 0008, Assumed, Figma `Interaction Calendar` `2615:14322`) lives in `src/features/date-range/`.

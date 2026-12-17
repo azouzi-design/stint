@@ -123,3 +123,12 @@ describe('isTypingTarget', () => {
     expect(isTypingTarget({ tagName: 'BUTTON', isContentEditable: false })).toBe(false)
   })
 })
+
+describe('Shift in a binding (spec 0015 AC-15)', () => {
+  const table: readonly BindingDef[] = [{ id: 'item.menu', keys: 'Shift+F10', scope: 'app', label: 'menu' }]
+  const run = (event: KeyEventRecord) => resolveBinding(event, ['app'], table, new Set(['item.menu']), true)
+  it('needs Shift for a named key and refuses it without', () => {
+    expect(run(press('F10', { shiftKey: true }))).toBe('item.menu')
+    expect(run(press('F10'))).toBeUndefined()
+  })
+})

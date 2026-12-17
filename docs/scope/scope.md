@@ -313,15 +313,15 @@ code in `src/features/item-popup/` (`ProjectHeart.tsx`, `ProjectList.tsx`, `Proj
 ### 20. Move & resize on the grid · in-progress
 Drag items to another day or time, stretch events and Stints to change their length, plus the right click menu with copy, cut, paste and clear.
 **Done when:** dragging moves an item and its time follows, resizing changes length in clean steps, and cut and paste can move an item to another week or month.
-code in `src/features/week-grid/`, `src/features/month-view/`, `src/features/item-menu/`, `src/data/move.ts`, `src/data/clipboard.ts`, `src/lib/drag.ts` · spec [0015](../specs/0015-move-resize-grid/index.md)
+code in `src/features/week-grid/`, `src/features/month-view/`, `src/features/item-menu/`, `src/ui/drag/`, `src/data/move.ts`, `src/data/clipboard.ts`, `src/lib/drag.ts` · spec [0015](../specs/0015-move-resize-grid/index.md)
 
 - [x] Design it (spec): `/architect move & resize on the grid`
-- [ ] Build it: `/develop move & resize on the grid`
-  - [ ] Week drag: the pointer controller, the preview and the simple types, with the render budget test (AC-1 to AC-4, AC-17)
-  - [ ] Routine copies, repeating series and processes move by their own rules (AC-5 to AC-7)
-  - [ ] Resize from the bottom edge, and drag between month cards (AC-8, AC-9)
-  - [ ] Copy, cut, paste and clear, with the right click menu (AC-10 to AC-14)
-  - [ ] Keys, keyboard moves and spoken announcements (AC-15, AC-16)
+- [x] Build it: `/develop move & resize on the grid`
+  - [x] Week drag: the pointer controller, the preview and the simple types, with the render budget test (AC-1 to AC-4, AC-17)
+  - [x] Routine copies, repeating series and processes move by their own rules (AC-5 to AC-7)
+  - [x] Resize from the bottom edge, and drag between month cards (AC-8, AC-9)
+  - [x] Copy, cut, paste and clear, with the right click menu (AC-10 to AC-14)
+  - [x] Keys, keyboard moves and spoken announcements (AC-15, AC-16)
 - [ ] Verify it: `/check verify move & resize on the grid`
 - [ ] Test it: `/test move & resize on the grid`
 
