@@ -165,8 +165,8 @@ describe('itemMenuState', () => {
     expect(itemMenuState(undefined, null)).toEqual({ copy: false, cut: false, paste: false, clear: false })
     expect(itemMenuState(undefined, clip).paste).toBe(true)
   })
-  it('limits a live Stint to Copy and a process to no Cut', () => {
-    expect(itemMenuState(stint({ status: 'running', endMin: null }), clip)).toEqual({ copy: true, cut: false, paste: true, clear: false })
+  it('limits a live Stint to Copy only, with no Paste, and a process to no Cut', () => {
+    expect(itemMenuState(stint({ status: 'running', endMin: null }), clip)).toEqual({ copy: true, cut: false, paste: false, clear: false })
     expect(itemMenuState(process(), null)).toEqual({ copy: true, cut: false, paste: false, clear: true })
   })
 })
