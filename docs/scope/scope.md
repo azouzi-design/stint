@@ -37,13 +37,13 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 11 | Month view | Phase 1: Clickable shell | done |
 | 12 | View switcher & mini calendar | Phase 1: Clickable shell | done |
 | 13 | Create menu on the grid | Phase 1: Clickable shell | done |
-| 14 | Popup shell & event popup | Phase 1: Clickable shell | planned |
-| 15 | Stint block & Stint popup | Phase 1: Clickable shell | planned |
-| 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | planned |
-| 17 | Stint bar | Phase 1: Clickable shell | planned |
-| 18 | Notes view | Phase 1: Clickable shell | planned |
-| 19 | Projects in the new style | Phase 1: Clickable shell | planned |
-| 20 | Move & resize on the grid | Phase 1: Clickable shell | planned |
+| 14 | Popup shell & event popup | Phase 1: Clickable shell | done |
+| 15 | Stint block & Stint popup | Phase 1: Clickable shell | done |
+| 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | done |
+| 17 | Stint bar | Phase 1: Clickable shell | done |
+| 18 | Notes view | Phase 1: Clickable shell | done |
+| 19 | Projects in the new style | Phase 1: Clickable shell | done |
+| 20 | Move & resize on the grid | Phase 1: Clickable shell | done |
 | 21 | Phone day list | Phase 1: Clickable shell | planned |
 | 22 | Plan panel (carried over) | Phase 1: Clickable shell | planned |
 | 23 | Stats panel (carried over) | Phase 1: Clickable shell | planned |
@@ -222,82 +222,108 @@ spec [0009](../specs/0009-create-menu-grid/index.md) · code in `src/features/cr
 - [x] Verify it: `/check verify create menu on the grid`
 - [x] Test it: `/test create menu on the grid`
 
-### 14. Popup shell & event popup · needs a decision
+### 14. Popup shell & event popup · done
 The shared popup frame (type icon, title, heart, `⋯` menu, close) and the event popup: link with open button, notes, length, repeat, start and end. The spec decides what the heart does.
 **Done when:** the event popup matches Figma, edits save as they change, `Escape` and clicking outside close it, and it stays on screen near edges.
+spec [0010](../specs/0010-popup-shell-event-popup/index.md) · code in `src/features/item-popup/`, `src/ui/`, `src/data/events.ts`, `src/app/App.tsx`, `src/app/useItemPopup.ts`
 
+- [x] Design it (spec): `/architect popup shell & event popup`
+- [x] Build it: `/develop popup shell & event popup`
+  - [x] Event data: the `repeat` field, derived copies, `updateEvent` and `deleteItem` (AC-6 to AC-9, AC-11, AC-15)
+  - [x] Shared popup parts: `PopupShell` anchor getter and close reasons, editable link, `TimeSelect`, lazy `RichTextField` (AC-2 to AC-5, AC-13)
+  - [x] The item popup feature: host, heart project menu, event body, length, repeat, times and delete (AC-2 to AC-11, AC-13, AC-16)
+  - [x] Wired in `App` and the grids: anchors, switching, dismiss rules, create flow, flow stories and the `design.md` note (AC-1, AC-12 to AC-14, AC-16)
+- [x] Verify it: `/check verify popup shell & event popup`
+- [x] Test it: `/test popup shell & event popup`
 
-
-
-
-
-- [ ] Design it (spec): `/architect popup shell & event popup`
-
-### 15. Stint block & Stint popup · needs a decision
+### 15. Stint block & Stint popup · done
 How a Stint looks on the grid (finished, running in black, paused in grey, with focused time and tasks done) and its popup: name, tasks, notes, focused time, tasks count, time range.
 **Done when:** all three Stint states render like Figma and the popup edits name, tasks and notes on fixtures.
+spec [0011](../specs/0011-stint-block-stint-popup/index.md) · code in `src/features/item-popup/stint/`, `src/ui/calendar-item/`, `src/ui/TaskCheckbox.tsx`, `src/lib/calendar-item.ts`, `src/data/`, `src/app/useItemPopup.ts`
 
 
 
 
 
+- [x] Design it (spec): `/architect stint block & stint popup`
+- [x] Build it: `/develop stint block & stint popup`
+  - [x] Stint and task data: counts, `updateStint`, `addStintTask`, `updateTask`, the delete cascade and guard, `findPopupItem`, the `stintDetails` scenario (AC-9, AC-10, AC-11, AC-15, AC-17)
+  - [x] The three looks on the grids: tone, `(paused)`, chips, live focused time, task counts and names in week and month (AC-1 to AC-6, AC-18)
+  - [x] The Stint popup body: `TaskCheckbox`, title, heart, tasks and add line, notes, read only facts, `Delete Stint` (AC-8 to AC-16, AC-18)
+  - [x] Wired in the popup host and `useItemPopup`, the create flow and the flow stories, the `design.md` note (AC-7, AC-13, AC-15, AC-16, AC-18)
+- [x] Verify it: `/check verify stint block & stint popup`
+- [x] Test it: `/test stint block & stint popup`
 
-- [ ] Design it (spec): `/architect stint block & stint popup`
-
-### 16. Tasks, routines, processes & reminders · needs a decision
+### 16. Tasks, routines, processes & reminders · done
 The compact items: task with checkbox, repeat chip (`D` `W` `M`) for routines, process with percentage and its progress popup, the routine repeat popup, and the new Reminder item (message + time). Includes notes as short grid items.
 **Done when:** each type renders and checks off like Figma, and the process, routine and reminder popups edit their values on fixtures.
+spec [0012](../specs/0012-tasks-routines-processes-reminders/index.md) · code in `src/data/`, `src/lib/calendar-item.ts`, `src/ui/calendar-item/`, `src/features/item-popup/`
 
+- [x] Design it (spec): `/architect tasks, routines, processes & reminders`
+- [x] Build it: `/develop tasks, routines, processes & reminders`
+  - [x] Data: `remind` and `anchorDate`, routine check off and the rule split, stop repeating and remove this day, process, reminder and note writes, the `compactItems` scenario (AC-2, AC-11, AC-12, AC-14, AC-19)
+  - [x] Rows on both grids: the grid checkbox, repeat, percentage and bell chips, the reminder time, done look and names (AC-1 to AC-7, AC-20)
+  - [x] The five popup bodies: task, routine, process, reminder and note, with `Slider` and the checkbox menu item (AC-9 to AC-16, AC-18, AC-20)
+  - [x] Wired in the popup host and `useItemPopup`, `create Reminder` on `R`, flow stories and the `design.md` note (AC-8, AC-17, AC-18, AC-20)
+- [x] Verify it: `/check verify tasks, routines, processes & reminders`
+- [x] Test it: `/test tasks, routines, processes & reminders`
 
-
-
-
-
-- [ ] Design it (spec): `/architect tasks, routines, processes & reminders`
-
-### 17. Stint bar · needs a decision
+### 17. Stint bar · done
 The bar's three states: empty ("Start a Stint…"), running (black, live time) and paused. Starting from the bar starts a Stint now. Time's up is not designed yet, so the spec carries the MVP time's up flow into the new style.
 **Done when:** `K` starts a Stint now, `⌘P` pauses and resumes, `⌘esc` stops, the matching block on the grid updates live, and the time's up state appears (on a fake clock).
+spec [0013](../specs/0013-stint-bar/index.md) · code in `src/data/`, `src/app/clock.tsx`, `src/app/shortcuts/`, `src/features/stint-bar/`
 
+- [x] Design it (spec): `/architect stint bar`
+- [x] Build it: `/develop stint bar`
+  - [x] Clock rules and actions: start, pause, resume, stop, discard, extend and finish as pure functions and store actions, the focused time cap and `liveEndMin` at midnight and time's up (AC-4, AC-8 to AC-12, AC-16, AC-17, AC-21)
+  - [x] Fixtures, the dev `?stint=` switch, the second clock, the exact `useReadNow`, the fake clock story frame, and the start and length parsing (AC-3, AC-7, AC-22)
+  - [x] The bar: start field, running, paused and time's up bars, the `anyScope` shortcuts and `K`, announcements, narrow widths (AC-1, AC-2, AC-4 to AC-11, AC-13, AC-19, AC-20)
+  - [x] The time's up screen with extend and Done, then flow stories on the fake clock and the `design.md` note (AC-12 to AC-18, AC-22)
+- [x] Verify it: `/check verify stint bar`
+- [x] Review it: `/check review stint bar`
+- [x] Test it: `/test stint bar`
 
-
-
-
-
-- [ ] Design it (spec): `/architect stint bar`
-
-### 18. Notes view · needs a decision
+### 18. Notes view · done
 A large panel listing every note grouped by month, with the selected note open beside it (title + body).
 **Done when:** the Notes view opens from a note, lists notes newest first by month, and editing a note updates its item on the grid.
+spec [0014](../specs/0014-notes-view/index.md) · code in `src/features/notes-view/`, `src/app/shell/NotesOverlay.tsx`, `src/app/view/`, `src/ui/MoreMenu.tsx`
 
+- [x] Design it (spec): `/architect notes view`
+- [x] Build it: `/develop notes view`
+  - [x] Pure list helpers, the `notesArchive` fixture, and the `note` value in the view store and URL (AC-2, AC-5, AC-9, AC-10, AC-12)
+  - [x] The dialog frame at Figma size with its `⋯` menu (`MoreMenu` moved to `src/ui/`), focus on open and close (AC-1, AC-8, AC-9)
+  - [x] The month grouped list with keyboard selection, the detail editor and the empty state (AC-2 to AC-6, AC-11 to AC-13)
+  - [x] Delete from the Notes view and `Open in Notes` from the note popup (AC-7, AC-10)
+  - [x] Stories with play functions and the `design.md` note (AC-14)
+- [x] Verify it: `/check verify notes view`
+- [x] Review it: `/check review notes view`
+- [x] Test it: `/test notes view`
 
-
-
-
-
-- [ ] Design it (spec): `/architect notes view`
-
-### 19. Projects in the new style
+### 19. Projects in the new style · in-progress
 Projects keep their MVP behavior (one per item, picker, create, rename, recolor, delete) and now show as a soft tint fill on items.
 **Done when:** items take their project's tint on both views, and the project picker works from items and popups in the new style.
+code in `src/features/item-popup/` (`ProjectHeart.tsx`, `ProjectList.tsx`, `ProjectForm.tsx`), `src/data/projects.ts` · no spec, built from the MVP behavior in `prototype/MVP-SPECS.md` (Projects)
 
+- [x] Build it: `/develop projects in the new style`
+  - [x] Project rules and actions: create, rename, recolor, delete and search as pure functions and store actions
+  - [x] The picker: search, pencil per row, create and edit form, delete, Esc steps back, stories
+- [x] Verify it: `/check verify projects in the new style` · passed in Chrome 2026-12-21: heart opens the list, Esc in the create and edit forms steps back to the list; `#` and right click "Project…" dropped from this feature (see the backlog)
+- [x] Test it: `/test projects in the new style`
 
-
-
-
-
-- [ ] Build it: `/develop projects in the new style`
-
-### 20. Move & resize on the grid · needs a decision
+### 20. Move & resize on the grid · in-progress
 Drag items to another day or time, stretch events and Stints to change their length, plus the right click menu with copy, cut, paste and clear.
 **Done when:** dragging moves an item and its time follows, resizing changes length in clean steps, and cut and paste can move an item to another week or month.
+code in `src/features/week-grid/`, `src/features/month-view/`, `src/features/item-menu/`, `src/ui/drag/`, `src/data/move.ts`, `src/data/clipboard.ts`, `src/lib/drag.ts` · spec [0015](../specs/0015-move-resize-grid/index.md)
 
-
-
-
-
-
-- [ ] Design it (spec): `/architect move & resize on the grid`
+- [x] Design it (spec): `/architect move & resize on the grid`
+- [x] Build it: `/develop move & resize on the grid`
+  - [x] Week drag: the pointer controller, the preview and the simple types, with the render budget test (AC-1 to AC-4, AC-17)
+  - [x] Routine copies, repeating series and processes move by their own rules (AC-5 to AC-7)
+  - [x] Resize from the bottom edge, and drag between month cards (AC-8, AC-9)
+  - [x] Copy, cut, paste and clear, with the right click menu (AC-10 to AC-14)
+  - [x] Keys, keyboard moves and spoken announcements (AC-15, AC-16)
+- [x] Verify it: `/check verify move & resize on the grid` · all steps passed in Chrome 2026-12-21
+- [x] Test it: `/test move & resize on the grid`
 
 ### 21. Phone day list
 On phones, the week as a stacked list of days in the new style, enough to read and add items. A stopgap until mobile is designed. Stints stay computer only, as in the MVP.
@@ -477,6 +503,18 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Linking Stints and tasks automatically**: an open question in the MVP spec · needs a decision
 - **Keyboard way to open the create menu**: a key or `Enter` on a focused day, closing the WCAG 2.1.1 gap (from spec 0009) · needs a decision
 - **Typed quick add**: `5pm Call Jon` style creation, maybe a command bar (from spec 0009) · needs a decision
+- **Repeating events, this day only**: edit, move or delete one day of a repeating event, and an end date (`skip` and `endDate` on the event) (from spec 0010) · needs a decision
+- **Stop shortcut off Apple**: `Ctrl+Esc` opens the Windows Start menu before the page sees it; the stop button still works, pick another key if testers hit it (from spec 0013) · needs a decision
+- **Undo or confirm for deleting an item**: needed before Phase 3 makes data real, now also `Delete Stint` and removing a Stint's task (from specs 0010 and 0011) · needs a decision
+- **Reorder a Stint's tasks**: drag them by a grip in the popup, as in the MVP, with `@dnd-kit/sortable` (feature 20 uses its own pointer controller) (from specs 0011 and 0015)
+- **Long Stint task text wraps**: an auto growing field in the Stint popup in place of the one line field, if one line proves too tight (from spec 0011)
+- **Remove a new item left blank**: a task, note, reminder or event made from the grid and closed untouched is removed, for every type at once (from spec 0012) · needs a decision
+- **Custom routine repeats**: every two weeks, weekdays only, and similar cases Figma notes are missing (from spec 0012) · needs a decision
+- **Notes view extras**: a key to open Notes (`Shift+N` is free), a `New note` control, and search once there are many notes (from spec 0014) · needs a decision
+- **Drop a task onto a Stint, routine or processes row**: the MVP's drop that adds a task to a Stint, makes it a routine or a process; needs a drop target that is an item, not a time (from spec 0015) · needs a decision
+- **Project shortcuts from the MVP**: typing `#` in a row or title opens the project list, and a right click "Project…" entry in the item menu (dropped from feature 19's verify, 2026-12-21) · needs a decision
+- **More ways to drag**: from the month day popover, past the week's edge into the next week, and press and hold on touch screens (from spec 0015)
+- **Check off on the grid by keyboard**: a way to check a focused task or routine row without opening its popup, if two steps prove slow (from spec 0012) · needs a decision
 
 ## Legend
 

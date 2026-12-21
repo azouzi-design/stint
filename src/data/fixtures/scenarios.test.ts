@@ -12,9 +12,25 @@ const dayMap = (fixture: ReturnType<scenarios.Scenario>, from: string, to: strin
   selectItemsInRange({ items: fixture.items, rules: fixture.rules }, from, to, TODAY)
 
 describe('scenarios', () => {
-  it('exports the seven named scenarios', () => {
+  it('exports the named scenarios', () => {
     expect(Object.keys(scenarios).sort()).toEqual(
-      ['busyDay', 'emptyWeek', 'fullMonth', 'noProjects', 'overlapDay', 'pausedStint', 'runningStint'].sort(),
+      [
+        'almostUpStint',
+        'busyDay',
+        'compactItems',
+        'emptyWeek',
+        'firstMinuteStint',
+        'fullMonth',
+        'noProjects',
+        'noStint',
+        'noTimecapStint',
+        'notesArchive',
+        'overlapDay',
+        'pausedStint',
+        'runningStint',
+        'stintDetails',
+        'timeUpStint',
+      ].sort(),
     )
   })
 
@@ -26,6 +42,13 @@ describe('scenarios', () => {
 
   it.each(all)('%s gives the same result twice', (_name, scenario) => {
     expect(scenario(NOW)).toEqual(scenario(NOW))
+  })
+
+  it('checkFixture rejects a stored id with a colon, which would read as a repeat copy', () => {
+    const fixture = scenarios.busyDay(NOW)
+    const [first, ...rest] = fixture.items.filter((item) => item.type === 'event')
+    const problems = checkFixture({ ...fixture, items: [...fixture.items, { ...first, id: `${rest[0].id}:x` }] })
+    expect(problems.some((problem) => problem.includes("holds no ':'"))).toBe(true)
   })
 
   it('emptyWeek has nothing on any day of the week', () => {

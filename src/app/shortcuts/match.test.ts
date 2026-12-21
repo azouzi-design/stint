@@ -48,9 +48,9 @@ describe('resolveBinding', () => {
     expect(resolve(press('x'))).toBeUndefined()
   })
   it('does not fire with Meta, Control or Alt held, so copy still works (covers: AC-8)', () => {
-    expect(resolve(press('c', { metaKey: true }))).toBeUndefined()
-    expect(resolve(press('c', { ctrlKey: true }))).toBeUndefined()
-    expect(resolve(press('c', { altKey: true }))).toBeUndefined()
+    expect(resolve(press('t', { metaKey: true }))).toBeUndefined()
+    expect(resolve(press('t', { ctrlKey: true }))).toBeUndefined()
+    expect(resolve(press('t', { altKey: true }))).toBeUndefined()
   })
   it('does not fire during composition or on key repeat (covers: AC-8)', () => {
     expect(resolve(press('c', { isComposing: true }))).toBeUndefined()
@@ -94,6 +94,14 @@ describe('resolveBinding', () => {
     expect(resolve(press('w'), ['app', 'date-range'])).toBe('dateRange.week')
     expect(resolve(press('t'), ['app', 'date-range'])).toBe('dateRange.today')
   })
+  it('matches an anyScope binding under any top scope (covers: AC-8, AC-9)', () => {
+    const inPopup = ['app', 'item-popup'] as const
+    const target = { tagName: 'INPUT', isContentEditable: false }
+    expect(resolve(press('p', { metaKey: true, target }), inPopup)).toBe('stint.pause')
+    expect(resolve(press('Escape', { metaKey: true, target }), ['app', 'create-menu'])).toBe('stint.stop')
+    expect(resolve(press('Escape', { ctrlKey: true }), ['app', 'time-up'], false)).toBe('stint.stop')
+    expect(resolve(press('k'), ['app', 'time-up'])).toBeUndefined()
+  })
   it('only matches ids with a live handler', () => {
     expect(resolveBinding(press('c'), ['app'], BINDINGS, new Set(), true)).toBeUndefined()
     expect(resolveBinding(press('c'), ['app'], BINDINGS, new Set(['shell.stats']), true)).toBeUndefined()
@@ -113,5 +121,14 @@ describe('isTypingTarget', () => {
   it('is false for no target and plain elements', () => {
     expect(isTypingTarget(null)).toBe(false)
     expect(isTypingTarget({ tagName: 'BUTTON', isContentEditable: false })).toBe(false)
+  })
+})
+
+describe('Shift in a binding (spec 0015 AC-15)', () => {
+  const table: readonly BindingDef[] = [{ id: 'item.menu', keys: 'Shift+F10', scope: 'app', label: 'menu' }]
+  const run = (event: KeyEventRecord) => resolveBinding(event, ['app'], table, new Set(['item.menu']), true)
+  it('needs Shift for a named key and refuses it without', () => {
+    expect(run(press('F10', { shiftKey: true }))).toBe('item.menu')
+    expect(run(press('F10'))).toBeUndefined()
   })
 })

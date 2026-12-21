@@ -14,6 +14,7 @@ const ENTRIES: readonly CreateMenuEntry[] = [
   { type: 'task', label: 'create Task', binding: 'createMenu.task' },
   { type: 'note', label: 'create Note', binding: 'createMenu.note' },
   { type: 'event', label: 'create Event', binding: 'createMenu.event' },
+  { type: 'reminder', label: 'create Reminder', binding: 'createMenu.reminder' },
 ]
 
 /** The menu rows in order; the Stint row is left out while a Stint is running or paused. */

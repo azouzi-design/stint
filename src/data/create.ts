@@ -2,7 +2,7 @@ import { richText } from '@/lib/rich-text'
 import type { DateKey, Item, Minutes } from './types'
 
 /** The item types the create menu on the grid can make. */
-export type CreatableType = 'stint' | 'task' | 'note' | 'event'
+export type CreatableType = 'stint' | 'task' | 'note' | 'event' | 'reminder'
 
 /** How long a new event or grid Stint runs, in minutes (spec 0009). */
 export const NEW_ITEM_LENGTH_MIN = 60
@@ -19,8 +19,10 @@ export function buildNewItem(type: CreatableType, date: DateKey, minute: Minutes
       return { ...base, type: 'task', text: '', done: false }
     case 'note':
       return { ...base, type: 'note', title: '', body: richText('') }
+    case 'reminder':
+      return { ...base, type: 'reminder', text: '' }
     case 'event':
-      return { ...base, type: 'event', title: '', endMin, link: null, notes: null }
+      return { ...base, type: 'event', title: '', endMin, link: null, notes: null, repeat: null }
     case 'stint':
       return { ...base, type: 'stint', title: null, status: 'finished', endMin, focusedMin: 0, notes: null }
     default: {

@@ -2,7 +2,9 @@
 export {
   closePanel,
   goToToday,
+  openNotes,
   openPanel,
+  selectNote,
   setDate,
   setView,
   step,
@@ -11,6 +13,7 @@ export {
   useNavigationCount,
   usePanel,
   useRangeLabel,
+  useSelectedNoteId,
   useView,
   useVisibleRange,
 } from './view/hooks'
@@ -19,4 +22,4 @@ export type { PanelName, ViewName } from './view/types'
 export { useOverlayOpen, useScope, useShortcut, useShortcutLabel } from './shortcuts/hooks'
 export type { BindingId, ScopeId } from './shortcuts/bindings'
 export { NowProvider } from './clock'
-export { useMinuteNow, useReadNow } from './clock-context'
+export { useMinuteNow, useNowFor, useReadNow, useSecondNow } from './clock-context'

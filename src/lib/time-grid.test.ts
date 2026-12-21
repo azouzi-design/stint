@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DAY_HEIGHT, GRID, minuteToY, rem, snapDown, yToMinute } from './time-grid'
+import { DAY_HEIGHT, GRID, minuteToY, pxToMinutes, rem, snapDown, snapMoveStart, snapResizeEnd, yToMinute, showsBlockChips } from './time-grid'
 
 describe('time grid geometry', () => {
   it('puts an hour at 88 px', () => {
@@ -39,5 +39,44 @@ describe('time grid geometry', () => {
     expect(px('gutter')).toBe(GRID.gutter)
     expect(px('header')).toBe(GRID.header)
     expect(px('row')).toBe(GRID.row)
+  })
+})
+
+describe('showsBlockChips', () => {
+  it('needs 48 px', () => {
+    expect(showsBlockChips(47.9)).toBe(false)
+    expect(showsBlockChips(48)).toBe(true)
+  })
+})
+
+describe('snapMoveStart', () => {
+  it('keeps the start when the travel rounds to nothing', () => {
+    expect(snapMoveStart(607, 6, null)).toBe(607)
+    expect(snapMoveStart(607, 0, 60)).toBe(607)
+  })
+  it('moves in 15 minute steps and stays inside the day', () => {
+    expect(snapMoveStart(600, 30, 60)).toBe(630)
+    expect(snapMoveStart(607, 16, null)).toBe(630)
+    expect(snapMoveStart(1200, 600, 120)).toBe(1320)
+    expect(snapMoveStart(1200, 600, null)).toBe(1425)
+    expect(snapMoveStart(60, -600, 60)).toBe(0)
+  })
+})
+
+describe('snapResizeEnd', () => {
+  it('rounds to the nearest 15 and keeps at least 15 minutes', () => {
+    expect(snapResizeEnd(600, 700)).toBe(705)
+    expect(snapResizeEnd(607, 610)).toBe(630)
+    expect(snapResizeEnd(600, 0)).toBe(615)
+  })
+  it('stops at 24:00', () => {
+    expect(snapResizeEnd(600, 5000)).toBe(1440)
+    expect(snapResizeEnd(1430, 1440)).toBe(1440)
+  })
+})
+
+describe('pxToMinutes', () => {
+  it('is 60 minutes per hour of pixels', () => {
+    expect(pxToMinutes(88)).toBe(60)
   })
 })

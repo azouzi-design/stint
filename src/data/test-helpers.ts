@@ -20,6 +20,8 @@ export function rule(overrides: Partial<RoutineRule> = {}): RoutineRule {
     endDate: null,
     startMin: 0,
     skip: [],
+    remind: false,
+    anchorDate: null,
     ...overrides,
   }
 }

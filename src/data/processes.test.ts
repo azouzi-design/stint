@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { isProcessShownOn } from './processes'
+import { applyProcessPatch, isProcessShownOn } from './processes'
+import { deepFreeze } from './test-helpers'
 import type { ProcessItem } from './types'
 
 function process(overrides: Partial<ProcessItem> = {}): ProcessItem {
@@ -15,6 +16,7 @@ function process(overrides: Partial<ProcessItem> = {}): ProcessItem {
     pauses: [],
     rank: null,
     startMin: 0,
+    remind: false,
     ...overrides,
   }
 }
@@ -63,5 +65,32 @@ describe('isProcessShownOn', () => {
   it('still shows the start day when a pause begins on it', () => {
     const paused = process({ pauses: [{ from: '2026-12-10', to: null }] })
     expect(isProcessShownOn(paused, '2026-12-10', TODAY)).toBe(true)
+  })
+})
+
+describe('applyProcessPatch', () => {
+  it('clamps and rounds progress', () => {
+    expect(applyProcessPatch(process(), { progress: 140 }, TODAY).progress).toBe(100)
+    expect(applyProcessPatch(process(), { progress: -3 }, TODAY).progress).toBe(0)
+    expect(applyProcessPatch(process(), { progress: 41.6 }, TODAY).progress).toBe(42)
+  })
+
+  it('finishes on the later of today and the start day, and reopens below 100', () => {
+    const done = applyProcessPatch(deepFreeze(process()), { progress: 100 }, TODAY)
+    expect(done.doneOn).toBe(TODAY)
+    expect(applyProcessPatch(process({ placement: { kind: 'day', date: '2026-12-20' } }), { progress: 100 }, TODAY).doneOn).toBe(
+      '2026-12-20',
+    )
+    expect(applyProcessPatch(done, { progress: 99 }, TODAY).doneOn).toBeNull()
+  })
+
+  it('keeps doneOn while it stays at 100', () => {
+    const done = process({ progress: 100, doneOn: '2026-12-11' })
+    expect(applyProcessPatch(done, { text: 'Read' }, TODAY).doneOn).toBe('2026-12-11')
+  })
+
+  it('returns the same object when nothing changes', () => {
+    const open = process()
+    expect(applyProcessPatch(open, { progress: 30, text: 'Learn' }, TODAY)).toBe(open)
   })
 })

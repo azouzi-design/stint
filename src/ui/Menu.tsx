@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, PointerEvent, ReactNode } from 'react'
 import { DropdownMenu } from 'radix-ui'
 import { toAriaKeyshortcuts } from '@/lib/keyshortcuts'
 import { cn } from '@/lib/utils'
@@ -34,6 +34,11 @@ export function MenuContent({ className, sideOffset = 4, collisionPadding = 8, .
   )
 }
 
+const rowClass = [
+  'flex h-24 cursor-default items-center gap-4 rounded-8 px-6 text-12 font-normal outline-hidden select-none',
+  'data-highlighted:bg-muted data-disabled:opacity-50',
+]
+
 export type MenuItemProps = Omit<ComponentProps<typeof DropdownMenu.Item>, 'children'> & {
   /** 14 px icon. */
   readonly icon?: ReactNode
@@ -42,16 +47,22 @@ export type MenuItemProps = Omit<ComponentProps<typeof DropdownMenu.Item>, 'chil
   readonly shortcut?: string
 }
 
+/**
+ * Radix moves focus on pointer move and leave, even in a menu that is fading out. That would take focus from
+ * whatever the chosen row just opened, so a closing menu's rows skip it.
+ */
+function ignoreWhileClosing(event: PointerEvent<HTMLElement>): void {
+  if (event.currentTarget.closest('[role="menu"]')?.getAttribute('data-state') === 'closed') event.preventDefault()
+}
+
 /** A menu row, 24 tall; highlighted on hover or arrow keys. */
 export function MenuItem({ icon, children, shortcut, className, ...props }: MenuItemProps) {
   return (
     <DropdownMenu.Item
       aria-keyshortcuts={shortcut === undefined ? undefined : toAriaKeyshortcuts(shortcut)}
-      className={cn(
-        'flex h-24 cursor-default items-center gap-4 rounded-8 px-6 text-12 font-normal outline-hidden select-none',
-        'data-highlighted:bg-muted data-disabled:opacity-50',
-        className,
-      )}
+      className={cn(rowClass, className)}
+      onPointerMove={ignoreWhileClosing}
+      onPointerLeave={ignoreWhileClosing}
       {...props}
     >
       {icon !== undefined && (
@@ -62,6 +73,73 @@ export function MenuItem({ icon, children, shortcut, className, ...props }: Menu
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {shortcut !== undefined && <KeyChip keys={shortcut} className="ml-8" />}
     </DropdownMenu.Item>
+  )
+}
+
+/** Rows where exactly one is checked. */
+export function MenuRadioGroup(props: ComponentProps<typeof DropdownMenu.RadioGroup>) {
+  return <DropdownMenu.RadioGroup {...props} />
+}
+
+export type MenuRadioItemProps = ComponentProps<typeof DropdownMenu.RadioItem> & {
+  /** 14 px leading mark, such as a project color dot. */
+  readonly icon?: ReactNode
+  /** The 14 px check, shown on the checked row. */
+  readonly checkIcon: ReactNode
+}
+
+/** A menu row that can be checked, inside a `MenuRadioGroup`. */
+export function MenuRadioItem({ icon, checkIcon, children, className, ...props }: MenuRadioItemProps) {
+  return (
+    <DropdownMenu.RadioItem
+      className={cn(rowClass, className)}
+      onPointerMove={ignoreWhileClosing}
+      onPointerLeave={ignoreWhileClosing}
+      {...props}
+    >
+      {icon !== undefined && (
+        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-icon *:size-full">
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span aria-hidden className="ml-8 flex size-14 shrink-0 items-center justify-center text-icon">
+        <DropdownMenu.ItemIndicator className="flex size-full items-center justify-center *:size-full">
+          {checkIcon}
+        </DropdownMenu.ItemIndicator>
+      </span>
+    </DropdownMenu.RadioItem>
+  )
+}
+
+export type MenuCheckboxItemProps = ComponentProps<typeof DropdownMenu.CheckboxItem> & {
+  /** 14 px leading icon. */
+  readonly icon?: ReactNode
+  /** The 14 px check, shown while checked. */
+  readonly checkIcon: ReactNode
+}
+
+/** A menu row that turns something on and off. */
+export function MenuCheckboxItem({ icon, checkIcon, children, className, ...props }: MenuCheckboxItemProps) {
+  return (
+    <DropdownMenu.CheckboxItem
+      className={cn(rowClass, className)}
+      onPointerMove={ignoreWhileClosing}
+      onPointerLeave={ignoreWhileClosing}
+      {...props}
+    >
+      {icon !== undefined && (
+        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-icon *:size-full">
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span aria-hidden className="ml-8 flex size-14 shrink-0 items-center justify-center text-icon">
+        <DropdownMenu.ItemIndicator className="flex size-full items-center justify-center *:size-full">
+          {checkIcon}
+        </DropdownMenu.ItemIndicator>
+      </span>
+    </DropdownMenu.CheckboxItem>
   )
 }
 

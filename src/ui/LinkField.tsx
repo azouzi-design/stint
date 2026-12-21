@@ -1,10 +1,14 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { safeHref } from '@/lib/safe-href'
 import { cn } from '@/lib/utils'
 
 export type LinkFieldProps = {
-  /** The link as typed. Shown as text; only a safe URL becomes an "Open link" link. */
-  readonly href: string
+  /** The saved link. Only a safe URL gets an "Open link" action. */
+  readonly value: string
+  /** Every keystroke, as typed; the caller saves it trimmed. */
+  readonly onChange: (value: string) => void
+  readonly 'aria-label': string
+  readonly placeholder?: string
   /** Leading 16 px link icon. */
   readonly icon?: ReactNode
   /** The trailing 16 px open icon. */
@@ -12,13 +16,17 @@ export type LinkFieldProps = {
   readonly className?: string
 }
 
-/** Shows a saved link with an open action. Editing the link is the calling popup's job. */
-export function LinkField({ href, icon, openIcon, className }: LinkFieldProps) {
-  const safe = safeHref(href)
+/** An editable link with an open action. */
+export function LinkField({ value, onChange, placeholder, icon, openIcon, className, ...props }: LinkFieldProps) {
+  // The text keeps what was typed (spaces included) while the saved value stays trimmed.
+  const [text, setText] = useState({ saved: value, typed: value })
+  if (text.saved !== value) setText({ saved: value, typed: text.typed.trim() === value ? text.typed : value })
+  const safe = safeHref(value)
   return (
     <div
       className={cn(
-        'flex h-36 min-w-0 items-center gap-8 rounded-12 border border-border bg-subtle px-10 shadow-sm',
+        'flex h-36 shrink-0 min-w-0 items-center gap-8 rounded-12 border border-border bg-subtle px-10 shadow-sm',
+        'focus-within:shadow-focus',
         className,
       )}
     >
@@ -27,9 +35,20 @@ export function LinkField({ href, icon, openIcon, className }: LinkFieldProps) {
           {icon}
         </span>
       )}
-      <span className="min-w-0 flex-1 truncate text-13 text-foreground-tertiary" title={href}>
-        {href}
-      </span>
+      <input
+        type="text"
+        inputMode="url"
+        spellCheck={false}
+        autoComplete="off"
+        aria-label={props['aria-label']}
+        placeholder={placeholder}
+        value={text.typed}
+        onChange={(event) => {
+          setText({ saved: value, typed: event.target.value })
+          onChange(event.target.value)
+        }}
+        className="h-full min-w-0 flex-1 truncate bg-transparent text-13 text-foreground-tertiary outline-hidden placeholder:text-icon"
+      />
       {safe !== undefined && (
         <a
           href={safe}

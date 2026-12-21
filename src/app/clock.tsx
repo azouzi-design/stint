@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { msUntilNextMinute, NowContext, ReadNowContext } from './clock-context'
+import { FixedNowContext, msUntilNextMinute, NowContext, ReadNowContext } from './clock-context'
 
 export type NowProviderProps = {
   /** A fixed time for stories and tests; it never ticks, and a new value replaces the clock. */
@@ -26,15 +26,17 @@ export function NowProvider({ now, children }: NowProviderProps) {
     return () => window.clearTimeout(timer)
   }, [now])
   const current = now ?? ticked
-  const latest = useRef(current)
+  const fixed = useRef(now)
   useEffect(() => {
-    latest.current = current
-  }, [current])
+    fixed.current = now
+  }, [now])
   // One function for the provider's whole life, so reading the time in a click handler never renders anything.
-  const [read] = useState(() => () => latest.current)
+  const [read] = useState(() => () => fixed.current ?? new Date())
   return (
-    <NowContext value={current}>
-      <ReadNowContext value={read}>{children}</ReadNowContext>
-    </NowContext>
+    <FixedNowContext value={now}>
+      <NowContext value={current}>
+        <ReadNowContext value={read}>{children}</ReadNowContext>
+      </NowContext>
+    </FixedNowContext>
   )
 }

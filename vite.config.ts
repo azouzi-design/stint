@@ -15,6 +15,8 @@ export default defineConfig({
   // React Compiler runs in dev, the production build and Storybook alike (spec 0001).
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss(), svgr()],
   resolve: { alias },
+  // The notes editor loads lazily; bundling it up front stops a reload in the middle of a browser test run.
+  optimizeDeps: { include: ['@tiptap/react', '@tiptap/starter-kit'] },
   test: {
     projects: [
       {
@@ -26,12 +28,29 @@ export default defineConfig({
         ],
         test: {
           name: 'storybook',
+          setupFiles: ['.storybook/vitest.setup.ts'],
           browser: {
             enabled: true,
             headless: true,
             provider: playwright({}),
             // A desktop window, so layout stories measure the real shell; a story can resize with page.viewport.
             instances: [{ browser: 'chromium', viewport: { width: 1440, height: 880 } }],
+          },
+        },
+      },
+      {
+        // Hooks that need a real DOM (timers, visibility, focus), compiled like the app. The `.tsx` ending keeps
+        // these files out of the Node `unit` project.
+        extends: true,
+        optimizeDeps: { include: ['react-dom/client'] },
+        test: {
+          name: 'hooks',
+          include: ['src/**/*.browser.test.tsx'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({}),
+            instances: [{ browser: 'chromium' }],
           },
         },
       },

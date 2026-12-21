@@ -3,7 +3,7 @@ import { expect, fireEvent, waitFor, within } from 'storybook/test'
 import { busyDay, emptyWeek, fullMonth, runningStint } from '@/data/fixtures/scenarios'
 import { STORY_NOW } from '@/data/story-fixture'
 import App from './App'
-import { bootScenario, DESKTOP, setReducedMotion, setViewport, storyHistory } from './shell/story-helpers'
+import { bootScenario, DESKTOP, setViewport, storyHistory } from './shell/story-helpers'
 
 // The create menu in the real app (spec 0009): a click on an empty slot, a pick, the new item selected in place.
 // Today is Wed 16 Dec 2026 and the clock is fixed at 10:30 (`STORY_NOW`). Tuesday 15 December is empty in these
@@ -16,9 +16,6 @@ const meta = {
   loaders: [bootScenario(busyDay)],
   beforeEach: async () => {
     await setViewport(DESKTOP.width, DESKTOP.height)
-    return async () => {
-      await setReducedMotion(false)
-    }
   },
 } satisfies Meta<typeof App>
 
@@ -80,13 +77,14 @@ export const CreateTaskInWeek: Story = {
     await clickSlot(userEvent, '2026-12-15', 11 * 60 + 20)
     const menu = await openMenu()
     await expect(menu).toHaveAccessibleName('Create on Tuesday 15 December at 11:15')
-    await expect(body().getAllByRole('menuitem')).toHaveLength(4)
+    await expect(body().getAllByRole('menuitem')).toHaveLength(5)
     await userEvent.click(body().getByRole('menuitem', { name: /create Task/ }))
     await noMenu()
     const task = await canvas.findByRole('button', { name: 'Task, untitled, 11:15' })
     await expect(column('2026-12-15').contains(task)).toBe(true)
     await expect(task).toHaveAttribute('aria-current', 'true')
-    await waitFor(() => expect(task).toHaveFocus())
+    // A task opens its popup, with the text ready to type (spec 0012 AC-8).
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Task' })).toHaveFocus(), { timeout: 10_000 })
   },
 }
 
@@ -102,7 +100,8 @@ export const CreateEventInMonthByKey: Story = {
     const event = await canvas.findByRole('button', { name: 'Event, untitled, 10:30 to 11:30' })
     await expect(card('2026-12-17').contains(event)).toBe(true)
     await expect(event).toHaveAttribute('aria-current', 'true')
-    await waitFor(() => expect(event).toHaveFocus())
+    // An event opens its popup, with the title ready to type (spec 0010).
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Title' })).toHaveFocus(), { timeout: 10_000 })
     await expect(card('2026-12-17')).toHaveAttribute('tabindex', '0')
   },
 }
@@ -116,7 +115,9 @@ export const CreateOnFullMonthCard: Story = {
     await openMenu()
     await userEvent.click(body().getByRole('menuitem', { name: /create Note/ }))
     await noMenu()
-    // Focus lands on the new row when the card shows it, else on the card (it joins `+N items`).
+    // Its popup opens even when it joins `+N items`, and closing it lands in the card.
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Title' })).toHaveFocus(), { timeout: 10_000 })
+    await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(card('2026-12-10').contains(document.activeElement)).toBe(true))
     await expect(card('2026-12-10').getAttribute('aria-label')).not.toBe(before)
   },
@@ -152,11 +153,11 @@ export const CreateStintOnFutureSlot: Story = {
     await noMenu()
     const stint = await canvas.findByRole('button', { name: 'Stint, untitled, 03:00 to 04:00' })
     await expect(stint).toHaveAttribute('aria-current', 'true')
-    await expect(canvas.getByRole('button', { name: /Start a Stint/ })).toBeVisible()
+    await expect(canvas.getByRole('textbox', { name: 'Start a Stint' })).toBeVisible()
   },
 }
 
-/** AC-3: with a running Stint the menu has three rows and `S` does nothing (no pick, no Stats panel). */
+/** AC-3: with a running Stint the menu has four rows and `S` does nothing (no pick, no Stats panel). */
 export const LiveStintHidesStintRow: Story = {
   loaders: [bootScenario(runningStint)],
   play: async ({ canvas, userEvent }) => {
@@ -167,6 +168,7 @@ export const LiveStintHidesStintRow: Story = {
       'create TaskT',
       'create NoteN',
       'create EventE',
+      'create ReminderR',
     ])
     await userEvent.keyboard('s')
     await expect(body().getByRole('menu')).toBeVisible()
@@ -231,8 +233,15 @@ export const ClickAwayCreatesNothing: Story = {
 
 /** AC-8 with no exit animation, so the menu leaves the page before the click of the same press lands. */
 export const ClickAwayCreatesNothingReducedMotion: Story = {
+  // The same token reduced motion clears. Not emulated through CDP: that call can stall past the test timeout while
+  // other test files run, and a timed out story leaves every animation after it paused.
+  beforeEach: () => {
+    const still = document.createElement('style')
+    still.textContent = ':root { --animate-popup-out: none; }'
+    document.head.append(still)
+    return () => still.remove()
+  },
   play: async ({ userEvent }) => {
-    await setReducedMotion(true)
     await clickAwayCreatesNothing(userEvent)
   },
 }
@@ -266,15 +275,17 @@ export const BackClosesMenu: Story = {
   },
 }
 
-/** AC-1: a right click opens nothing, and a late minute rounds down to its quarter hour. */
+/** AC-1: a right click opens no create menu (spec 0015: it opens the Paste only item menu), and a late minute rounds down to its quarter hour. */
 export const RightClickAndQuarterRounding: Story = {
   play: async ({ userEvent }) => {
     const target = column('2026-12-15')
     const rect = target.getBoundingClientRect()
     const coords = { clientX: rect.left + 20, clientY: rect.top + 9 * 88 }
     await userEvent.pointer([{ target, coords }, { keys: '[MouseRight]', target, coords }])
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).toHaveAccessibleName('Item'))
+    await userEvent.keyboard('{Escape}')
+    await noMenu()
     await new Promise((resolve) => setTimeout(resolve, 300))
-    await expect(document.querySelector('[role="menu"]')).toBeNull()
     await clickSlot(userEvent, '2026-12-15', 9 * 60 + 59)
     await expect(await openMenu()).toHaveAccessibleName('Create on Tuesday 15 December at 09:45')
     await userEvent.keyboard('{Escape}')
@@ -307,6 +318,10 @@ export const EnterAndSpacePick: Story = {
     await userEvent.keyboard('{Enter}')
     await noMenu()
     await expect(await canvas.findByRole('button', { name: 'Task, untitled, 09:00' })).toHaveAttribute('aria-current', 'true')
+    // The new task's popup is open: close it, or the next press would only close it.
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Task' })).toHaveFocus(), { timeout: 10_000 })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body().queryByRole('dialog')).toBeNull())
 
     await clickSlot(userEvent, '2026-12-15', 14 * 60)
     await openMenu()
@@ -323,7 +338,7 @@ export const PageHoldsStillWhileOpen: Story = {
     await clickSlot(userEvent, '2026-12-15', 9 * 60)
     await openMenu()
     await waitFor(() => expect(body().getAllByRole('menuitem')[0]).toHaveFocus())
-    // S, T, N and E are left out: they are the menu's own row keys.
+    // S, T, N, E and R are left out: they are the menu's own row keys.
     await userEvent.keyboard('wmckp{ArrowLeft}{ArrowRight}')
     await expect(body().getByRole('menu')).toBeVisible()
     await expect(document.querySelector('[role="dialog"]')).toBeNull()
@@ -352,7 +367,7 @@ export const NewItemScrollsClearOfHeader: Story = {
     await userEvent.keyboard('t')
     await noMenu()
     const task = await canvas.findByRole('button', { name: 'Task, untitled, 09:00' })
-    await waitFor(() => expect(task).toHaveFocus())
+    await waitFor(() => expect(body().getByRole('textbox', { name: 'Task' })).toHaveFocus(), { timeout: 10_000 })
     await waitFor(() =>
       expect(Math.round(task.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
         Math.round(header.getBoundingClientRect().bottom),

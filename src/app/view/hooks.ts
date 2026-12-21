@@ -28,17 +28,28 @@ export function step(delta: -1 | 1): void {
 
 /** Opens a panel, closing any other. */
 export function openPanel(panel: PanelName): void {
-  if (useViewStore.getState().panel !== panel) useViewStore.setState({ panel })
+  if (useViewStore.getState().panel !== panel) useViewStore.setState({ panel, note: null })
 }
 
 /** Opens a panel, or closes it when it is already open. */
 export function togglePanel(panel: PanelName): void {
-  useViewStore.setState((state) => ({ panel: state.panel === panel ? null : panel }))
+  useViewStore.setState((state) => ({ panel: state.panel === panel ? null : panel, note: null }))
 }
 
 /** Closes the open panel, if any. */
 export function closePanel(): void {
-  if (useViewStore.getState().panel !== null) useViewStore.setState({ panel: null })
+  if (useViewStore.getState().panel !== null) useViewStore.setState({ panel: null, note: null })
+}
+
+/** Opens the Notes view on a note (null: the newest), in one change. */
+export function openNotes(noteId: string | null): void {
+  useViewStore.setState({ panel: 'notes', note: noteId })
+}
+
+/** Selects a note in the open Notes view; does nothing while it is closed. */
+export function selectNote(noteId: string | null): void {
+  const { panel, note } = useViewStore.getState()
+  if (panel === 'notes' && note !== noteId) useViewStore.setState({ note: noteId })
 }
 
 /** The current view. */
@@ -54,6 +65,11 @@ export function useDate(): DateKey {
 /** The open panel, or null. */
 export function usePanel(): PanelName | null {
   return useViewStore((state) => state.panel)
+}
+
+/** The note id the Notes view was asked to show; null means the newest. */
+export function useSelectedNoteId(): string | null {
+  return useViewStore((state) => state.note)
 }
 
 /** The first and last day the current view shows. */

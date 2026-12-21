@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, waitFor } from 'storybook/test'
+import { useState } from 'react'
 import { Button } from './Button'
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from './Menu'
-import { Calendar1Icon, PlusLargeIcon, SquareCheckIcon, TextEditIcon } from './icons'
+import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from './Menu'
+import { Calendar1Icon, Checkmark1Icon, PlusLargeIcon, SquareCheckIcon, TextEditIcon } from './icons'
 import { StintMark } from './StintMark'
 
 function CreateMenu({ onCreate }: { readonly onCreate: (type: string) => void }) {
@@ -90,5 +91,36 @@ export const DisabledItemIsSkipped: Story = {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Import' }))
     await expect(args.onCreate).not.toHaveBeenCalled()
     await expect(screen.getByRole('menu')).toBeInTheDocument()
+  },
+}
+
+function RemindMenu() {
+  const [remind, setRemind] = useState(false)
+  return (
+    <Menu>
+      <MenuTrigger asChild>
+        <Button>More</Button>
+      </MenuTrigger>
+      <MenuContent align="start">
+        <MenuCheckboxItem checkIcon={<Checkmark1Icon />} checked={remind} onCheckedChange={setRemind}>
+          Remind me
+        </MenuCheckboxItem>
+      </MenuContent>
+    </Menu>
+  )
+}
+
+export const CheckboxRow: Story = {
+  render: () => <RemindMenu />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: 'More' })
+    await userEvent.click(trigger)
+    const row = await screen.findByRole('menuitemcheckbox', { name: 'Remind me' })
+    await expect(row).toHaveAttribute('aria-checked', 'false')
+    await userEvent.click(row)
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    await userEvent.click(trigger)
+    await expect(await screen.findByRole('menuitemcheckbox', { name: 'Remind me' })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.keyboard('{Escape}')
   },
 }

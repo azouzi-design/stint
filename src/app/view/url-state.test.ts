@@ -5,10 +5,10 @@ const TODAY = '2026-12-16'
 
 describe('parseUrlState', () => {
   it('falls back to week, today and no panel for a bare URL, with nothing invalid (covers: AC-7)', () => {
-    expect(parseUrlState('', TODAY)).toEqual({ view: 'week', date: TODAY, panel: null, invalid: [] })
+    expect(parseUrlState('', TODAY)).toEqual({ view: 'week', date: TODAY, panel: null, note: null, invalid: [] })
   })
   it('reads good values, with or without the question mark (covers: AC-7)', () => {
-    const expected = { view: 'month', date: '2026-03-04', panel: 'stats', invalid: [] }
+    const expected = { view: 'month', date: '2026-03-04', panel: 'stats', note: null, invalid: [] }
     expect(parseUrlState('?view=month&date=2026-03-04&panel=stats', TODAY)).toEqual(expected)
     expect(parseUrlState('view=month&date=2026-03-04&panel=stats', TODAY)).toEqual(expected)
   })
@@ -20,6 +20,7 @@ describe('parseUrlState', () => {
       view: 'week',
       date: TODAY,
       panel: null,
+      note: null,
       invalid: ['view', 'date', 'panel'],
     })
   })
@@ -38,7 +39,7 @@ describe('parseUrlState', () => {
 })
 
 describe('toSearch', () => {
-  const base = { view: 'week', date: TODAY, panel: null } as const
+  const base = { view: 'week', date: TODAY, panel: null, note: null } as const
   it('writes nothing for the defaults (covers: AC-7)', () => {
     expect(toSearch(base, '', TODAY)).toBe('')
   })
@@ -60,5 +61,27 @@ describe('toSearch', () => {
   it('drops only the bad keys when cleaning a URL (covers: AC-7)', () => {
     const parsed = parseUrlState('?view=month&date=bad&id=x', TODAY)
     expect(toSearch(parsed, '?view=month&date=bad&id=x', TODAY)).toBe('?view=month&id=x')
+  })
+})
+
+describe('the note key (spec 0014 AC-12)', () => {
+  const notes = { view: 'week', date: TODAY, panel: 'notes', note: 'a-b_c~1' } as const
+
+  it('is read and written with the notes panel, after panel', () => {
+    expect(parseUrlState('?panel=notes&note=a-b_c~1', TODAY).note).toBe('a-b_c~1')
+    expect(toSearch(notes, '', TODAY)).toBe('?panel=notes&note=a-b_c%7E1')
+    expect(parseUrlState(toSearch(notes, '', TODAY), TODAY)).toEqual({ ...notes, invalid: [] })
+  })
+  it('is dropped without the notes panel', () => {
+    for (const search of ['?note=x', '?panel=plan&note=x']) {
+      expect(parseUrlState(search, TODAY)).toMatchObject({ note: null, invalid: ['note'] })
+    }
+    expect(toSearch({ ...notes, panel: null }, '?note=x', TODAY)).toBe('')
+  })
+  it('rejects an empty, too long or odd value', () => {
+    for (const bad of ['', 'a%20b', 'event%3A2026-12-16', 'x'.repeat(101)]) {
+      expect(parseUrlState(`?panel=notes&note=${bad}`, TODAY).invalid).toEqual(['note'])
+    }
+    expect(parseUrlState(`?panel=notes&note=${'x'.repeat(100)}`, TODAY).invalid).toEqual([])
   })
 })

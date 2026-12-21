@@ -25,6 +25,7 @@ function process(id: string, start: string, overrides: Partial<ProcessItem> = {}
     pauses: [],
     rank: null,
     startMin: 0,
+    remind: false,
     ...overrides,
   }
 }

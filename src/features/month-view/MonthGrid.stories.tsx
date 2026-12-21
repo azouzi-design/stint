@@ -15,6 +15,7 @@ import {
   emptyWeek,
   fullMonth,
   noProjects,
+  pausedStint,
   runningStint,
 } from "@/data/fixtures/scenarios";
 import { createItem } from "@/data";
@@ -200,15 +201,18 @@ export const DayPopoverOpen: Story = {
     rows[1].dispatchEvent(left);
     await expect(left.defaultPrevented).toBe(false);
     await expect(storyHistory().entries().list.length).toBe(1);
-    // An item click selects it, calls the seam once and keeps the popover open.
-    await userEvent.click(rows[1]);
-    await expect(rows[1]).toHaveAttribute("aria-current", "true");
-    await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
-    await expect(screen.getByRole("dialog")).toBeInTheDocument();
     // Letter shortcuts do not fire while it is open.
     await userEvent.keyboard("w");
     await expect(lastEntry()).not.toContain("view=week");
-    // Escape closes it, focus returns to the day card and the selection stays.
+    // An item click selects it, calls the seam once and closes the popover, so the item's popup can sit by the card.
+    await userEvent.click(rows[1]);
+    await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const anchor = (args.onOpenItem as ReturnType<typeof fn>).mock.calls[0][2];
+    await expect(anchor()).toBe(card);
+    // Opened again, Escape closes it, focus returns to the day card and the selection stays.
+    await userEvent.click(more);
+    await screen.findByRole("dialog");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await expect(card).toHaveFocus();
@@ -488,7 +492,11 @@ export const RevealsNewItem: Story = {
     await expect(item).toHaveAttribute("aria-current", "true");
     await expect(tabStops()[0]).toBe(cell("2026-12-17"));
     await expect(args.onOpenItem).toHaveBeenCalledTimes(1);
-    await expect(args.onOpenItem).toHaveBeenCalledWith("2026-12-17", loadedId(loaded));
+    await expect(args.onOpenItem).toHaveBeenCalledWith(
+      "2026-12-17",
+      loadedId(loaded),
+      expect.any(Function),
+    );
     await expect(args.onRevealed).toHaveBeenCalledTimes(1);
   },
 };
@@ -510,3 +518,62 @@ export const RevealsIntoMore: Story = {
     await expect(args.onRevealed).toHaveBeenCalledTimes(1);
   },
 };
+
+const liveRow = () =>
+  document.querySelector<HTMLElement>(
+    '[data-day="2026-12-16"] [data-item="stint-running"]',
+  ) as HTMLElement;
+
+/** Spec 0011 AC-4, AC-6: the running Stint's row is black, and its name leaves out the focused time. */
+export const RunningStintRow: Story = {
+  loaders: [bootScenario(runningStint, "?view=month")],
+  play: async () => {
+    await waitFor(() => expect(liveRow()).not.toBeNull());
+    await expect(liveRow()).toHaveClass("bg-inverse");
+    await expect(liveRow()).toHaveAccessibleName(
+      "Stint, Draft the onboarding copy, from 10:05, running, 1 of 3 tasks done, Product",
+    );
+  },
+};
+
+/** Spec 0011 AC-4: the paused Stint's row is gray with `(paused)` before its name. */
+export const PausedStintRow: Story = {
+  loaders: [bootScenario(pausedStint, "?view=month")],
+  play: async () => {
+    await waitFor(() => expect(liveRow()).not.toBeNull());
+    await expect(liveRow()).toHaveClass("bg-muted");
+    await expect(liveRow()).toHaveTextContent(
+      "(paused) Draft the onboarding copy",
+    );
+    await expect(liveRow()).toHaveAccessibleName(/from 10:05, paused, /);
+  },
+};
+
+/** Spec 0015 AC-9: a row dragged to another card changes only its day, and the card shows the ring while it is the target. */
+export const DragRowToAnotherCard: Story = {
+  play: async ({ args, canvasElement, userEvent }) => {
+    const row = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>('[data-day="2026-12-15"] [data-item][data-movable="true"]')
+      if (found === null) throw new Error('no row')
+      return found
+    })
+    const start = row.dataset.start
+    const id = row.dataset.item
+    const target = canvasElement.querySelector<HTMLElement>('[data-day="2026-12-17"]')
+    if (target === null) throw new Error('no target card')
+    const from = row.getBoundingClientRect()
+    const to = target.getBoundingClientRect()
+    const y = from.top + 8
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: row, coords: { clientX: from.left + 30, clientY: y } },
+      { target, coords: { clientX: to.left + 40, clientY: to.top + 60 } },
+      { target, coords: { clientX: to.left + 41, clientY: to.top + 61 } },
+    ])
+    await waitFor(() => expect(target).toHaveAttribute('data-drop-target'))
+    await userEvent.pointer({ keys: '[/MouseLeft]', target, coords: { clientX: to.left + 41, clientY: to.top + 61 } })
+    await waitFor(() => expect(canvasElement.querySelector(`[data-day="2026-12-17"] [data-item="${id}"]`)).not.toBeNull())
+    await expect(canvasElement.querySelector(`[data-day="2026-12-17"] [data-item="${id}"]`)).toHaveAttribute('data-start', start ?? '')
+    await expect(target).not.toHaveAttribute('data-drop-target')
+    await expect(args.onOpenItem).not.toHaveBeenCalled()
+  },
+}

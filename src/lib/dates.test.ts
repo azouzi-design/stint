@@ -12,7 +12,7 @@ import {
   msUntilMidnight,
   parseDateKey,
   toDateKey,
-  weekdayOf,
+  weekdayOf, formatLength
 } from './dates'
 
 describe('date keys', () => {
@@ -112,5 +112,18 @@ describe('monthGridWeeks', () => {
     const weeks = monthGridWeeks('2027-01-01')
     expect(weeks[0][0]).toBe('2026-12-28')
     expect(weeks[0][4]).toBe('2027-01-01')
+  })
+})
+
+describe('formatLength', () => {
+  it.each([
+    [15, '15m'],
+    [45, '45m'],
+    [60, '1h'],
+    [90, '1.5h'],
+    [120, '2h'],
+    [70, '1h10m'],
+  ])('writes %i minutes as %s', (minutes, label) => {
+    expect(formatLength(minutes)).toBe(label)
   })
 })

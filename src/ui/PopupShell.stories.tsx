@@ -34,7 +34,7 @@ function EventPopup({ defaultOpen = false }: { readonly defaultOpen?: boolean })
         </>
       }
     >
-      <LinkField href="https://luma.com/mwyikykq?tk=h9L8Zo" icon={<ChainLink4Icon />} openIcon={<SquareArrowTopRightIcon />} />
+      <LinkField aria-label="Link" onChange={() => {}} value="https://luma.com/mwyikykq?tk=h9L8Zo" icon={<ChainLink4Icon />} openIcon={<SquareArrowTopRightIcon />} />
       <TextArea aria-label="Notes" placeholder="Add notes" className="max-h-160" />
     </PopupShell>
   )
@@ -57,7 +57,7 @@ export const EventHeaderWithTrigger: Story = {
     await userEvent.keyboard('{Enter}')
     const dialog = await screen.findByRole('dialog', { name: 'Everyaisle weekly' })
     await waitFor(() => expect(dialog).toBeVisible())
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveFocus())
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Link' })).toHaveFocus())
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await expect(trigger).toHaveFocus()
@@ -206,7 +206,7 @@ export const Headerless: Story = {
     const dialog = await screen.findByRole('dialog', { name: 'Date range' })
     await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Today' })).toHaveFocus())
     await expect(within(dialog).queryByRole('button', { name: 'Close' })).toBeNull()
-    await expect(within(dialog).queryByRole('heading', { name: 'Date range' })).not.toBeVisible()
+    await expect(within(dialog).getByRole('heading', { name: 'Date range' })).toHaveClass('sr-only')
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await expect(canvas.getByRole('button', { name: '14-20 Dec 2026' })).toHaveFocus()

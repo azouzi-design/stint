@@ -125,6 +125,8 @@ html {
   /* The date range panel (w-popup-calendar), Figma 2615:14324 */
   --container-popup-calendar: calc(298rem / 14);
 
+  /* Rows show their chips from 112 px wide: 104 of content inside 4 of padding each side (@row-chips) */
+  --container-row-chips: calc(104rem / 14);
   /* App shell: side panel width and the Stint bar's widest and narrowest (w-panel, w-stint-bar, min-w-stint-bar-min) */
   --container-panel: calc(360rem / 14);
   --container-stint-bar: calc(440rem / 14);
@@ -199,4 +201,44 @@ html {
   pre {
     font-family: var(--font-sans);
   }
+}
+
+/* Text the notes editor makes (spec 0010): preflight strips list markers and link underlines, so put them back. */
+@layer components {
+  .rich-text a {
+    text-decoration: underline;
+  }
+
+  .rich-text ul {
+    list-style: disc;
+    padding-left: calc(var(--spacing) * 16);
+  }
+
+  .rich-text ol {
+    list-style: decimal;
+    padding-left: calc(var(--spacing) * 16);
+  }
+}
+
+/* Drag and resize (spec 0015): the dragged item stays at half opacity, the month card under the pointer shows the focus ring. */
+[data-item][data-dragging] {
+  opacity: 0.5;
+}
+[data-day][data-drop-target] {
+  box-shadow: var(--shadow-focus);
+}
+[data-resize]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  translate: -50% 0;
+  background: var(--color-foreground-tertiary);
+  opacity: 0;
+}
+[data-item]:hover [data-resize]::after {
+  opacity: 1;
 }

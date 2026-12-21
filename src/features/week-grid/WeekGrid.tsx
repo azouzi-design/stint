@@ -1,24 +1,42 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
-import { step, useMinuteNow, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
-import { liveEndMin, startMinOf, useItemsInRange, useProjects, useStint, useToday, type LiveStint } from '@/data'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react'
+import { step, useNowFor, useOverlayOpen, useRangeLabel, useVisibleRange } from '@/app'
+import {
+  focusedMinutes,
+  liveEndMin,
+  timeUpInstant,
+  startMinOf,
+  useItemsInRange,
+  useProjects,
+  useStint,
+  useStintTaskCounts,
+  useToday,
+  type LiveStint,
+  type TaskCounts,
+} from '@/data'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
-import { eachDateKey, type DateKey } from '@/lib/dates'
+import type { AnchorGetter } from '@/lib/item-anchor'
+import { addDaysToKey, eachDateKey, type DateKey } from '@/lib/dates'
+import type { DragOutcome } from '@/lib/drag'
 import { DAY_HEIGHT, GRID, rem } from '@/lib/time-grid'
 import { cn } from '@/lib/utils'
+import { applyDrop, DragLayer } from '@/ui/drag'
 import { COLUMN_ENTRY, DayColumn } from './DayColumn'
+import { keyboardMove } from './keyboard-move'
 import { dayHeaderLabel } from './labels'
 import { entryPosition, nearestInColumn, nextFocus, type NavColumn, type NavKey, type NavPosition } from './navigation'
 import { HourGutter, InitialScroll, NowLine } from './NowLine'
 
 export type WeekGridProps = {
-  /** Called once when an item is clicked or opened with the keyboard. Does nothing until feature 14. */
-  readonly onOpenItem?: (date: DateKey, id: string) => void
+  /** Called once when an item is clicked or opened with the keyboard, with a way to find the element a popup sits beside. */
+  readonly onOpenItem?: (date: DateKey, id: string, getAnchor: AnchorGetter) => void
   /** Called with the day, the 15 minute slot and the pointer of a click on an empty spot (the create menu, spec 0009). */
   readonly onEmptyClick?: (request: CreateRequest) => void
   /** A new item to select, focus and open once it is in this week's items. */
   readonly reveal?: RevealTarget
   /** Called once `reveal` has been acted on, so the owner can clear it. */
   readonly onRevealed?: () => void
+  /** Called when a press on an item turns into a drag, so an open popup can close. */
+  readonly onDragStart?: () => void
 }
 
 const NAV_KEYS: readonly string[] = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
@@ -36,19 +54,28 @@ type FocusIntent = { readonly edge: 'first' | 'last'; readonly top: number } | '
 
 function noop(): void {}
 
+const NO_COUNTS: Readonly<Record<string, TaskCounts>> = Object.freeze({})
+
 /** The live Stint's column wrapper: the only one that reads the minute clock. */
 function LiveColumn(
-  props: Omit<React.ComponentProps<typeof DayColumn>, 'liveEndMin'> & {
+  props: Omit<React.ComponentProps<typeof DayColumn>, 'liveEndMin' | 'liveFocusedMin' | 'livePlannedMin'> & {
     readonly live: LiveStint
   },
 ) {
-  const now = useMinuteNow()
   const { live, ...rest } = props
-  return <DayColumn {...rest} liveEndMin={liveEndMin(live.item, live.clock, now)} />
+  const now = useNowFor(live.clock, timeUpInstant(live.clock))
+  return (
+    <DayColumn
+      {...rest}
+      liveEndMin={liveEndMin(live.item, live.clock, now)}
+      liveFocusedMin={focusedMinutes(live.clock, now)}
+      livePlannedMin={live.clock.plannedMin}
+    />
+  )
 }
 
 /** The week view: seven day columns on a 24 hour grid, items at their time, a now line, one Tab stop with arrow keys inside. */
-export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRevealed = noop }: WeekGridProps) {
+export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRevealed = noop, onDragStart }: WeekGridProps) {
   const { from, to } = useVisibleRange()
   const label = useRangeLabel()
   const today = useToday()
@@ -58,6 +85,24 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
   const itemsByDate = useItemsInRange(from, to)
   const dates = useMemo(() => eachDateKey(from, to), [from, to])
   const projectMap = useMemo(() => new Map(projects.map((project) => [project.id, project])), [projects])
+
+  const taskCounts = useStintTaskCounts()
+  // One plain record per day holding only its own Stints, so a minute tick leaves the other columns memoized.
+  const countsByDate = useMemo(
+    () =>
+      new Map(
+        dates.map((date) => [
+          date,
+          Object.fromEntries(
+            (itemsByDate.get(date) ?? []).flatMap((item) => {
+              const counts = item.type === 'stint' ? taskCounts.get(item.id) : undefined
+              return counts === undefined ? [] : [[item.id, counts] as const]
+            }),
+          ),
+        ]),
+      ),
+    [dates, itemsByDate, taskCounts],
+  )
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -106,6 +151,13 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
     return column?.querySelector<HTMLElement>(`[data-item="${CSS.escape(id)}"]`) ?? null
   }, [])
 
+  const anchorFor = useCallback(
+    (date: DateKey, id: string): AnchorGetter =>
+      (other) =>
+        find(other?.date ?? date, other?.id ?? id) ?? find(date, null),
+    [find],
+  )
+
   /** The items of every day as they stand on screen, with their real tops, for the arrow keys. */
   const readColumns = useCallback((): readonly NavColumn[] => {
     const scope = scrollRef.current
@@ -144,9 +196,9 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
       setSelectedMark({ from, date, id })
       setFocusedMark({ from, date, id })
       button.focus()
-      onOpenItem(date, id)
+      onOpenItem(date, id, anchorFor(date, id))
     },
-    [from, onOpenItem],
+    [anchorFor, from, onOpenItem],
   )
 
   const handleEmptyClick = useCallback(
@@ -174,9 +226,48 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
     const button = find(reveal.date, reveal.id)
     button?.focus({ preventScroll: true })
     button?.scrollIntoView({ block: 'nearest' })
-    onOpenItem(reveal.date, reveal.id)
+    if (reveal.open !== false) onOpenItem(reveal.date, reveal.id, anchorFor(reveal.date, reveal.id))
     onRevealed()
-  }, [find, onOpenItem, onRevealed, reveal, revealReady])
+  }, [anchorFor, find, onOpenItem, onRevealed, reveal, revealReady])
+
+  // A moved or resized item is selected and focused where it landed, once the grid has drawn it there.
+  const landed = useRef<{ readonly date: DateKey; readonly id: string } | null>(null)
+  useEffect(() => {
+    const target = landed.current
+    if (target === null) return
+    const button = find(target.date, target.id)
+    if (button === null) return
+    landed.current = null
+    button.focus({ preventScroll: true })
+    button.scrollIntoView({ block: 'nearest' })
+  })
+
+  const handleDrag = useCallback(
+    (outcome: Exclude<DragOutcome, { kind: 'click' }>) => {
+      const landedRef = applyDrop(outcome, false)
+      if (landedRef === undefined) return
+      const { date, id } = landedRef
+      landed.current = { date, id }
+      setSelectedMark({ from, date, id })
+      setFocusedMark({ from, date, id })
+    },
+    [from],
+  )
+
+  // A right click on an item selects and focuses it (no popup) before the context menu shows.
+  const handleContextMenu = useCallback(
+    (event: MouseEvent<HTMLElement>) => {
+      const target = event.target instanceof Element ? event.target : null
+      const item = target?.closest<HTMLElement>('[data-item]')
+      const column = target?.closest<HTMLElement>('[data-column]')
+      if (item === null || item === undefined || column === null || column === undefined) return
+      const mark = { from, date: column.dataset.column ?? '', id: item.dataset.item ?? '' }
+      setSelectedMark(mark)
+      setFocusedMark(mark)
+      item.focus({ preventScroll: true })
+    },
+    [from],
+  )
 
   const handleFocus = useCallback(
     (event: FocusEvent<HTMLElement>) => {
@@ -211,9 +302,25 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
         }
         return
       }
-      if (event.metaKey || event.ctrlKey || event.altKey || !isNavKey(event.key)) return
-      event.preventDefault()
       const itemElement = target.closest<HTMLElement>('[data-item]')
+      const change = keyboardMove(event.key, { shift: event.shiftKey, mod: event.metaKey || event.ctrlKey, alt: event.altKey })
+      if (change !== undefined) {
+        event.preventDefault()
+        if (itemElement === null || itemElement.dataset.start === undefined) return
+        const ref = { date: column.dataset.column ?? '', id: itemElement.dataset.item ?? '' }
+        const start = Number(itemElement.dataset.start)
+        if (change.kind === 'resize') {
+          const length = itemElement.dataset.length === '' ? 0 : Number(itemElement.dataset.length)
+          handleDrag({ kind: 'resize', ref, endMin: start + length + change.minutes })
+          return
+        }
+        const date = addDaysToKey(ref.date, change.days)
+        // Nothing at the edge of the shown week: a drag never changes the week.
+        if (dates.includes(date)) handleDrag({ kind: 'move', ref, target: { date, startMin: start + change.minutes } })
+        return
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !isNavKey(event.key)) return
+      event.preventDefault()
       const current: NavPosition = {
         date: column.dataset.column ?? '',
         id: itemElement?.dataset.item ?? null,
@@ -241,7 +348,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
         }
       }
     },
-    [find, overlayOpen, readColumns, selected],
+    [dates, find, handleDrag, overlayOpen, readColumns, selected],
   )
 
   const liveDate = live?.item.placement.date ?? null
@@ -252,6 +359,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
       <div
         ref={scrollRef}
         onKeyDown={handleKeyDown}
+        onContextMenu={handleContextMenu}
         onFocus={handleFocus}
         onBlur={handleBlur}
         className="h-full overflow-x-hidden overflow-y-auto scroll-pt-48"
@@ -293,6 +401,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
             ))}
           </div>
           <NowLine dates={dates} today={today} />
+          <DragLayer kind="week" bodyRef={bodyRef} scrollRef={scrollRef} onFinish={handleDrag} onStart={onDragStart} />
           <div className="relative grid" style={{ gridTemplateColumns: COLUMNS_TEMPLATE }}>
             <HourGutter weekHasToday={weekHasToday} />
             {dates.map((date) => {
@@ -301,12 +410,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
                 items: itemsByDate.get(date) ?? [],
                 projects: projectMap,
                 liveId: date === liveDate && live !== undefined ? live.item.id : null,
-                liveStatus:
-                  date === liveDate && live !== undefined
-                    ? live.item.status === 'paused'
-                      ? 'paused'
-                      : 'running'
-                    : undefined,
+                stintCounts: countsByDate.get(date) ?? NO_COUNTS,
                 selectedId: selected?.date === date ? selected.id : null,
                 entryId: entry?.date === date ? (entry.id ?? COLUMN_ENTRY) : null,
                 maxLevel,
@@ -316,7 +420,7 @@ export function WeekGrid({ onOpenItem = noop, onEmptyClick = noop, reveal, onRev
               return date === liveDate && live !== undefined ? (
                 <LiveColumn key={date} {...common} live={live} />
               ) : (
-                <DayColumn key={date} {...common} liveEndMin={0} />
+                <DayColumn key={date} {...common} liveEndMin={0} liveFocusedMin={undefined} livePlannedMin={null} />
               )
             })}
           </div>

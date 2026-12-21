@@ -12,6 +12,18 @@ const DAY = '2026-12-16'
 const NOW = new Date(2026, 11, 16, 10, 30)
 
 describe('buildNewItem', () => {
+  it('builds a reminder with an empty message and no project (spec 0012 AC-17)', () => {
+    expect(buildNewItem('reminder', DAY, 870, 'n1', 2)).toEqual({
+      type: 'reminder',
+      id: 'n1',
+      order: 2,
+      projectId: null,
+      placement: { kind: 'day', date: DAY },
+      startMin: 870,
+      text: '',
+    })
+  })
+
   it('builds an untitled task at the minute, with no project', () => {
     expect(buildNewItem('task', DAY, 675, 'n1', 3)).toEqual({
       type: 'task',
@@ -50,6 +62,7 @@ describe('buildNewItem', () => {
       endMin: 600,
       link: null,
       notes: null,
+      repeat: null,
     })
   })
 
@@ -93,6 +106,7 @@ describe('nextOrderOn', () => {
     done: false,
     repeat: 'daily',
     startMin: 0,
+    remind: false,
     ruleId: 'rule',
     ruleDate: DAY,
   }
@@ -108,6 +122,7 @@ describe('nextOrderOn', () => {
     pauses: [],
     rank: null,
     startMin: 0,
+    remind: false,
   }
 
   it('is 0 on an empty day', () => {
@@ -137,6 +152,7 @@ describe('where a new item sorts among others at the same minute (covers: AC-4)'
     done: false,
     repeat: 'daily',
     startMin: 450,
+    remind: false,
     ruleId: 'rule',
     ruleDate: DAY,
   }
@@ -152,6 +168,7 @@ describe('where a new item sorts among others at the same minute (covers: AC-4)'
     pauses: [],
     rank: null,
     startMin: 450,
+    remind: false,
   }
   const sortedIds = (items: readonly Item[]) => {
     const created = buildNewItem('task', DAY, 450, 'new', nextOrderOn(items, DAY))

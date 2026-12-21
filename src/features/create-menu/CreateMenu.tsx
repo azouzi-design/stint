@@ -2,6 +2,7 @@ import { useCallback, useRef, type ReactNode } from 'react'
 import { useScope, useShortcut, useShortcutLabel } from '@/app'
 import { createItem, useStint, type CreatableType } from '@/data'
 import type { CreateRequest, RevealTarget } from '@/lib/create-request'
+import { Bell2Icon } from '@/ui/icons/Bell2Icon'
 import { Calendar1Icon } from '@/ui/icons/Calendar1Icon'
 import { SquareCheckIcon } from '@/ui/icons/SquareCheckIcon'
 import { TextEditIcon } from '@/ui/icons/TextEditIcon'
@@ -31,6 +32,8 @@ function iconFor(type: CreatableType): ReactNode {
       return <TextEditIcon />
     case 'event':
       return <Calendar1Icon />
+    case 'reminder':
+      return <Bell2Icon />
     default: {
       const unreachable: never = type
       return unreachable
@@ -72,7 +75,7 @@ function CreateMenuRow({
   )
 }
 
-/** The modal create menu at the pointer: create Stint (only with no live Stint), Task, Note and Event, each with a key. */
+/** The modal create menu at the pointer: create Stint (only with no live Stint), Task, Note, Event and Reminder, each with a key. */
 export function CreateMenu({ request, open, onCreated, onClose, onClosed }: CreateMenuProps) {
   const live = useStint()
   // The request a row was picked for, so a second pick (a key, then Radix's own select) adds nothing.

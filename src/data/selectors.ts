@@ -1,4 +1,5 @@
 import { eachDateKey, type DateKey, type Minutes } from '@/lib/dates'
+import { eventCopies, findEventCopy } from './events'
 import { isProcessShownOn } from './processes'
 import { findRoutineCopy, routineCopies } from './routines'
 import type {
@@ -64,6 +65,7 @@ export function selectItemsInRange(
   today: DateKey,
 ): ReadonlyMap<DateKey, readonly Item[]> {
   const copies = state.rules.flatMap((rule) => routineCopies(rule, state.items, from, to))
+  const repeats = eventCopies(state.items, from, to)
   const processes = state.items.filter(isProcess)
   const plain = state.items.filter(
     (item) => item.placement.kind === 'day' && item.type !== 'process' && item.type !== 'routine',
@@ -75,14 +77,19 @@ export function selectItemsInRange(
         ...plain.filter((item) => item.placement.kind === 'day' && item.placement.date === date),
         ...processes.filter((process) => isProcessShownOn(process, date, today)),
         ...copies.filter((copy) => copy.placement.date === date),
+        ...repeats.filter((copy) => copy.placement.date === date),
       ].sort(compareDayItems),
     ]),
   )
 }
 
-/** One item by id; a `<ruleId>:<ruleDate>` id also resolves through its rule when no stored copy exists. */
+/** One item by id; a routine copy or event copy id also resolves through its rule or series. */
 export function selectItem(state: ItemsState, id: string): Item | undefined {
-  return state.items.find((item) => item.id === id) ?? findRoutineCopy(state.rules, state.items, id)
+  return (
+    state.items.find((item) => item.id === id) ??
+    findRoutineCopy(state.rules, state.items, id) ??
+    findEventCopy(state.items, id)
+  )
 }
 
 const SECTION_ORDER = { goals: 0, notes: 1, backlog: 2 } as const

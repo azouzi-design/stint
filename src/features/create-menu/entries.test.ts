@@ -2,17 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { createMenuEntries, createMenuLabel } from './entries'
 
 describe('createMenuEntries', () => {
-  it('lists Stint, Task, Note and Event in that order with S, T, N, E bindings', () => {
+  it('lists Stint, Task, Note, Event and Reminder in that order with S, T, N, E, R bindings', () => {
     expect(createMenuEntries(false).map(({ label, binding }) => [label, binding])).toEqual([
       ['create Stint', 'createMenu.stint'],
       ['create Task', 'createMenu.task'],
       ['create Note', 'createMenu.note'],
       ['create Event', 'createMenu.event'],
+      ['create Reminder', 'createMenu.reminder'],
     ])
   })
 
   it('leaves the Stint row out while a Stint is live', () => {
-    expect(createMenuEntries(true).map((entry) => entry.type)).toEqual(['task', 'note', 'event'])
+    expect(createMenuEntries(true).map((entry) => entry.type)).toEqual(['task', 'note', 'event', 'reminder'])
   })
 })
 

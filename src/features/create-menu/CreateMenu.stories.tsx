@@ -38,13 +38,13 @@ type Story = StoryObj<typeof meta>
 const menu = () => within(document.body).findByRole('menu', { name: 'Create on Wednesday 16 December at 11:15' })
 const rows = () => within(document.body).getAllByRole('menuitem')
 
-/** AC-1, AC-7: four rows in order with S, T, N, E, the first focused, arrows move, a letter picks. */
+/** AC-1, AC-7: five rows in order with S, T, N, E, R, the first focused, arrows move, a letter picks. */
 export const AllRows: Story = {
   play: async ({ args, userEvent }) => {
     const shown = await menu()
     await waitFor(() => expect(shown).toBeVisible())
-    await expect(rows().map((row) => row.textContent)).toEqual(['create StintS', 'create TaskT', 'create NoteN', 'create EventE'])
-    await expect(rows().map((row) => row.getAttribute('aria-keyshortcuts'))).toEqual(['S', 'T', 'N', 'E'])
+    await expect(rows().map((row) => row.textContent)).toEqual(['create StintS', 'create TaskT', 'create NoteN', 'create EventE', 'create ReminderR'])
+    await expect(rows().map((row) => row.getAttribute('aria-keyshortcuts'))).toEqual(['S', 'T', 'N', 'E', 'R'])
     await waitFor(() => expect(rows()[0]).toHaveFocus())
     // Every label shows in full: nothing is cut off with an ellipsis.
     const clipped = rows().filter((row) => {
@@ -70,7 +70,7 @@ export const WithRunningStint: Story = {
   loaders: [bootScenario(runningStint)],
   play: async ({ args, userEvent }) => {
     await menu()
-    await expect(rows().map((row) => row.textContent)).toEqual(['create TaskT', 'create NoteN', 'create EventE'])
+    await expect(rows().map((row) => row.textContent)).toEqual(['create TaskT', 'create NoteN', 'create EventE', 'create ReminderR'])
     await waitFor(() => expect(rows()[0]).toHaveFocus())
     await userEvent.keyboard('s')
     await expect(args.onCreated).not.toHaveBeenCalled()
@@ -83,7 +83,7 @@ export const WithPausedStint: Story = {
   loaders: [bootScenario(pausedStint)],
   play: async () => {
     await menu()
-    await expect(rows()).toHaveLength(3)
+    await expect(rows()).toHaveLength(4)
     await expect(within(document.body).queryByRole('menuitem', { name: /create Stint/ })).toBeNull()
   },
 }

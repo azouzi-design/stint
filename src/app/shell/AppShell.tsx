@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@/ui/LiveAnnouncer'
 import type { ReactNode } from 'react'
 import { MAIN_ID } from './ids'
 
@@ -28,6 +29,7 @@ export function AppShell({ calendar, sidePanel, bottomBar, overlay }: AppShellPr
       </div>
       {bottomBar}
       {overlay}
+      <LiveAnnouncer />
     </div>
   )
 }

@@ -4,8 +4,8 @@ import { bindingFor, type BindingId, type ScopeId } from './bindings'
 import { IS_APPLE } from './platform'
 import { addHandler, addScope, removeHandler, removeScope, useRegistry } from './registry'
 
-/** Runs `run` when the binding's keys are pressed, while mounted and `enabled`. One live handler per id. */
-export function useShortcut(id: BindingId, run: () => void, enabled = true): void {
+/** Runs `run` when the binding's keys are pressed, while mounted and `enabled`. One live handler per id. A handler may return `false` to decline the key, which then goes on to the page. */
+export function useShortcut(id: BindingId, run: () => void | false, enabled = true): void {
   const ref = useRef(run)
   useEffect(() => {
     ref.current = run

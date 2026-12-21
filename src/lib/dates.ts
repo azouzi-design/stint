@@ -75,6 +75,15 @@ export function formatMinutes(minutes: Minutes): string {
   return `${String(hours).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
 }
 
+/** A length as the popup writes it: `45m`, `1h`, `1.5h`, `1h10m`. */
+export function formatLength(minutes: Minutes): string {
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (rest === 0) return `${hours}h`
+  return rest === 30 ? `${hours}.5h` : `${hours}h${rest}m`
+}
+
 /** Milliseconds from a moment to the next local midnight (follows clock changes). */
 export function msUntilMidnight(now: Date): number {
   return startOfDay(addDays(now, 1)).getTime() - now.getTime()

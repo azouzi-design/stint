@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { focusedMinutes, liveEndMin } from './stint'
-import { clock } from './test-helpers'
-import type { StintItem } from './types'
+import { richText } from '@/lib/rich-text'
+import { applyStintPatch, buildStintTask, focusedMinutes, liveEndMin, selectStintTaskCounts } from './stint'
+import { clock, deepFreeze, task } from './test-helpers'
+import type { StintItem, TaskItem } from './types'
 
 const NOW = new Date('2026-12-13T10:00:00.000Z')
 const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString()
@@ -68,5 +69,76 @@ describe('liveEndMin', () => {
 
   it('uses the end of a finished Stint', () => {
     expect(liveEndMin(stint({ status: 'finished', endMin: 650, focusedMin: 40 }), null, NOW)).toBe(650)
+  })
+})
+
+const inStint = (id: string, stintId: string, done: boolean, order = 1000): TaskItem => ({
+  type: 'task',
+  id,
+  order,
+  projectId: null,
+  placement: { kind: 'stint', stintId },
+  text: id,
+  done,
+  startMin: null,
+})
+
+describe('selectStintTaskCounts', () => {
+  it('counts done and total per Stint and ignores every other item', () => {
+    const counts = selectStintTaskCounts(
+      deepFreeze([inStint('a', 's1', true), inStint('b', 's1', false), inStint('c', 's2', true), task('d', '2026-12-13'), stint({})]),
+    )
+    expect([...counts]).toEqual([
+      ['s1', { done: 1, total: 2 }],
+      ['s2', { done: 1, total: 1 }],
+    ])
+  })
+})
+
+describe('applyStintPatch', () => {
+  const finished = deepFreeze(stint({ status: 'finished', endMin: 650, title: 'Brief', notes: richText('a') }))
+
+  it('keeps the title as typed and saves an empty one as null', () => {
+    expect(applyStintPatch(finished, { title: 'Brief ' }).title).toBe('Brief ')
+    expect(applyStintPatch(finished, { title: '' }).title).toBeNull()
+  })
+
+  it('saves notes with no text as null', () => {
+    expect(applyStintPatch(finished, { notes: richText('') }).notes).toBeNull()
+  })
+
+  it('changes the project', () => {
+    expect(applyStintPatch(finished, { projectId: 'p1' }).projectId).toBe('p1')
+  })
+
+  it('returns the same object when nothing changes', () => {
+    expect(applyStintPatch(finished, { title: 'Brief' })).toBe(finished)
+    expect(applyStintPatch(stint({ title: null }), { title: '' }).title).toBeNull()
+  })
+})
+
+describe('buildStintTask', () => {
+  const owner = deepFreeze(stint({ projectId: 'p1' }))
+
+  it('builds an open task with trimmed text in the Stint and its project', () => {
+    expect(buildStintTask(owner, [], '  Ship it  ', 't1')).toEqual({
+      type: 'task',
+      id: 't1',
+      order: 1000,
+      projectId: 'p1',
+      placement: { kind: 'stint', stintId: 's1' },
+      text: 'Ship it',
+      done: false,
+      startMin: null,
+    })
+  })
+
+  it('goes after the highest order', () => {
+    const existing = [inStint('a', 's1', false, 3000), inStint('b', 's1', false, 2000)]
+    expect(buildStintTask(owner, existing, 'x', 't1')?.order).toBe(4000)
+  })
+
+  it('gives nothing for blank text', () => {
+    expect(buildStintTask(owner, [], '   ', 't1')).toBeUndefined()
   })
 })
