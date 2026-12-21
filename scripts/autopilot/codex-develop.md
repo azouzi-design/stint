@@ -18,7 +18,7 @@ The feature is named at the end of this prompt. Build exactly one milestone in t
 
 ## 3. Build the milestone
 
-- Pick the **first unticked** sub box under the feature's `Build it` box. Build only that one. Done work is ticked, never redo it.
+- Pick the **first unticked** sub box under the feature's `Build it` box. Build only that one. Done work is ticked, never redo it. If the box has no sub boxes, the whole `Build it` box is one milestone. If every sub box is already ticked but `Build it` is not, build nothing: tick `Build it`, write `verify.md` (step 4) and report `OK`.
 - If the spec has a `## Codex brief`, follow its order, files and criteria for this milestone. Otherwise use the spec's `## Build plan` tasks for it. Every task you build is tagged with an `AC-N` it satisfies.
 - Build to the project rules in `AGENTS.md` (functional style, immutable data, strict types, named exports, accessibility, the design system). Remove code your change makes obsolete, and check nothing still references it.
 - Write the stories the milestone names (`.claude/skills/write-stories/SKILL.md`). Do not write the full unit test suite: the `/test` step does that. A quick unit test to check a rule while you work is fine.

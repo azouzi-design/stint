@@ -106,9 +106,19 @@ slug() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/&/ /g; s/[^a-
 spec_open() { section "$1" | grep -qE '^- \[ \] .*\(spec\)'; }
 has_spec() { section "$1" | grep -qE 'specs/[0-9]{4}-'; }
 # A spec is owed when its box is open, or when the feature links to none at all. Codex builds only from a spec.
-needs_spec() { spec_open "$1" || ! has_spec "$1"; }
+# With Codex, a feature that links no spec and is not built yet needs one too; Claude's /develop can build without.
+needs_spec() { spec_open "$1" || { [ "$BUILD_AGENT" = codex ] && ! has_spec "$1" && ! build_ticked "$1"; }; }
 build_ticked() { section "$1" | grep -qE '^- \[x\] Build it'; }
 ticked_count() { section "$1" | grep -cE '^ *- \[x\]'; }
+# "total open" of the milestone sub boxes under the Build it box.
+milestone_counts() { section "$1" | awk '/^- \[[ x]\] Build it/ { on = 1; next } on && /^- \[/ { exit } on && /^ +- \[[ x]\]/ { t++ } on && /^ +- \[ \]/ { o++ } END { print t + 0, o + 0 }'; }
+# Built when the Build it box is ticked, or when it has milestones and every one of them is ticked.
+build_complete() { # n
+  local t o
+  build_ticked "$1" && return 0
+  read -r t o <<<"$(milestone_counts "$1")"
+  [ "$t" -gt 0 ] && [ "$o" -eq 0 ]
+}
 
 # Branch name: the spec folder's slug when the spec exists (feat/create-menu-grid), else the feature name's.
 feature_branch() {
@@ -195,6 +205,11 @@ reason() { printf '%s' "$STATUS" | sed -E 's/^AUTOPILOT: [A-Z_]+ ?//'; }
 
 # --- Codex sessions ----------------------------------------------------------------
 
+# The last line that starts with a prefix, ignoring the markdown a model sometimes wraps it in (**bold**, `code`, a bullet).
+tagged_line() { # prefix text
+  printf '%s\n' "$2" | sed -E 's/^[[:space:]*`>-]+//; s/[[:space:]*`]+$//' | grep -E "^$1" | tail -1
+}
+
 CODEX_USAGE=$STATE_DIR/codex-usage.tsv   # one line per Codex session: label, model, effort, input, cached, output tokens
 
 # Total token counts of one session's JSON events (a session can have several turns): "input cached output".
@@ -209,21 +224,33 @@ codex_limited() { # log
     | grep -qiE 'usage limit|rate limit|limit reached|too many requests|try again|quota'
 }
 
-# Codex sometimes goes quiet for good after a command finishes. Wait for the session, and if it writes nothing for
-# CODEX_IDLE seconds, stop it: no status line then sends run_codex down its normal retry path.
+# Codex sometimes goes quiet for good after a command finishes. Each session runs in its own process group, so that
+# stopping it also stops whatever it started. If it writes nothing for CODEX_IDLE seconds it is stopped, and with no
+# status line run_codex takes its normal retry path.
+CODEX_PID=""
+alive() { local st; st=$(ps -o stat= -p "$1" 2>/dev/null); [ -n "$st" ] && [ "${st#Z}" = "$st" ]; }
+stop_codex() { # pid: ask the group to stop, wait up to 30 seconds, then insist
+  local pid=$1 i
+  kill -TERM -- "-$pid" 2>/dev/null
+  for i in 1 2 3 4 5 6; do alive "$pid" || break; sleep 5; done
+  kill -KILL -- "-$pid" 2>/dev/null
+}
+trap '[ -n "$CODEX_PID" ] && stop_codex "$CODEX_PID"; exit 130' INT TERM
 watch_codex() { # pid
   local pid=$1 idle=0 size=-1 now
-  while kill -0 "$pid" 2>/dev/null; do
-    sleep 15
+  CODEX_PID=$pid
+  while alive "$pid"; do
+    sleep 5
     now=$(stat -f %z "$log" 2>/dev/null || echo 0)
-    if [ "$now" = "$size" ]; then idle=$((idle + 15)); else idle=0; size=$now; fi
+    if [ "$now" = "$size" ]; then idle=$((idle + 5)); else idle=0; size=$now; fi
     if [ "$idle" -ge "$CODEX_IDLE" ]; then
       say "  no output for $((CODEX_IDLE / 60)) minutes, stopping the codex session"
-      pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null
+      stop_codex "$pid"
       break
     fi
   done
   wait "$pid" 2>/dev/null
+  CODEX_PID=""
 }
 
 COMMIT_MSG=""
@@ -236,7 +263,7 @@ run_codex() { # label model effort prompt
   while :; do
     say "→ $label on codex $model ($effort effort)"
     rm -f "$last"
-    codex exec --ephemeral -m "$model" -c "model_reasoning_effort=\"$effort\"" -c 'approval_policy="never"' \
+    perl -e 'setpgrp(0, 0); exec @ARGV' codex exec --ephemeral -m "$model" -c "model_reasoning_effort=\"$effort\"" -c 'approval_policy="never"' \
       -s workspace-write --json -o "$last" - <<<"$prompt" >"$log" 2>"$log.err" &
     watch_codex $!
     toks=$(codex_tokens "$log")
@@ -245,8 +272,8 @@ run_codex() { # label model effort prompt
     set -- $toks
     say "  tokens: ${1:-0} in (${2:-0} cached), ${3:-0} out"
     result=$(cat "$last" 2>/dev/null)
-    STATUS=$(printf '%s\n' "$result" | grep -E '^AUTOPILOT: ' | tail -1)
-    COMMIT_MSG=$(printf '%s\n' "$result" | grep -E '^COMMIT: ' | tail -1 | sed 's/^COMMIT: //')
+    STATUS=$(tagged_line 'AUTOPILOT: ' "$result")
+    COMMIT_MSG=$(tagged_line 'COMMIT: ' "$result" | sed 's/^COMMIT: //')
     [ -n "$STATUS" ] && { say "  $STATUS"; return 0; }
 
     if codex_limited "$log"; then
@@ -268,6 +295,28 @@ run_codex() { # label model effort prompt
     say "  $STATUS"
     return 0
   done
+}
+
+# Codex has no network, so it asks for a package by name (AUTOPILOT: NEEDS_INSTALL [-D] name...) and the script installs it here.
+# Only a well formed name that some spec already names is installed: a typo or an invented package never gets in.
+install_packages() { # args
+  local arg base flags="" pkgs=""
+  for arg in $1; do
+    case $arg in
+      -D|--save-dev) flags="$flags $arg" ;;
+      *)
+        printf '%s' "$arg" | grep -qE '^(@[a-z0-9._-]+/)?[a-z0-9][a-z0-9._-]*(@[0-9A-Za-z.^~*-]+)?$' \
+          || { say "  refusing to install '$arg': not a plain package name"; return 1; }
+        base=$(printf '%s' "$arg" | sed -E 's/^(@?[^@]+)@.*$/\1/')
+        grep -rqF -- "$base" docs/specs \
+          || { say "  refusing to install '$base': no spec names it"; return 1; }
+        pkgs="$pkgs $arg" ;;
+    esac
+  done
+  [ -n "$pkgs" ] || return 1
+  say "  installing for codex:$flags$pkgs"
+  # shellcheck disable=SC2086
+  npm install $flags $pkgs >>"$LOG_DIR/install.log" 2>&1 || { say "  npm install failed (see $LOG_DIR/install.log)"; return 1; }
 }
 
 # One build step, by whoever builds (BUILD_AGENT). The tier picks the Codex model:
@@ -297,7 +346,7 @@ Feature $n: $task"
 
 if [ "$SMOKE" = 1 ]; then
   say "Smoke test: one tiny Codex session on $CODEX_BUILD_MODEL"
-  run_codex smoke "$CODEX_BUILD_MODEL" low "Reply with exactly one line and nothing else: AUTOPILOT: OK"
+  run_codex smoke "$CODEX_BUILD_MODEL" low "${SMOKE_PROMPT:-Reply with exactly one line and nothing else: AUTOPILOT: OK}"
   [ "$STATUS" = "AUTOPILOT: OK" ] && say "Smoke test passed (tokens are in $CODEX_USAGE)" || say "Smoke test FAILED: $STATUS"
   exit 0
 fi
@@ -338,8 +387,17 @@ develop() { # n name
         is_done "$n" architect && stop "feature $n ($name): /develop still wants a decision after /architect ran: $(reason)"
         architect "$n" "$name"
         continue ;;
+      "AUTOPILOT: NEEDS_INSTALL"*)
+        install_packages "$(reason)" || stop "feature $n ($name): codex asked for packages that could not be installed: $(reason)"
+        commit_leftovers "$(feature_title "$n"): install the packages the spec names"
+        continue ;;
     esac
-    build_ticked "$n" && { mark_done "$n" develop; return 0; }
+    if build_complete "$n"; then
+      # Every milestone is ticked: close the Build it box ourselves if the session left it open.
+      build_ticked "$n" || sed -i '' "/^### $n\\. /,/^### /s/^- \\[ \\] Build it/- [x] Build it/" "$SCOPE"
+      commit_leftovers "$(feature_title "$n"): the build is complete"
+      mark_done "$n" develop; return 0
+    fi
     if [ "$(ticked_count "$n")" -gt "$before" ]; then stalls=0; else stalls=$((stalls + 1)); fi
     [ "$stalls" -ge 2 ] && stop "feature $n ($name): /develop made no progress in two sessions in a row: $(reason)"
     say "  not finished yet, resuming /develop"
@@ -369,6 +427,12 @@ check() { # n name verify|review
         pass=$((pass + 1))
         local fix="Fix what the last \`/check $kind\` for $name reported (its newest report is under docs/specs or docs/reviews): $(reason)"
         build_run "$n-$kind-fix-$pass" escalate fix "$n" "$fix" "/debug $fix" "$chrome"
+        case $STATUS in
+          "AUTOPILOT: NEEDS_ARCHITECT"*|"AUTOPILOT: NEEDS_INSTALL"*)
+            note "$n" "$kind" "the fix for what $kind found needs a decision or a package: $(reason)"
+            commit_leftovers "$(feature_title "$n"): fixes from $kind"
+            break ;;
+        esac
         commit_leftovers "$(feature_title "$n"): fixes from $kind"
         prompt="/check $kind $name (a recheck after a fix: look again only at the items the newest $kind report marks failing or must fix, and keep everything else that report already passed)" ;;
       *)
@@ -415,6 +479,11 @@ gate() { # n name
     local tier=gate; [ "$pass" -ge 2 ] && tier=escalate
     local fix="\`npm run lint && npm run build && npm test\` fails on this branch. The output is in $log. Make all three pass without weakening or skipping tests."
     build_run "$n-gate-fix-$pass" "$tier" fix "$n" "$fix" "/debug $fix"
+    case $STATUS in
+      "AUTOPILOT: NEEDS_ARCHITECT"*|"AUTOPILOT: NEEDS_INSTALL"*)
+        commit_leftovers "$(feature_title "$n"): lint, build and tests, partial fix"
+        stop "feature $n ($name): the fix for lint, build or tests needs a decision or a package: $(reason)" ;;
+    esac
     commit_leftovers "$(feature_title "$n"): lint, build and tests pass again"
   done
 }
@@ -430,7 +499,7 @@ for n in $(seq "$FROM" "$TO"); do
   branch=$(feature_branch "$n")
 
   if [ "$DRY_RUN" = 1 ]; then
-    arch="no (spec already captured)"; needs_spec "$n" && arch="yes, on $ARCH_MODEL"
+    arch="no (spec already captured)"; needs_spec "$n" && arch="yes, on $ARCH_MODEL"; is_done "$n" architect && arch="no (already done on an earlier run)"
     echo "$n  $name ($status)"
     if [ "$BUILD_AGENT" = codex ]; then
       echo "    branch $branch · architect: $arch · develop + fixes on codex $CODEX_BUILD_MODEL ($CODEX_BUILD_EFFORT), retries on $CODEX_ESCALATE_MODEL"
