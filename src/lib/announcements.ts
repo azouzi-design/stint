@@ -19,3 +19,5 @@ export function pastedMessage(date: DateKey, startMin: Minutes | null): string {
 export const CUT_MESSAGE = 'Cut'
 export const CLEARED_MESSAGE = 'Cleared'
 export const COPIED_MESSAGE = 'Copied'
+
+export const NO_CHANGE_MESSAGE = 'No change'

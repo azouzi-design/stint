@@ -85,7 +85,31 @@ export function useDragController(options: DragControllerOptions): DragView {
       return result.outcome
     }
 
-    const finish = (outcome: DragOutcome | undefined) => {
+    /** Swallows the click that ends a drag; the click comes in the same task as the pointerup. */
+    const swallowClick = () => {
+      const swallow = (event: Event) => {
+        event.stopPropagation()
+        event.preventDefault()
+      }
+      window.addEventListener('click', swallow, true)
+      setTimeout(() => window.removeEventListener('click', swallow, true), 0)
+    }
+
+    /** After an Escape cancel the button is still down: swallow the click of the release, whenever it comes. */
+    const swallowRelease = () => {
+      const undo = () => {
+        window.removeEventListener('pointerup', onRelease, true)
+        window.removeEventListener('pointerdown', undo, true)
+      }
+      const onRelease = () => {
+        undo()
+        swallowClick()
+      }
+      window.addEventListener('pointerup', onRelease, true)
+      window.addEventListener('pointerdown', undo, true)
+    }
+
+    const finish = (outcome: DragOutcome | undefined, buttonDown = false) => {
       teardown.splice(0).forEach((undo) => undo())
       cancelAnimationFrame(frame)
       document.body.style.userSelect = ''
@@ -96,12 +120,8 @@ export function useDragController(options: DragControllerOptions): DragView {
       setView(IDLE_VIEW)
       if (outcome === undefined || outcome.kind === 'click') return
       if (wasDragging) {
-        const swallow = (event: Event) => {
-          event.stopPropagation()
-          event.preventDefault()
-        }
-        window.addEventListener('click', swallow, true)
-        setTimeout(() => window.removeEventListener('click', swallow, true), 0)
+        if (buttonDown) swallowRelease()
+        else swallowClick()
       }
       latest.current.onFinish(outcome)
     }
@@ -188,7 +208,7 @@ export function useDragController(options: DragControllerOptions): DragView {
         if (key.key !== 'Escape' || state.kind === 'idle') return
         key.preventDefault()
         key.stopPropagation()
-        onCancel()
+        finish(apply({ kind: 'cancel' }), true)
       }
       window.addEventListener('pointermove', onMove)
       window.addEventListener('pointerup', onUp, true)

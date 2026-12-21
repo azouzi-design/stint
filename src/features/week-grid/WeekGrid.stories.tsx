@@ -281,7 +281,7 @@ export const DragMovesAnEvent: Story = {
 /** Spec 0015 AC-3: Escape during a drag puts the item back. */
 export const DragEscapeRestores: Story = {
   loaders: [bootScenario(busyDay)],
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ args, canvas, userEvent }) => {
     const item = await canvas.findByRole('button', { name: /^Event, Planning check in/ })
     await centerItem(item)
     const start = item.dataset.start
@@ -297,6 +297,10 @@ export const DragEscapeRestores: Story = {
     await userEvent.pointer({ keys: '[/MouseLeft]', target: item })
     await waitFor(() => expect(document.querySelector('[data-dragging]')).toBeNull())
     await expect(planning()).toHaveAttribute('data-start', start ?? '')
+    // The click that ends the cancelled drag opens nothing: no popup, no create menu.
+    await expect(args.onOpenItem).not.toHaveBeenCalled()
+    await expect(args.onEmptyClick).not.toHaveBeenCalled()
+    await expect(document.querySelector('[role="dialog"], [role="menu"]')).toBeNull()
   },
 }
 
