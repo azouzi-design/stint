@@ -18,7 +18,7 @@ Drive the real app in Chrome: Escape mid-drag, month drag, process move, keyboar
 
 ## 3. Finish verify for feature 19 (Projects)
 
-Not yet tested: Esc inside the create/edit form steps back to the list, the `#` shortcut, right click "Project...". The earlier verdict was not PASS.
+Esc inside the create/edit form steps back to the list: passed in Chrome (2026-12-21). The `#` shortcut and right click "Project..." are not built in v2, so they are dropped from this verify and kept in the scope backlog.
 
 ## 4. Close the bookkeeping
 

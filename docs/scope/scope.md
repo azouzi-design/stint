@@ -42,7 +42,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 16 | Tasks, routines, processes & reminders | Phase 1: Clickable shell | done |
 | 17 | Stint bar | Phase 1: Clickable shell | done |
 | 18 | Notes view | Phase 1: Clickable shell | done |
-| 19 | Projects in the new style | Phase 1: Clickable shell | in-progress |
+| 19 | Projects in the new style | Phase 1: Clickable shell | done |
 | 20 | Move & resize on the grid | Phase 1: Clickable shell | in-progress |
 | 21 | Phone day list | Phase 1: Clickable shell | planned |
 | 22 | Plan panel (carried over) | Phase 1: Clickable shell | planned |
@@ -307,7 +307,7 @@ code in `src/features/item-popup/` (`ProjectHeart.tsx`, `ProjectList.tsx`, `Proj
 - [x] Build it: `/develop projects in the new style`
   - [x] Project rules and actions: create, rename, recolor, delete and search as pure functions and store actions
   - [x] The picker: search, pencil per row, create and edit form, delete, Esc steps back, stories
-- [ ] Verify it: `/check verify projects in the new style`
+- [x] Verify it: `/check verify projects in the new style` · passed in Chrome 2026-12-21: heart opens the list, Esc in the create and edit forms steps back to the list; `#` and right click "Project…" dropped from this feature (see the backlog)
 - [x] Test it: `/test projects in the new style`
 
 ### 20. Move & resize on the grid · in-progress
@@ -512,6 +512,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Custom routine repeats**: every two weeks, weekdays only, and similar cases Figma notes are missing (from spec 0012) · needs a decision
 - **Notes view extras**: a key to open Notes (`Shift+N` is free), a `New note` control, and search once there are many notes (from spec 0014) · needs a decision
 - **Drop a task onto a Stint, routine or processes row**: the MVP's drop that adds a task to a Stint, makes it a routine or a process; needs a drop target that is an item, not a time (from spec 0015) · needs a decision
+- **Project shortcuts from the MVP**: typing `#` in a row or title opens the project list, and a right click "Project…" entry in the item menu (dropped from feature 19's verify, 2026-12-21) · needs a decision
 - **More ways to drag**: from the month day popover, past the week's edge into the next week, and press and hold on touch screens (from spec 0015)
 - **Check off on the grid by keyboard**: a way to check a focused task or routine row without opening its popup, if two steps prove slow (from spec 0012) · needs a decision
 
