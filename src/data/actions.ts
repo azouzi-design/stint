@@ -18,7 +18,7 @@ import {
 import { applyClear, applyCopy, applyCut, applyPaste } from './clipboard'
 import { applyMove, applyResize, type DayRef, type MoveError, type MoveTarget, type PasteTarget, type Result } from './move'
 import { useSessionStore } from './session-store'
-import { selectStintTasks } from './selectors'
+import { selectStintTasks, startMinOf } from './selectors'
 import {
   applyStintPatch,
   buildLiveStint,
@@ -309,6 +309,14 @@ export function resizeItem(ref: DayRef, endMin: Minutes): { readonly ok: true; r
   if (!result.ok) return result
   if (result.value.items !== items) useDataStore.setState({ items: result.value.items, rules: result.value.rules })
   return { ok: true, value: ref }
+}
+
+/** The start and end the store holds for an item right now (null where it has none); undefined when it is gone. */
+export function storedTimes(id: string): { readonly startMin: Minutes | null; readonly endMin: Minutes | null } | undefined {
+  const { items } = useDataStore.getState()
+  const item = findEventSeries(items, id) ?? items.find((candidate) => candidate.id === id)
+  if (item === undefined) return undefined
+  return { startMin: startMinOf(item), endMin: 'endMin' in item ? item.endMin : null }
 }
 
 const NOT_FOUND = { ok: false, error: 'not-found' } as const

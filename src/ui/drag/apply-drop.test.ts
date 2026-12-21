@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { loadFixture } from '@/data'
+import { loadFixture, type EventItem } from '@/data'
 // The test seeds and reads the store directly, like the tests inside src/data do.
 // eslint-disable-next-line no-restricted-imports
 import { useDataStore } from '@/data/data-store'
@@ -68,5 +68,40 @@ describe('applyDrop (AC-16)', () => {
       applyDrop({ kind: 'resize', ref, endMin: 700 }, false),
     ).toBeUndefined()
     expect(said()).toBe('That item is gone')
+  })
+})
+
+describe('applyDrop says what happened (AC-16)', () => {
+  const plain = () => {
+    const event = useDataStore
+      .getState()
+      .items.find((item): item is EventItem => item.type === 'event' && item.repeat == null)
+    if (event === undefined || event.placement.kind !== 'day') throw new Error('fixture has no plain event')
+    return { event, date: event.placement.date, ref: { date: event.placement.date, id: event.id } }
+  }
+
+  it('speaks the clamped end, not the requested one, at the end of the day', () => {
+    const { ref } = plain()
+    applyDrop({ kind: 'resize', ref, endMin: 5000 }, false)
+    expect(said()).toBe('Ends at 24:00')
+  })
+
+  it('says No change for a resize that stays where it is', () => {
+    const { event, ref } = plain()
+    applyDrop({ kind: 'resize', ref, endMin: event.endMin }, false)
+    expect(said()).toBe('No change')
+  })
+
+  it('says No change for a drop on the same slot', () => {
+    const { event, date, ref } = plain()
+    applyDrop({ kind: 'move', ref, target: { date, startMin: event.startMin } }, false)
+    expect(said()).toBe('No change')
+  })
+
+  it('speaks the clamped start for a move past midnight', () => {
+    const { date, ref } = plain()
+    applyDrop({ kind: 'move', ref, target: { date, startMin: 5000 } }, false)
+    expect(said()).toMatch(/, 23:\d\d$|, 2[0-3]:\d\d$/)
+    expect(said()).not.toMatch(/, 24:/)
   })
 })

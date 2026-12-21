@@ -11,6 +11,7 @@ export {
   deleteProject,
   extendStint,
   findEvent,
+  storedTimes,
   findPopupItem,
   findStint,
   finishTimeUp,
