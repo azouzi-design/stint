@@ -6,9 +6,9 @@ Branch `release/phase-1` = tip of the stacked feature branches (features 14 to 2
 
 Source: `docs/reviews/2026-12-17-feat-move-resize-grid.md`. Check first which are already fixed (commit `161d0c6` added tests for the spoken result).
 
-- [ ] Escape cancel, then release: no popup or create menu may open. `src/lib/use-drag-controller.ts:98-105`. Add the dialog/create-menu check to the `DragEscapeRestores` story.
-- [ ] `Shift+F10` then Paste: the item keeps its own time. `src/features/item-menu/ItemContextMenu.tsx:136-142`, `read-input.ts`. Add a story.
-- [ ] Announcements say what happened, not what was asked (clamps, snaps, same-slot drops say nothing or "No change"). `src/ui/drag/apply-drop.ts`, `WeekGrid.tsx`, `ItemContextMenu.tsx`. Add a unit test at a clamp.
+- [x] Escape cancel, then release: no popup or create menu may open. `src/lib/use-drag-controller.ts:98-105`. Add the dialog/create-menu check to the `DragEscapeRestores` story.
+- [x] `Shift+F10` then Paste: the item keeps its own time. `src/features/item-menu/ItemContextMenu.tsx:136-142`, `read-input.ts`. Add a story.
+- [x] Announcements say what happened, not what was asked (clamps, snaps, same-slot drops say nothing or "No change"). `src/ui/drag/apply-drop.ts`, `WeekGrid.tsx`, `ItemContextMenu.tsx`. Add a unit test at a clamp.
 
 Minor ones worth taking in the same pass: refused Cut/Clear message and focus loss, Paste offered on a live Stint, focus after Cut/Clear from the menu.
 
