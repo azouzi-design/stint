@@ -43,7 +43,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 17 | Stint bar | Phase 1: Clickable shell | done |
 | 18 | Notes view | Phase 1: Clickable shell | done |
 | 19 | Projects in the new style | Phase 1: Clickable shell | done |
-| 20 | Move & resize on the grid | Phase 1: Clickable shell | in-progress |
+| 20 | Move & resize on the grid | Phase 1: Clickable shell | done |
 | 21 | Phone day list | Phase 1: Clickable shell | planned |
 | 22 | Plan panel (carried over) | Phase 1: Clickable shell | planned |
 | 23 | Stats panel (carried over) | Phase 1: Clickable shell | planned |
@@ -322,7 +322,7 @@ code in `src/features/week-grid/`, `src/features/month-view/`, `src/features/ite
   - [x] Resize from the bottom edge, and drag between month cards (AC-8, AC-9)
   - [x] Copy, cut, paste and clear, with the right click menu (AC-10 to AC-14)
   - [x] Keys, keyboard moves and spoken announcements (AC-15, AC-16)
-- [ ] Verify it: `/check verify move & resize on the grid`
+- [x] Verify it: `/check verify move & resize on the grid` · all steps passed in Chrome 2026-12-21
 - [x] Test it: `/test move & resize on the grid`
 
 ### 21. Phone day list

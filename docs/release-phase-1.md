@@ -22,7 +22,7 @@ Esc inside the create/edit form steps back to the list: passed in Chrome (2026-1
 
 ## 4. Close the bookkeeping
 
-- [ ] Scope rows 19 and 20 to `done` once verify passes; tick their Verify boxes.
+- [x] Scope rows 19 and 20 to `done` once verify passes; tick their Verify boxes.
 - [ ] Empty `.autopilot/needs-you.md` (it only exists in the original checkout).
 - [ ] `npm run lint && npm run build && npm test` pass; `npm run proto:typecheck && npm run proto:build` pass.
 
