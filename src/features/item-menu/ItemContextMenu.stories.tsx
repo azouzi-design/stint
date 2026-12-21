@@ -108,3 +108,24 @@ export const AnnouncesMoves: Story = {
     await waitFor(() => expect(document.querySelector('[data-announcer]')?.textContent).toMatch(/^Moved to \w+ \d+ December, \d\d:\d\d/))
   },
 }
+
+/** Spec 0015 AC-13 (review): a menu opened with Shift+F10 on a focused day pastes the item at its own time. */
+export const ShiftF10PasteKeepsItsTime: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const item = await canvas.findByRole('button', { name: /^Event, Planning check in/ })
+    const start = item.dataset.start
+    item.focus()
+    await userEvent.keyboard(`{${mod}>}c{/${mod}}`)
+    const column = canvas.getByRole('group', { name: 'Friday 18 December' })
+    column.focus()
+    const before = count('Event, Planning check in')
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    const menu = await screen.findByRole('menu')
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /^Paste/ }))
+    await waitFor(() => expect(count('Event, Planning check in')).toBe(before + 1))
+    const pasted = Array.from(document.querySelectorAll<HTMLElement>('[data-item][aria-label^="Event, Planning check in"]')).find(
+      (el) => el.closest<HTMLElement>('[data-column]')?.dataset.column === '2026-12-18',
+    )
+    await expect(pasted).toHaveAttribute('data-start', start ?? '')
+  },
+}

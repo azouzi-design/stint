@@ -83,7 +83,7 @@ export function applyCut(data: ItemsState, ref: DayRef): Result<ItemsState & { r
   const item = lookupItem(data, ref)
   if (item === undefined || item.type === 'goal') return { ok: false, error: 'not-found' }
   if (item.type === 'stint' && item.status !== 'finished') return { ok: false, error: 'live-stint' }
-  if (item.type === 'process') return { ok: false, error: 'not-found' }
+  if (item.type === 'process') return { ok: false, error: 'not-cuttable' }
   const clipboard = snapshotOf(data, ref, null)
   if (clipboard === undefined) return { ok: false, error: 'not-found' }
   return { ok: true, value: { ...removed(data, ref, item), clipboard: { ...clipboard, mode: 'cut' } } }
@@ -208,6 +208,6 @@ export function applyPaste(
 export function itemMenuState(item: Item | undefined, clipboard: Clipboard | null): ItemMenuState {
   const paste = clipboard !== null
   if (item === undefined || item.type === 'goal') return { copy: false, cut: false, paste, clear: false }
-  if (item.type === 'stint' && item.status !== 'finished') return { copy: true, cut: false, paste, clear: false }
+  if (item.type === 'stint' && item.status !== 'finished') return { copy: true, cut: false, paste: false, clear: false }
   return { copy: true, cut: item.type !== 'process', paste, clear: true }
 }

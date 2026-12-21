@@ -7,7 +7,7 @@ import {
   itemMenuState,
   moveErrorMessage,
   pasteItem,
-  startMinOf,
+  storedTimes,
   useClipboard,
   useItem,
   type DayRef,
@@ -59,6 +59,10 @@ export function ItemContextMenu({ children, onReveal }: ItemContextMenuProps) {
   const item = useItem(target?.ref?.id ?? '')
   const scope = useRef<HTMLDivElement>(null)
   const returnFocus = useRef(true)
+  /** Set while `item.menu` dispatches its synthetic contextmenu, so the coordinates are not read as a pointer. */
+  const fromKeyboard = useRef(false)
+  /** Where focus goes when the menu closes; set by Cut and Clear, which remove the item. */
+  const focusAfter = useRef<MenuInput | null>(null)
   const state = itemMenuState(target?.ref === undefined ? undefined : item, clipboard)
   const labels = {
     copy: useShortcutLabel('item.copy'),
@@ -79,7 +83,8 @@ export function ItemContextMenu({ children, onReveal }: ItemContextMenuProps) {
 
   const act = useCallback(
     (kind: 'copy' | 'cut' | 'paste' | 'clear', at: Target) => {
-      returnFocus.current = kind === 'copy'
+      returnFocus.current = kind !== 'paste'
+      focusAfter.current = null
       if (kind === 'copy') {
         if (at.ref !== undefined && copyItem(at.ref, new Date())) announce(COPIED_MESSAGE)
         return
@@ -87,22 +92,26 @@ export function ItemContextMenu({ children, onReveal }: ItemContextMenuProps) {
       if (kind === 'paste') {
         const result = pasteItem(at.paste)
         if (!result.ok) return announce(moveErrorMessage(result.error))
-        const own = clipboard === null ? null : startMinOf(clipboard.item)
-        announce(pastedMessage(result.value.date, at.paste.startMin ?? own))
+        announce(pastedMessage(result.value.date, storedTimes(result.value.id)?.startMin ?? null))
         onReveal({ ...result.value, open: false })
         return
       }
       if (at.ref === undefined) return
-      if (kind === 'cut') say(cutItem(at.ref), CUT_MESSAGE)
-      else say(clearItem(at.ref), CLEARED_MESSAGE)
+      const result = kind === 'cut' ? cutItem(at.ref) : clearItem(at.ref)
+      say(result, kind === 'cut' ? CUT_MESSAGE : CLEARED_MESSAGE)
+      // A refused Cut or Clear leaves the item and its focus alone; a done one moves focus to the day.
+      if (!result.ok) return
+      focusAfter.current = { ...at.input, itemId: null }
       focusDay(at.input)
     },
-    [clipboard, focusDay, onReveal],
+    [focusDay, onReveal],
   )
 
   const handleContextMenu = useCallback((event: MouseEvent<HTMLElement>) => {
     const element = event.target instanceof Element ? event.target : null
-    const input = element === null ? undefined : readInput(element, { x: event.clientX, y: event.clientY })
+    const point = fromKeyboard.current ? undefined : { x: event.clientX, y: event.clientY }
+    fromKeyboard.current = false
+    const input = element === null ? undefined : readInput(element, point)
     if (input === undefined) {
       // Nothing here to act on: no menu, and not the browser's either.
       event.preventDefault()
@@ -137,9 +146,11 @@ export function ItemContextMenu({ children, onReveal }: ItemContextMenuProps) {
     const element = document.activeElement
     if (focusedInput() === undefined || !(element instanceof HTMLElement)) return false
     const box = element.getBoundingClientRect()
+    fromKeyboard.current = true
     element.dispatchEvent(
       new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: box.left, clientY: box.bottom }),
     )
+    fromKeyboard.current = false
     return undefined
   })
 
@@ -155,7 +166,7 @@ export function ItemContextMenu({ children, onReveal }: ItemContextMenuProps) {
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           if (!returnFocus.current || target === null || scope.current === null) return
-          anchorElement(scope.current, target.input)?.focus({ preventScroll: true })
+          anchorElement(scope.current, focusAfter.current ?? target.input)?.focus({ preventScroll: true })
         }}
       >
         {target !== null && (

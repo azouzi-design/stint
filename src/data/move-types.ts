@@ -18,7 +18,7 @@ export interface PasteTarget {
   readonly startMin: Minutes | null
 }
 
-export type MoveError = 'not-found' | 'live-stint' | 'process-done' | 'process-past' | 'not-resizable'
+export type MoveError = 'not-found' | 'live-stint' | 'process-done' | 'process-past' | 'not-resizable' | 'not-cuttable'
 
 /** The words announced for a refused move. */
 export function moveErrorMessage(error: MoveError): string {
@@ -33,6 +33,8 @@ export function moveErrorMessage(error: MoveError): string {
       return 'A process cannot move to a past day'
     case 'not-resizable':
       return 'Only events and finished Stints can change length'
+    case 'not-cuttable':
+      return 'A process cannot be cut'
     default: {
       const unreachable: never = error
       return unreachable
