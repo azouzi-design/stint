@@ -130,6 +130,10 @@ feature_branch() {
 # --- progress ----------------------------------------------------------------
 
 is_done() { grep -qx "$1 $2" "$PROGRESS"; }
+# The branch a feature lives on, remembered across runs. The scope file differs from branch to branch, so working the
+# name out again on a resume (from whatever branch happens to be checked out) can point at the wrong, stale one.
+saved_branch() { awk -v n="$1" '$1 == n && $2 == "branch" { b = $3 } END { print b }' "$PROGRESS"; }
+save_branch() { [ "$(saved_branch "$1")" = "$2" ] || echo "$1 branch $2" >> "$PROGRESS"; }
 mark_done() { echo "$1 $2" >> "$PROGRESS"; }
 
 commit_leftovers() { # message [body]: the body defaults to the Claude trailer; Codex commits say who wrote them
@@ -496,7 +500,10 @@ for n in $(seq "$FROM" "$TO"); do
   name=$(feature_name "$n")
   [ -z "$name" ] && { say "· $n not in the scope, skipped"; continue; }
   case $status in done|dropped|existing) say "· $n $name is $status, skipped"; continue ;; esac
-  branch=$(feature_branch "$n")
+  # A feature that went through every step needs nothing from git: never switch branches for it.
+  if is_done "$n" gate; then say "· $n $name finished on an earlier run, skipped"; continue; fi
+  branch=$(saved_branch "$n"); renamable=0
+  if [ -z "$branch" ] || ! git rev-parse --verify -q "$branch" >/dev/null; then branch=$(feature_branch "$n"); renamable=1; fi
 
   if [ "$DRY_RUN" = 1 ]; then
     arch="no (spec already captured)"; needs_spec "$n" && arch="yes, on $ARCH_MODEL"; is_done "$n" architect && arch="no (already done on an earlier run)"
@@ -522,12 +529,13 @@ for n in $(seq "$FROM" "$TO"); do
     fi
   fi
   say "== $n $name on $branch"
+  save_branch "$n" "$branch"
 
   needs_spec "$n" && architect "$n" "$name"
   # The spec can rename the branch (it names the spec folder); follow it so the feature lives on one branch.
   newbranch=$(feature_branch "$n")
-  if [ "$newbranch" != "$branch" ] && ! git rev-parse --verify -q "$newbranch" >/dev/null; then
-    git branch -m "$newbranch" && branch=$newbranch && say "  branch renamed to $branch, after the spec"
+  if [ "$renamable" = 1 ] && [ "$newbranch" != "$branch" ] && ! git rev-parse --verify -q "$newbranch" >/dev/null; then
+    git branch -m "$newbranch" && branch=$newbranch && save_branch "$n" "$branch" && say "  branch renamed to $branch, after the spec"
   fi
 
   develop "$n" "$name"
