@@ -438,7 +438,7 @@ check() { # n name verify|review
             break ;;
         esac
         commit_leftovers "$(feature_title "$n"): fixes from $kind"
-        prompt="/check $kind $name (a recheck after a fix: look again only at the items the newest $kind report marks failing or must fix, and keep everything else that report already passed)" ;;
+        prompt="/check $kind $name (a recheck after a fix: look again at the items the newest $kind report marks failing or must fix, and keep everything else that report already passed. Close out the run: tick every step the earlier report passed and every step this recheck now passes, in the spec's verify.md as well, and when no step is left failing or unrun, tick the Verify it box in docs/scope/scope.md. If steps were never run, leave their boxes open and list them)" ;;
       *)
         if [ "$blocked" = 1 ]; then
           note "$n" "$kind" "could not run: $(reason) (log $LOG_DIR/$n-$kind-$pass.jsonl)"
